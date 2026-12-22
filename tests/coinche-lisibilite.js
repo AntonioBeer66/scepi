@@ -48,12 +48,12 @@ const PROJ = path.join(import.meta.dirname, '..');
 // concernée est simplement signalée comme indisponible.
 function instrument(src) {
   const rep = [
-    // Avant et après le lot 3 (readDiscardSignal(seat, carte, legalBefore)) :
+    // Avant et après le lot 3 (readDiscardSignal(seat, carte)) :
     // avec sigReading, lu = ce que dit la carte ; sans, premier signal de la donne.
     ['appels', 'function readDiscardSignal(seat, carte', `function readDiscardSignal(seat, carte, ...args) {
   const a0 = Object.keys(G.appel[seat]).length;
   const r0 = Object.keys(G.refus[seat]).length;
-  const k = typeof sigReading === 'function' ? sigReading(carte, args[0]) : undefined;
+  const k = typeof sigReading === 'function' ? sigReading(seat, carte) : undefined;
   try {
     return readDiscardSignal0(seat, carte, ...args);
   } finally {
@@ -472,7 +472,7 @@ function auction(engine, dealSeed, botSeed) {
       const v = seatView(G, s);
       const a = bots.decideBid(v, s);
       if (a.type === 'ENCHERIR') bids++;
-      actOn(G, s, { ...a, memo: { bidMemo: v.bidMemo[s], forced: v.forced } }, r);
+      actOn(G, s, { ...a, memo: { bidMemo: v.bidMemo[s] } }, r);
     }
     const c = G.donneNumero === start ? G.contract : null;
     return { final: c ? `${c.preneur}:${c.montant}${c.atout}` : 'tous passent', team: c ? c.preneur % 2 : -1, bids };

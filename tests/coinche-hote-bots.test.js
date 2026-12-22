@@ -323,7 +323,7 @@ const bid = (t) => sent(t).find((e) => e.type === "ENCHERIR");
   ok(G.bidLog[0].type === "human", "MON-4 : le type est enregistré avec l'enchère");
   const avant = bots.seatWeight(G, s, sansCoeur);
   G.seats[s] = { type: "bot", name: "Bob (bot)" }; // devenirBot
-  ok(bots.seatWeight(G, s, sansCoeur) === avant && avant === 0.15, "MON-4 : un humain devenu bot reste lu comme un humain");
+  ok(bots.seatWeight(G, s, sansCoeur) === avant && avant > 0.001, "MON-4 : un humain devenu bot reste lu comme un humain");
   delete G.bidLog[0].type; // partie sauvegardée avant ce champ
   ok(bots.seatWeight(G, s, sansCoeur) === 0.0001, "MON-4 : sans type enregistré, on retombe sur le type actuel");
   // ZON-4 : un siège qui passe à l'ouverture avec une main d'ouverture.

@@ -151,7 +151,7 @@ export function createHost({
       return { type: "COINCHER", why: decide.lastCoincheWhy?.() };
     const g = seatView(G, seat);
     const action = decide.turnAction(g, seat);
-    return action && { ...action, memo: { bidMemo: g.bidMemo[seat], forced: g.forced } };
+    return action && { ...action, memo: { bidMemo: g.bidMemo[seat] } };
   }
 
   function update(state) {

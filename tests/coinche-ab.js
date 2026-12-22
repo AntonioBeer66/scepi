@@ -62,9 +62,12 @@ function duel(A, B, g) {
     runs.push(byDonne);
   }
   let s = 0, n = 0;
-  for (const [k, d] of runs[0]) {
-    if (!runs[1].has(k)) continue;
-    const x = (d + runs[1].get(k)) / 2;
+  // Une donne passée par les quatre à une table et jouée à l'autre vaut 0 à
+  // la première : la jeter fausserait les règles d'ouverture.
+  const fin = Math.min(...runs.map((r) => Math.max(...r.keys())));
+  for (const k of new Set([...runs[0].keys(), ...runs[1].keys()])) {
+    if (k > fin) continue;
+    const x = ((runs[0].get(k) ?? 0) + (runs[1].get(k) ?? 0)) / 2;
     res.pairs++; res.diff += x; res.diff2 += x * x;
     s += x; n++;
   }

@@ -14,6 +14,7 @@
 // la même décision, sur un PC comme sur un téléphone lent (voir withSeed).
 
 import { t } from "./client/i18n.js";
+import { CARTE_BOT, CARTE_HUMAIN, ENCHERE_HUMAIN } from "./poids.js";
 
 export const SUITS = ["H", "D", "C", "S"];
 export const RANKS = ["7", "8", "9", "10", "J", "Q", "K", "A"];
@@ -317,11 +318,10 @@ function startNewDonne() {
   G.bidLog = [];
   G.playedBy = [[], [], [], []];
   // Ce que chaque bot a déjà dit (soutien, second tour, reprise pour la
-  // belote) et combien de fois chaque ligne a « forcé » une enchère. Le
-  // bot décide sur une copie de l'état : son action rapporte ces deux
-  // champs (action.memo), recopiés ici.
+  // belote) et combien de fois il a « forcé » une enchère : lui seul le
+  // sait, son partenaire non plus ne le lit pas. Le bot décide sur une copie
+  // de l'état : son action rapporte sa mémoire (action.memo), recopiée ici.
   G.bidMemo = [{}, {}, {}, {}];
-  G.forced = [0, 0];
   G.phase = "ENCHERES";
   G.joueurActif = suivant(G.donneur);
   startTurn();
@@ -878,14 +878,14 @@ function decideBidV1(seat) {
     const m = Math.min(160, round10(montant));
     return m >= min ? { type: "ENCHERIR", montant: m, atout } : null;
   }
-  // Forcer : 10 de plus que ce que la main vaut, deux fois par ligne —
+  // Forcer : 10 de plus que ce que la main vaut, deux fois par bot —
   // systématiquement : laisser l'adversaire jouer tranquille coûte plus.
   // Seulement avec le Valet ou l'As de l'atout : un forçage doit dire
   // quelque chose au partenaire (ENC-3).
   function force(atout) {
-    if (G.forced[team] >= 2 || !honneurDeForce(hand, atout)) return null;
+    if ((memo.forced || 0) >= 2 || !honneurDeForce(hand, atout)) return null;
     const o = offer(min, atout);
-    if (o) G.forced[team]++;
+    if (o) memo.forced = (memo.forced || 0) + 1;
     return o;
   }
 
@@ -1016,7 +1016,10 @@ function decideBidV1(seat) {
   if (cur && !ours && !capotOnTable && min <= 160) {
     const pOpp = makeProbability(seat, cur);
     if (pOpp !== null) {
-      const evPass = -pOpp * cur.montant + (1 - pOpp) * 160;
+      // Au score de la partie : près de la sortie, un contrat qui fait
+      // gagner l'adversaire coûte bien plus que ses points.
+      const evPass = pOpp * enjeu(team, -cur.montant) + (1 - pOpp) * enjeu(team, 160);
+      const chute = enjeu(team, -160);
       let best = null;
       for (const s of SUITS) {
         const partnerSuit = !!partnerBid && partnerBid.atout === s;
@@ -1034,7 +1037,7 @@ function decideBidV1(seat) {
           const pm = pMake(palier, s);
           if (pm === null) continue; // plus le temps d'y réfléchir
           if (palier === sys && sys > min) palierSys.pSys = pm;
-          const ev = pm * palier - (1 - pm) * 160;
+          const ev = pm * enjeu(team, palier) + (1 - pm) * chute;
           if (!best || ev > best.ev) best = { ev, s, palier, palierSys };
         }
       }
@@ -1078,7 +1081,7 @@ function decideBidV1(seat) {
       } else if (o) {
         const pm = pMake(o.montant, o.atout);
         if (pm === null || pm >= OPEN_VETO) return withWhy(!plain ? "force" : pm === null ? "bareme-sans-sim" : "bareme", o);
-        if (!plain) G.forced[team]--; // veto : ce forçage n'a pas servi
+        if (!plain) memo.forced--; // veto : ce forçage n'a pas servi
         refus = o.montant;
       }
     }
@@ -1163,6 +1166,45 @@ function contractHuitAtouts(contract) {
   );
 }
 
+// ---- La partie, pas la donne -------------------------------------------
+// Chance de gagner la partie selon les deux scores (dizaines), en supposant
+// que chaque donne rapporte à l'un ou l'autre camp, à parts égales, un des
+// gains relevés dans le journal des donnes jouées. Calculée une fois.
+const GAINS = [
+  [8, 0.075], [9, 0.076], [10, 0.124], [11, 0.136], [12, 0.117], [13, 0.052],
+  [15, 0.024], [16, 0.175], [20, 0.017], [24, 0.032], [27, 0.012], [32, 0.074],
+  [40, 0.022], [48, 0.029], [64, 0.035],
+];
+const FIN = WIN_SCORE / 10;
+let victoires = null;
+function victoire(nous, eux) {
+  if (nous >= WIN_SCORE) return 1;
+  if (eux >= WIN_SCORE) return 0;
+  if (!victoires) {
+    victoires = new Float64Array(FIN * FIN);
+    const tot = GAINS.reduce((t, [, p]) => t + p, 0);
+    for (let a = FIN - 1; a >= 0; a--)
+      for (let b = FIN - 1; b >= 0; b--) {
+        let w = 0;
+        for (const [g, p] of GAINS)
+          w += p * ((a + g >= FIN ? 1 : victoires[(a + g) * FIN + b]) + (b + g >= FIN ? 0 : victoires[a * FIN + b + g]));
+        victoires[a * FIN + b] = w / (2 * tot);
+      }
+  }
+  const d = (x) => Math.max(0, Math.floor(x / 10));
+  return victoires[d(nous) * FIN + d(eux)];
+}
+// Un gain de x points pour `team` (négatif : pour l'adversaire), ramené à ce
+// qu'il change aux chances de victoire, dans la même unité : x en milieu de
+// partie, moins quand la partie est jouée ou qu'on dépasse la sortie, plus
+// quand elle se joue là.
+function enjeu(team, x) {
+  const n = G.scores[team];
+  const e = G.scores[1 - team];
+  const w = (g) => (g >= 0 ? victoire(n + g, e) : victoire(n, e - g));
+  return (320 * (w(x) - w(0))) / (w(160) - w(-160));
+}
+
 function botWantsToCoinche(seat) {
   const contract = G.contract;
   if (!contract || teamOf(seat) === contract.equipePreneur) return false;
@@ -1213,9 +1255,16 @@ function botWantsToCoinche(seat) {
     contract,
     Math.min(CAPOT_WORLDS, tuning.bidSamples),
   );
+  // L'équilibre au score de la partie : la chute doublée contre la réussite
+  // doublée. En milieu de partie, 160 / (160 + M) ; plus bas si la coinche
+  // offre la sortie au preneur, plus haut si la chute coinchée nous fait sortir.
+  const team = teamOf(seat);
+  const M = contractValue(contract);
+  const gain = enjeu(team, 320) - enjeu(team, 160);
+  const perte = enjeu(team, -M) - enjeu(team, -2 * M);
   return (
     pMake !== null &&
-    pMake < 160 / (160 + contract.montant) - COINCHE_MARGIN
+    pMake < Math.min(COINCHE_LIBRE_MAX, gain / (gain + perte) - COINCHE_MARGIN)
   );
 }
 const COINCHE_MARGIN = 0.35;
@@ -1522,25 +1571,39 @@ function appelCard(ctx, cards) {
 
 // Ce que dit une défausse (sans rien modifier) : appel (7 ou 8 volontaire,
 // As de la couleur pas tombé), refus (Roi ou Dame volontaire) ou null.
-// legalBefore : les cartes légales du siège avant qu'il joue.
-function sigReading(carte, legalBefore) {
+// « Volontaire » se juge comme à la table : le siège peut encore tenir une
+// autre couleur (ni manque constaté, ni couleur épuisée). Ses vraies cartes
+// légales ne le diraient qu'à qui voit sa main.
+function sigReading(seat, carte) {
   const atout = G.contract.atout;
   if (carte.suit === atout || G.plisJoues >= SIGNAL_TRICKS) return null;
-  if (!volontaire(legalBefore, atout)) return null;
+  if (!choixPossible(seat, carte)) return null;
   if (carte.rank === "7" || carte.rank === "8")
     return G.seen["A" + carte.suit] ? null : "appel";
   if (carte.rank === "K" || carte.rank === "Q") return "refus";
   return null;
 }
 
-// Ce que lirait la table de cette carte, jouée dans le pli en cours.
-function sigOnPlay(c, legal) {
+function choixPossible(seat, carte) {
   const lead = G.pliCourant.length ? G.pliCourant[0].carte.suit : null;
-  return lead && c.suit !== lead ? sigReading(c, legal) : null;
+  return SUITS.some(
+    (s) =>
+      s !== lead &&
+      s !== carte.suit &&
+      s !== G.contract.atout &&
+      !G.void[seat][s] &&
+      IDS[s].some((id) => !G.seen[id]),
+  );
+}
+
+// Ce que lirait la table de cette carte, jouée dans le pli en cours.
+function sigOnPlay(seat, c) {
+  const lead = G.pliCourant.length ? G.pliCourant[0].carte.suit : null;
+  return lead && c.suit !== lead ? sigReading(seat, c) : null;
 }
 // Faux signal : appel sans l'As, refus avec l'As ou le 10.
-function sigFalse(hand, c, legal) {
-  const k = sigOnPlay(c, legal);
+function sigFalse(seat, hand, c) {
+  const k = sigOnPlay(seat, c);
   if (k === "appel") return !holds(hand, c.suit, "A");
   return k === "refus" && (holds(hand, c.suit, "A") || holds(hand, c.suit, "10"));
 }
@@ -1553,12 +1616,12 @@ function sigFalse(hand, c, legal) {
 // Un humain ne signale que sur le pli de son partenaire, et son Valet y est
 // un refus : sous un pli adverse, il jette sa carte la moins chère, lue
 // comme un appel (65 % de faux appels humains en octobre).
-function readDiscardSignal(seat, carte, legalBefore) {
-  let k = sigReading(carte, legalBefore);
+function readDiscardSignal(seat, carte) {
+  let k = sigReading(seat, carte);
   if (G.seats?.[seat]?.type === "human") {
     const before = G.pliCourant.filter((e) => e.siege !== seat);
     if (!before.length || teamOf(trickWinnerSeat(before, G.contract.atout)) !== teamOf(seat)) return;
-    if (!k && carte.rank === "J" && carte.suit !== G.contract.atout && G.plisJoues < SIGNAL_TRICKS && volontaire(legalBefore, G.contract.atout))
+    if (!k && carte.rank === "J" && carte.suit !== G.contract.atout && G.plisJoues < SIGNAL_TRICKS && choixPossible(seat, carte))
       k = "refus";
   }
   if (!k) return;
@@ -1851,8 +1914,8 @@ function discard(ctx, lead, cards) {
   const pick = firstMin(side, cost);
   // Pas de faux signal pour un écart de coût d'au plus 10 : un 9 plutôt
   // qu'un 7, pas un Valet (20).
-  if (sigFalse(hand, pick, ctx.legal)) {
-    const neutral = side.filter((c) => sigReading(c, ctx.legal) === null);
+  if (sigFalse(ctx.seat, hand, pick)) {
+    const neutral = side.filter((c) => sigReading(ctx.seat, c) === null);
     if (neutral.length) {
       const alt = firstMin(neutral, cost);
       if (cost(alt) - cost(pick) <= 10) return alt;
@@ -1925,8 +1988,7 @@ function prng(seed) {
 }
 // FNV-1a sur ce que le siège sait, en sièges relatifs : sa main triée, les
 // enchères, le contrat, les cartes jouées par chacun et le pli en cours, sa
-// mémoire d'enchère, le score et les forçages (les enchères et la coinche
-// les lisent). Ni numéro de donne, ni identifiants, ni ordre de la main.
+// mémoire d'enchère et le score (les enchères et la coinche les lisent). Ni numéro de donne, ni identifiants, ni ordre de la main.
 function stateSeed(seat, tag) {
   let h = 2166136261;
   const mix = (str) => {
@@ -1944,7 +2006,7 @@ function stateSeed(seat, tag) {
   for (let r = 0; r < 4; r++) mix(G.playedBy[(seat + r) % 4].map((k) => k.id).join());
   mix(G.pliCourant.map((e) => rel(e.siege) + e.carte.id).join());
   mix(JSON.stringify(G.bidMemo[seat] || null));
-  mix([G.scores[team], G.scores[1 - team], G.forced[team], G.forced[1 - team]].join());
+  mix([G.scores[team], G.scores[1 - team]].join());
   return h >>> 0;
 }
 function withSeed(seat, tag, fn) {
@@ -1957,8 +2019,19 @@ function withSeed(seat, tag, fn) {
   }
 }
 
-// Ce siège peut-il tenir cette carte ? Manques et obligations de couper.
+// Ce siège peut-il tenir cette carte ? Manques, obligations de couper, et
+// belote muette : la belote s'annonce seule, donc un attaquant qui a posé le
+// Roi ou la Dame d'atout sans annonce n'a pas l'autre.
 function canHold(s, c) {
+  if (
+    c.suit === G.contract.atout &&
+    (c.rank === "K" || c.rank === "Q") &&
+    !G.belote.beloteDeclared &&
+    teamOf(s) === G.contract.equipePreneur
+  ) {
+    const mate = c.rank === "K" ? "Q" : "K";
+    if (G.playedBy[s].some((x) => x.suit === c.suit && x.rank === mate)) return false;
+  }
   return (
     !G.void[s][c.suit] &&
     (c.suit !== G.contract.atout || TRUMP_FORCE[c.rank] <= G.trumpMax[s]) &&
@@ -2018,7 +2091,9 @@ function bidReadings() {
           (x.montant && partnerBid && x.atout === partnerBid.atout)),
     );
     const libre = !earlier.some((x) => x.montant && teamOf(x.seat) !== teamOf(e.seat));
-    return { e, partnerBid, acted, libre, opened: ouvertureRemontee(e.seat, earlier, e.cur) };
+    const r = { e, partnerBid, acted, libre, opened: ouvertureRemontee(e.seat, earlier, e.cur) };
+    if (ENCHERE_HUMAIN && (e.type ?? G.seats?.[e.seat]?.type) === "human") r.hum = optionsHumain(r, log);
+    return r;
   });
 }
 
@@ -2054,6 +2129,121 @@ function interventionP(h, s, partnerSuit, min) {
   let z = 0;
   for (let i = 0; i < x.length; i++) z += INTERVENTION_W[i] * x[i];
   return Math.min(0.995, Math.max(0.002, 1 / (1 + Math.exp(-z))));
+}
+
+// Un humain n'annonce pas au barème des bots. Ses enchères se lisent avec un
+// modèle appris sur le journal anonyme des donnes jouées : à son tour, il
+// choisit entre passer et annoncer une couleur, au minimum ou 10, 20, 30 et
+// plus au-dessus, selon sa main (softmax, passe à 0). Situations : ouverture,
+// couleur du partenaire qui mène, autre couleur au-dessus de lui, couleur du
+// partenaire ou nouvelle couleur au-dessus de l'adversaire.
+const HUM_T = 13; // poids par situation
+const HUM_D = 5 * HUM_T + 3 * 8 + 1;
+function optionsHumain({ e, partnerBid }, log) {
+  const min = e.cur ? e.cur.montant + 10 : 80;
+  if (min > 160 || (e.montant && e.montant >= 250)) return null;
+  const own = log.slice(0, log.indexOf(e)).filter((x) => x.seat === e.seat && x.montant);
+  const opts = [];
+  let y = -1;
+  for (const s of SUITS) {
+    const ctx = !e.cur
+      ? 0
+      : teamOf(e.cur.preneur) === teamOf(e.seat)
+        ? s === e.cur.atout ? 1 : 2
+        : partnerBid && partnerBid.atout === s ? 3 : 4;
+    for (let j = 0; j < 4 && min + 10 * j <= 160; j++) {
+      if (e.montant && e.atout === s && min + 10 * j <= e.montant) y = opts.length;
+      opts.push({ s, j, ctx, lv: (min - 80) / 10, mine: own.some((x) => x.atout === s), any: own.length > 0, fin: !e.cur && e.passes === 3 });
+    }
+  }
+  return { opts, y };
+}
+// Appelle add(indice du poids, valeur) pour chaque trait de l'option o.
+function traitsHumain(o, h, add) {
+  const { s, j, ctx } = o;
+  let as = 0;
+  let asDix = 0;
+  let chicanes = 0;
+  for (const x of SUITS) {
+    if (x === s) continue;
+    const m = suitBits(h, x);
+    if (!m) chicanes++;
+    if (m & RANK_BIT.A) {
+      as++;
+      if (m & RANK_BIT["10"]) asDix++;
+    }
+  }
+  const J = +has(h, s, "J");
+  const N = +has(h, s, "9");
+  const A = +has(h, s, "A");
+  const bel = +(has(h, s, "K") && has(h, s, "Q"));
+  const n = countOf(h, s) - 3;
+  const b = ctx * HUM_T;
+  add(b, 1);
+  add(b + 1, n);
+  add(b + 2, J);
+  add(b + 3, N);
+  add(b + 4, A);
+  add(b + 5, +has(h, s, "10"));
+  add(b + 6, bel);
+  add(b + 7, as);
+  add(b + 8, asDix);
+  add(b + 9, chicanes);
+  add(b + 10, o.lv);
+  add(b + 11, +o.mine);
+  add(b + 12, +o.any);
+  if (j) {
+    const q = 5 * HUM_T + (j - 1) * 8;
+    add(q, 1);
+    add(q + 1, n);
+    add(q + 2, J);
+    add(q + 3, N);
+    add(q + 4, A);
+    add(q + 5, as);
+    add(q + 6, bel);
+    add(q + 7, +(ctx === 0));
+  }
+  add(HUM_D - 1, +o.fin);
+}
+const HUM_EPS = 0.02; // un clic au hasard reste possible
+// Des milliers de mains par décision : l'exponentielle de chaque option est
+// un produit de tables, l'une sur les cartes de sa couleur (256 cas), l'autre
+// sur ce que valent les couleurs d'à côté (rien, As, As-10, chicane). Une
+// table ne dépend que de la situation de l'option : gardée d'un appel à l'autre.
+const COTE = Array.from({ length: 256 }, (_, b) =>
+  !b ? 3 : !(b & RANK_BIT.A) ? 0 : b & RANK_BIT["10"] ? 2 : 1,
+);
+const TABLES_HUM = {};
+function tableHumain(o) {
+  const k = [o.ctx, o.j, o.lv, +o.mine, +o.any, +o.fin].join();
+  if (TABLES_HUM[k]) return TABLES_HUM[k];
+  const expo = (h) => {
+    let z = 0;
+    traitsHumain({ ...o, s: "H" }, h, (i, v) => {
+      z += ENCHERE_HUMAIN[i] * v;
+    });
+    return Math.exp(z);
+  };
+  const vide = 0x01010100; // un 7 dans chaque autre couleur : ni As ni chicane
+  const own = new Float64Array(256);
+  for (let b = 0; b < 256; b++) own[b] = expo(vide | b);
+  const cote = [0x01, 0x80, 0x88, 0x00].map((b) => expo(0x01010000 | (b << 8)) / own[0]);
+  return (TABLES_HUM[k] = { own, cote });
+}
+function chanceHumain(m, h) {
+  const { opts, y } = m;
+  if (!m.t) m.t = opts.map((o) => ({ k: SUITS.indexOf(o.s), ...tableHumain(o) }));
+  const b = [h & 0xff, (h >>> 8) & 0xff, (h >>> 16) & 0xff, h >>> 24];
+  let t = 1;
+  let p = 1;
+  for (let i = 0; i < m.t.length; i++) {
+    const { k, own, cote } = m.t[i];
+    let x = own[b[k]];
+    for (let c = 0; c < 4; c++) if (c !== k) x *= cote[COTE[b[c]]];
+    t += x;
+    if (i === y) p = x;
+  }
+  return ((1 - HUM_EPS) * p) / t + HUM_EPS / (opts.length + 1);
 }
 
 // La main de départ `h` colle-t-elle à cette enchère ou à cette passe ?
@@ -2193,9 +2383,14 @@ function seatWeight(s, hand, readings) {
   let w = 1;
   for (const r of readings) {
     if (r.e.seat !== s || r.e.auto) continue;
+    if (r.hum) {
+      w *= chanceHumain(r.hum, h);
+      continue;
+    }
     const misfit = MISFIT[(r.e.type ?? G.seats[s].type) === "bot" ? "bot" : "human"];
     w *= Math.max(bidFits(r, h), misfit);
   }
+  if (sansAppels) return w; // les cartes posées seront relues une à une (relire)
   for (const suit of Object.keys(G.appel[s])) {
     if (!G.seen["A" + suit] && !hand.some((c) => c.id === "A" + suit))
       w *= G.seats[s].type === "bot" ? SIGNAL_MISFIT : SIGNAL_MISFIT_HUMAN;
@@ -2203,7 +2398,245 @@ function seatWeight(s, hand, readings) {
   return w;
 }
 
-function mcWorlds(seat, n) {
+let sansAppels = false;
+
+// ---- Relire les cartes posées ------------------------------------------
+// Une carte jouée dit quelque chose de la main de son joueur : quelle main
+// l'aurait choisie ? Un modèle appris (softmax à 44 poids sur les cartes
+// légales de la main imaginée) donne P(carte | main, situation publique) ;
+// chaque monde est pesé par le produit de ces chances. Rien d'autre que les
+// cartes tombées, dans l'ordre : ce que voit tout joueur attentif.
+const NF = 44;
+const LIRE_FORCE = 0.7; // les cartes d'un même joueur se répètent en partie
+const LIRE_EPS = 0.02;
+const FORCE_T = RANKS.map((r) => TRUMP_FORCE[r]);
+const FORCE_P = RANKS.map((r) => PLAIN_FORCE[r]);
+const PTS_T = RANKS.map((r) => TRUMP_POINTS[r]);
+const PTS_P = RANKS.map((r) => PLAIN_POINTS[r]);
+const DECK = SUITS.flatMap((suit) => RANKS.map((rank) => ({ suit, rank, id: rank + suit })));
+const deckOf = (m) => DECK.filter((_, i) => (m >>> i) & 1);
+
+// La donne rejouée depuis les seules cartes tombées : l'état public avant
+// chaque carte, et ce que son joueur a encore posé ensuite (carte comprise).
+function cartesPosees() {
+  const real = G;
+  const { atout, preneur } = real.contract;
+  const total = real.playedBy.reduce((t, l) => t + l.length, 0);
+  const g = {
+    ...real,
+    hands: [[], [], [], []],
+    pliCourant: [],
+    plisJoues: 0,
+    seen: {},
+    void: [{}, {}, {}, {}],
+    trumpMax: [8, 8, 8, 8],
+    appel: [{}, {}, {}, {}],
+    refus: [{}, {}, {}, {}],
+  };
+  const out = [];
+  const k = [0, 0, 0, 0];
+  let vues = 0;
+  let next = isGenerale(real.contract) ? preneur : suivant(real.donneur);
+  G = g;
+  try {
+    for (let t = 0; t < total; t++) {
+      const s = next;
+      const carte = real.playedBy[s][k[s]];
+      if (!carte) break; // journal incomplet (état de test)
+      const pli = g.pliCourant;
+      out.push({
+        s,
+        i: CARD_INDEX[carte.id],
+        auto: !!carte.auto,
+        vues,
+        suite: maskOf(real.playedBy[s].slice(k[s])),
+        maitre: pli.length ? trickWinnerSeat(pli, atout) : -1,
+        pts: trickPoints(pli, atout),
+        g: {
+          ...g,
+          hands: [[], [], [], []],
+          pliCourant: pli.slice(),
+          seen: { ...g.seen },
+          void: g.void.map((v) => ({ ...v })),
+          trumpMax: g.trumpMax.slice(),
+          appel: g.appel.map((v) => ({ ...v })),
+          refus: g.refus.map((v) => ({ ...v })),
+        },
+      });
+      k[s]++;
+      vues |= 1 << CARD_INDEX[carte.id];
+      noteTrumpObligations(s, carte);
+      const lead = pli.length ? pli[0].carte.suit : carte.suit;
+      pli.push({ siege: s, carte });
+      g.seen[carte.id] = true;
+      if (carte.suit !== lead) {
+        g.void[s][lead] = true;
+        if (!carte.auto) readDiscardSignal(s, carte);
+      }
+      next = suivant(s);
+      if (pli.length === 4) {
+        next = trickWinnerSeat(pli, atout);
+        g.pliCourant = [];
+        g.plisJoues++;
+      }
+    }
+  } finally {
+    G = real;
+  }
+  return out;
+}
+
+// Traits de chaque carte légale de la main h (masque) dans la situation p.
+// null si le choix était forcé.
+function traits(p, h) {
+  const { g, s } = p;
+  const hand = deckOf(h);
+  const atout = g.contract.atout;
+  const ai = SUITS.indexOf(atout);
+  const pli = g.pliCourant;
+  const legal = computeLegal(hand, pli, atout, s);
+  if (legal.length < 2) return { legal, X: null };
+  const real = G;
+  const why = reflexWhy;
+  g.hands[s] = hand;
+  G = g;
+  let reflexe;
+  try {
+    reflexe = heuristicCard(s).id;
+  } finally {
+    G = real;
+    reflexWhy = why;
+  }
+  const n = pli.length;
+  const lead = n ? pli[0].carte.suit : null;
+  const role = s === g.contract.preneur ? 0 : teamOf(s) === g.contract.equipePreneur ? 1 : 2;
+  const mate = n > 0 && teamOf(p.maitre) === teamOf(s);
+  const win = n ? winValue(pli.find((e) => e.siege === p.maitre).carte, atout, lead) : 0;
+  const dehors = ~(p.vues | h);
+  const pliN = g.plisJoues;
+  const X = legal.map((c) => {
+    const i = CARD_INDEX[c.id];
+    const r = i & 7;
+    const base = i & 24;
+    const tr = i >> 3 === ai;
+    const F = tr ? FORCE_T : FORCE_P;
+    const P = (tr ? PTS_T : PTS_P)[r] / 11;
+    const mine = (h >>> base) & 0xff;
+    const out = (dehors >>> base) & 0xff;
+    let hi = false;
+    let dessous = false;
+    let dessus = false;
+    for (let j = 0; j < 8; j++) {
+      if (F[j] > F[r]) {
+        if ((out >> j) & 1) hi = true;
+        if ((mine >> j) & 1) dessus = true;
+      } else if (j !== r && (mine >> j) & 1) dessous = true;
+    }
+    const cnt = POP8[mine];
+    const L = !n;
+    const bat = !L && winValue(c, atout, lead) > win;
+    const perd = !L && !bat;
+    const def = !L && c.suit !== lead && !tr;
+    const cou = !L && tr && lead !== atout;
+    const dernier = n === 3;
+    const x = c.id === reflexe;
+    return [
+      x, x && L, x && role === 2, x ? pliN / 7 : 0,
+      L && tr, L && tr && role === 0, L && tr && role === 2, L && !tr && !hi,
+      L && r === 7 && !tr && role === 2, L && !tr && r === 3 && hi, L ? P : 0,
+      L && !tr ? cnt - 2 : 0, L && !tr && cnt === 1, L && dessous, L && dessus,
+      bat, bat && dernier, bat ? p.pts / 10 : 0, bat && mate, bat && !hi, bat ? P : 0,
+      perd && mate ? P : 0, perd && !mate ? P : 0, perd && mate && dernier ? P : 0,
+      perd && !mate && dernier ? P : 0, perd && !mate && n === 1 ? P : 0,
+      bat && dessous, perd && dessous,
+      def, def && !hi, def && cnt === 1, def ? cnt / 3 : 0, def && r === 7,
+      def && r !== 7 && (mine >> 7) & 1, def && r !== 3 && (mine >> 3) & 1,
+      def && r <= 1 && pliN < SIGNAL_TRICKS, def && (r === 5 || r === 6) && pliN < SIGNAL_TRICKS,
+      cou, cou ? F[r] / 8 : 0, tr && r === 4, tr && r === 2, tr && dessous && !L,
+      perd && mate && hi && P >= 0.9, bat && dessus,
+    ].map(Number);
+  });
+  return { legal, X };
+}
+
+// Chance que la main h joue la carte vue en p, d'après les poids W.
+function chanceCarte(p, h, W) {
+  const { legal, X } = traits(p, h);
+  const y = legal.findIndex((c) => CARD_INDEX[c.id] === p.i);
+  if (y < 0) return 1e-4; // main impossible (n'arrive pas avec canHold)
+  if (!X) return 1;
+  let max = -Infinity;
+  const z = X.map((x) => {
+    let v = 0;
+    for (let k = 0; k < NF; k++) v += W[k] * x[k];
+    if (v > max) max = v;
+    return v;
+  });
+  let t = 0;
+  for (const v of z) t += Math.exp(v - max);
+  return ((1 - LIRE_EPS) * Math.exp(z[y] - max)) / t + LIRE_EPS / legal.length;
+}
+
+// Poids de chaque monde au vu des cartes posées par les autres sièges.
+function poidsCartes(seat, worlds) {
+  const past = cartesPosees().filter((p) => p.s !== seat && !p.auto);
+  const lp = worlds.map(() => 0);
+  for (const p of past) {
+    const W = G.seats[p.s].type === "human" ? CARTE_HUMAIN : CARTE_BOT;
+    const vu = new Map();
+    worlds.forEach((w, i) => {
+      const h = (maskOf(w[p.s]) | p.suite) >>> 0;
+      let v = vu.get(h);
+      if (v === undefined) vu.set(h, (v = LIRE_FORCE * Math.log(chanceCarte(p, h, W))));
+      lp[i] += v;
+    });
+  }
+  const max = Math.max(...lp);
+  return lp.map((x) => Math.exp(x - max));
+}
+
+// Mondes pour choisir une carte : LIRE_LOT fois plus de mondes que demandé,
+// pesés par les cartes posées, puis n tirés au prorata (tirage systématique).
+// Un monde tiré plusieurs fois n'est joué qu'une fois, avec son nombre (n).
+const LIRE_LOT = 3;
+function mondesLus(seat, n) {
+  if (!CARTE_BOT || !SUITS.includes(G.contract.atout) || !G.playedBy.some((l, s) => s !== seat && l.length))
+    return mcWorlds(seat, n);
+  sansAppels = true;
+  let lot;
+  try {
+    lot = mcWorlds(seat, n * LIRE_LOT, 12);
+  } finally {
+    sansAppels = false;
+  }
+  if (!lot.length) return lot;
+  // En fin de donne les mêmes mondes reviennent : comptés une fois.
+  const deja = new Map();
+  lot = lot.filter((w) => {
+    let k = "";
+    for (let s = 0; s < 4; s++) if (s !== seat) k += maskOf(w[s]) + ",";
+    const v = deja.get(k);
+    if (v) v.n++;
+    else deja.set(k, w);
+    w.n = 1;
+    return !v;
+  });
+  const p = poidsCartes(seat, lot).map((x, i) => x * lot[i].n);
+  const pas = p.reduce((a, b) => a + b, 0) / n;
+  let u = mcRand() * pas;
+  const out = [];
+  lot.forEach((w, i) => {
+    let k = 0;
+    for (u -= p[i]; u < 0; u += pas) k++;
+    if (k) {
+      w.n = k;
+      out.push(w);
+    }
+  });
+  return out;
+}
+
+function mcWorlds(seat, n, pas = 32) {
   const atout = G.contract.atout;
   const mine = new Set(G.hands[seat].map((c) => c.id));
   const unknown = buildDeck().filter(
@@ -2244,7 +2677,7 @@ function mcWorlds(seat, n) {
   const seats = others.filter((s) => size[s] > 0);
   const worlds = [];
   const BURN = 400;
-  const THIN = 32;
+  const THIN = pas;
   for (let step = 0; worlds.length < n && seats.length > 1; step++) {
     const a = seats[Math.floor(mcRand() * seats.length)];
     let b = seats[Math.floor(mcRand() * (seats.length - 1))];
@@ -2298,15 +2731,6 @@ function worldBelote(seat, world) {
 function simPlay(sim, seat, carte) {
   const hand = sim.hands[seat];
   const lead = sim.pliCourant.length ? sim.pliCourant[0].carte.suit : null;
-  // Cartes légales avant de jouer, seulement pour une défausse qui peut
-  // être lue (voir sigReading).
-  const legalBefore =
-    lead &&
-    carte.suit !== lead &&
-    carte.suit !== sim.contract.atout &&
-    sim.plisJoues < SIGNAL_TRICKS
-      ? computeLegal(hand, sim.pliCourant, sim.contract.atout, seat)
-      : null;
   hand.splice(
     hand.findIndex((c) => c.id === carte.id),
     1,
@@ -2314,7 +2738,7 @@ function simPlay(sim, seat, carte) {
   // G est le monde simulé pendant la simulation.
   if (lead && carte.suit !== lead) {
     sim.void[seat][lead] = true;
-    readDiscardSignal(seat, carte, legalBefore);
+    readDiscardSignal(seat, carte);
   }
   noteTrumpObligations(seat, carte);
   sim.pliCourant.push({ siege: seat, carte });
@@ -2620,15 +3044,15 @@ const SIG_PENALTY = 5;
 // (cartes qui changent avec la graine 34 % → 11 %), mais −6,6 ± 2,3 pts/donne
 // en duel (MC 48) : les petits écarts du Monte-Carlo sont réels.
 function mcChooseCard(seat, legal, reflex, why) {
-  const worlds = mcWorlds(seat, tuning.mcSamples);
+  const worlds = mondesLus(seat, tuning.mcSamples);
   if (!worlds.length) return reflex;
   const cards = [reflex, ...legal.filter((c) => c.id !== reflex.id)];
   const totals = cards.map(() => 0);
-  for (const w of worlds) cards.forEach((c, i) => (totals[i] += mcValue(seat, c, w)));
-  const n = worlds.length;
+  for (const w of worlds) cards.forEach((c, i) => (totals[i] += (w.n || 1) * mcValue(seat, c, w)));
+  const n = worlds.reduce((t, w) => t + (w.n || 1), 0);
   const hand = G.hands[seat];
   const suitGame = SUITS.includes(G.contract.atout); // ni signaux ni conventions à TA / SA
-  const bad = suitGame ? cards.map((c) => sigFalse(hand, c, legal)) : [];
+  const bad = suitGame ? cards.map((c) => sigFalse(seat, hand, c)) : [];
   if (bad.some(Boolean) && !bad.every(Boolean))
     bad.forEach((b, i) => {
       if (b) totals[i] -= SIG_PENALTY * n;
@@ -2659,7 +3083,7 @@ function mcChooseCard(seat, legal, reflex, why) {
     seatsStillToAct(G.pliCourant, seat).some((s) => teamOf(s) !== teamOf(seat));
   if (tenUnderAce) margin = TEN_MARGIN;
   if (G.pliCourant.length) {
-    if (sigOnPlay(reflex, legal) === "appel" && holds(hand, reflex.suit, "A"))
+    if (sigOnPlay(seat, reflex) === "appel" && holds(hand, reflex.suit, "A"))
       margin = Math.max(margin, KEEP_APPEL_MARGIN);
     // En second, un As ou un 10 maître jeté sur le pli de l'adversaire :
     // le partenaire ne reprend que 54 % du temps (0,078 fois par donne).
@@ -2723,7 +3147,12 @@ function mcChooseCard(seat, legal, reflex, why) {
 // est réglé sur moins de minWorlds mondes (tests).
 function makeProbability(seat, contract, minWorlds = 1) {
   const saved = G.contract;
+  const annonces = G.donneAnnonces;
   G.contract = contract;
+  // Annonce à l'essai (id -1) : les joueurs simulés l'entendent, comme les
+  // vrais (un 90 ou un 110 montre le Valet au partenaire).
+  if (contract.id === -1)
+    G.donneAnnonces = [...annonces, { seat, montant: contract.montant, atout: contract.atout }];
   try {
     let ok = 0;
     let n = 0;
@@ -2739,6 +3168,7 @@ function makeProbability(seat, contract, minWorlds = 1) {
     }
     return n >= minWorlds ? ok / n : null;
   } finally {
+    G.donneAnnonces = annonces;
     G.contract = saved;
   }
 }
@@ -2760,7 +3190,7 @@ function botChooseCard(seat) {
     const reflex = rolloutCard(seat);
     const why = reflexWhy;
     const card = mcChooseCard(seat, legal, reflex, why);
-    cardWhy = cardReason(seat, card, card.id === reflex.id ? why : "calcul", legal);
+    cardWhy = cardReason(seat, card, card.id === reflex.id ? why : "calcul");
     return card;
   });
 }
@@ -2785,7 +3215,7 @@ export const CARD_WHY = {
 };
 let cardWhy = null;
 let cardHesit = 0; // 0 : coup évident ou indifférent, 1 : coup à peser (voir mcChooseCard)
-function cardReason(seat, card, why, legal) {
+function cardReason(seat, card, why) {
   const atout = G.contract.atout;
   const hand = G.hands[seat];
   const pli = G.pliCourant;
@@ -2796,7 +3226,7 @@ function cardReason(seat, card, why, legal) {
   }
   if (card.suit !== pli[0].carte.suit) {
     if (card.suit === atout) return "coupe";
-    const k = SUITS.includes(atout) && !sigFalse(hand, card, legal) && sigOnPlay(card, legal);
+    const k = SUITS.includes(atout) && !sigFalse(seat, hand, card) && sigOnPlay(seat, card);
     return k || "defausse";
   }
   const w = trickWinnerSeat([...pli, { siege: seat, carte: card }], atout);
@@ -2976,7 +3406,6 @@ function applyAction(seat, action) {
   if (!error && !action.auto && action.type !== "TIMEOUT" && G.absent) G.absent[seat] = false;
   if (!error && action.memo && G.seats[seat]?.type === "bot") {
     G.bidMemo[seat] = action.memo.bidMemo;
-    G.forced = action.memo.forced;
   }
   return error;
 }
@@ -3149,12 +3578,12 @@ function act(seat, action) {
       carte,
       ...(G.seats?.[seat]?.type === "bot" && own(CARD_WHY, action.why) && { why: action.why }),
     });
-    G.playedBy[seat].push(carte);
+    G.playedBy[seat].push(action.auto ? { ...carte, auto: true } : carte);
     G.seen[carte.id] = true;
     if (couleurDemandeeAvant && carte.suit !== couleurDemandeeAvant) {
       G.void[seat][couleurDemandeeAvant] = true;
       // Une carte tirée au hasard par TIMEOUT n'est pas un message.
-      if (!action.auto) readDiscardSignal(seat, carte, legal);
+      if (!action.auto) readDiscardSignal(seat, carte);
     }
     declareBeloteIfNeeded(seat, carte);
 
@@ -3293,5 +3722,6 @@ export {
 };
 
 export { supportPoints, bestOpening, openingBid, fausses, sideAces, hasBelote, maskOf };
+export const lecture = { optionsHumain, traitsHumain, chanceHumain, HUM_D, bidReadings: withG(bidReadings),  cartesPosees: withG(cartesPosees), traits: withG(traits), mondesLus: withG(mondesLus), mcWorlds: withG(mcWorlds) };
 export const __read = { partnerShowsJack: (g, ctx) => { const p = G; G = g; try { return partnerShowsJack(ctx); } finally { G = p; } }, baremeFits: (g, r, h) => { const p = G; G = g; try { return baremeFits(r, h); } finally { G = p; } }, bidReadings: (g) => { const p = G; G = g; try { return bidReadings(); } finally { G = p; } } };
 export function __truth(g, seat, contract) { const p = G; G = g; const sc = G.contract; G.contract = contract; try { const { sim, bel } = playOut(seat, g.hands, null); return contratReussi(contract, sim.pointsPlis, sim.plisGagnes, bel, sim.plisSiege); } finally { G.contract = sc; G = p; } }

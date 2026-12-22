@@ -218,20 +218,21 @@ check('Carte jouée : l’appel sous l’As est gardé', played(0), '7C');
 
 // ---- Signaux : un 7 ou un 8 volontaire avant le pli 4 = appel (As dehors),
 // Roi ou Dame volontaire = refus, rien d'autre ; le dernier signal compte.
-const sig = (id, legal) => bots.sigReading(api.getG(), card(id), cards(legal));
+const sig = (id, legal) => bots.sigReading(api.getG(), 1, card(id));
 setup(JEU);
 check('Signal : 7♦ volontaire, As dehors = appel', sig('7D', '7D 9C'), 'appel');
 check('Signal : Roi volontaire = refus', sig('KD', 'KD 9C'), 'refus');
 check('Signal : un 9 ne dit rien', sig('9D', '9D 9C'), null);
 check('Signal : un Valet ne dit rien', sig('JD', 'JD 9C'), null);
-check('Signal : défausse forcée, rien', sig('7D', '7D 8D'), null);
+setup({ ...JEU, void: [{}, { C: true, S: true }, {}, {}] });
+check('Signal : plus d’autre couleur possible, rien', sig('7D'), null);
 setup({ ...JEU, seenIds: ['AD'] });
 check('Signal : 7 d’une couleur dont l’As est tombé, rien', sig('7D', '7D 9C'), null);
 setup({ ...JEU, plisJoues: 3 });
 check('Signal : au pli 4, rien', sig('7D', '7D 9C'), null);
 setup(JEU);
-bots.readDiscardSignal(api.getG(), 1, card('KD'), cards('KD 7D 9C'));
-bots.readDiscardSignal(api.getG(), 1, card('7D'), cards('7D 9C'));
+bots.readDiscardSignal(api.getG(), 1, card('KD'));
+bots.readDiscardSignal(api.getG(), 1, card('7D'));
 check('Dernier signal : un refus puis un appel à carreau donnent un appel', JSON.stringify([api.getG().appel[1], api.getG().refus[1]]), '[{"D":true},{}]');
 
 // ---- Déductions : obligation de couper et de monter (le siège 2 mène, adversaire du 3)

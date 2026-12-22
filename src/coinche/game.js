@@ -41,7 +41,7 @@ function clean(action) {
   if (action.type === "TIMEOUT") out.tour = action.tour;
   if (typeof action.why === "string") out.why = action.why.slice(0, 32); // raison d'une enchère de bot
   if (action.memo)
-    out.memo = { bidMemo: action.memo.bidMemo, forced: action.memo.forced };
+    out.memo = { bidMemo: action.memo.bidMemo };
   return out;
 }
 

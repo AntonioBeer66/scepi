@@ -165,6 +165,7 @@ Le jeu est écrit dans `src/coinche/` et compilé par Vite dans `site/assets/js/
 | Fichier | Rôle |
 | --- | --- |
 | `src/coinche/engine.js` | Règles, score et IA des bots (enchères par système + Monte-Carlo). État en JSON pur, sans minuteur ni affichage ; un délai écoulé est une action `TIMEOUT`. |
+| `src/coinche/poids.js` | Poids appris : lecture des cartes jouées (bots, humains) et des enchères humaines (journal anonyme). |
 | `src/coinche/game.js` | Coups de la partie (format [boardgame.io](https://boardgame.io)), validés par le moteur ; chaque joueur ne reçoit que sa main (`playerView`). |
 | `src/coinche/host.js` | Hôte de table : fait jouer les bots et envoie les `TIMEOUT`. Tourne dans le navigateur du premier humain assis (il voit donc les mains des bots), dans un Web Worker (`client/host-worker.js`) : la réflexion des bots ne fige pas l'animation et un onglet en arrière-plan ne ralentit pas la table. Si l'hôte se déconnecte, un autre humain reprend le rôle. |
 | `src/online/tables.js` | Salons et parties en ligne pour tout jeu au format boardgame.io, sans réseau : 4 tables permanentes, salons temporaires, tables privées par code, places et identifiants, coups appliqués sur une copie, vue filtrée par joueur, nettoyage des parties abandonnées, plafond de 40 tables (3 par personne). |
@@ -188,6 +189,7 @@ npm test          # moteur, stratégies des bots, parties de bots, partie boardg
 npm run test:e2e  # partie solo dans un vrai navigateur (Playwright ; Edge/Chrome du poste à défaut)
 node tests/coinche-online-e2e.js   # multijoueur de bout en bout (npm start dans un autre terminal)
 node tests/coinche-ab.js A.js B.js 40 0   # duel de deux moteurs sur tous les cœurs (donnes jumelles ; 0 = réflexes seuls, sinon nombre de mondes)
+node tests/coinche-duel-cartes.js A.js B.js 900 48   # duel sur le seul jeu de la carte (mêmes enchères, moins de bruit), en secondes
 node tests/coinche-diag.js src/coinche/engine.js 20 48   # pourquoi les bots annoncent (raison de chaque contrat), 10 posés, tirage d'atout
 npm run deploy    # compile et publie sur Cloudflare
 ```
