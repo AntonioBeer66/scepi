@@ -156,7 +156,7 @@ function bakeTextures(scene) {
   scene.textures.addCanvas("spark", p);
 }
 
-export function createTable(parent, { me, peek = null, onPlay, onPeek }) {
+export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse }) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Moins d'animations : les mouvements deviennent instantanés, mais les
   // temps de lecture (pli posé, bulle) restent ceux de tout le monde.
@@ -579,6 +579,14 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek }) {
   const isPlayable = (id) =>
     G && performance.now() >= blockedUntil && !!handState().legal?.has(id);
 
+  // Carte touchée à ton tour mais interdite par les règles : dire pourquoi
+  // (hud.js). Rien pendant qu'on ramasse le pli, ni hors de ton tour.
+  const refuse = (id) => {
+    if (performance.now() < blockedUntil) return;
+    const { legal } = handState();
+    if (legal && !legal.has(id)) onRefuse(id);
+  };
+
   // Carte de la main : clic pour la jouer, ou glisser-déposer vers le tapis
   // (lâchée au-dessus de la main : jouée ; sinon elle reprend sa place).
   function handCard(id) {
@@ -618,7 +626,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek }) {
         onPlay(touchSel);
         return;
       }
-      if (!isPlayable(id)) return;
+      if (!isPlayable(id)) return refuse(id);
       // Au doigt, pas de survol pour voir la carte avant : un premier
       // toucher la soulève, un second la joue (ou la glisser vers le tapis).
       if (pointer.wasTouch && touchSel !== id) {
@@ -652,7 +660,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek }) {
       Object.assign(o.drag, { y: box.y, t: now });
     });
     zone.on("dragend", () => {
-      if (!o.drag) return;
+      if (!o.drag) return refuse(id);
       // Doigt immobile avant de lâcher : plus d'élan.
       const flick =
         o.drag.vy < -0.8 &&

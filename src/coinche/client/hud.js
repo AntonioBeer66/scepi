@@ -21,11 +21,14 @@ import {
   cardLabel,
   computeLegal,
   miserePossible,
+  raisonInterdite,
   teamOf,
 } from "../engine.js";
 import { CHAT_GAP_MS, EMOTES, MAX_CHAT } from "../../online/tables.js";
 import { t } from "./i18n.js";
+import { bilan, partager } from "./outils.js";
 
+const QUIT_ARM_MS = 400; // « Quitter ? » inactif juste après son apparition
 const COINCHE_ARM_MS = 600; // « Coincher » inactif juste après son apparition
 const RANK_SHORT = { J: "V", Q: "D", K: "R" }; // Valet, Dame, Roi (les autres : tels quels)
 const COMPASS = [t("Sud", "South"), t("Est", "East"), t("Nord", "North"), t("Ouest", "West")]; // position vue du joueur
@@ -84,6 +87,8 @@ export function createHud(view, { me, onAction, onRelaunch, onQuit, onFocusCard,
     hint: "",
     panel: null, // "history" | "trick" | null
     tab: null, // onglet de l'historique : "bids" | "donnes" (null : enchères)
+    quit: false, // croix touchée une fois : « Quitter ? » attend confirmation
+    partage: null, // fin de partie : "copie" | "lien" (voir partager, outils.js)
   };
   let G = null;
   const flashBlobs = {};
@@ -203,13 +208,73 @@ export function createHud(view, { me, onAction, onRelaunch, onQuit, onFocusCard,
 
   // Bandeau bref en haut de la table (belote, rebelote) ; le lecteur d'écran
   // a déjà l'annonce (announce).
-  function toast(text) {
+  function toast(text, extra = "") {
     const el = document.createElement("div");
-    el.className = "cg-toast";
+    el.className = `cg-toast ${extra}`;
     el.setAttribute("aria-hidden", "true");
     el.textContent = text;
     root.append(el);
-    setTimeout(() => el.remove(), 2400);
+    setTimeout(() => el.remove(), extra ? 3200 : 2400);
+    return el;
+  }
+
+  // Annonce hors du jeu ; vidée d'abord, pour que la même phrase soit relue.
+  function dire(text) {
+    announcer.textContent = "";
+    setTimeout(() => G && (announcer.textContent = text), 60);
+  }
+
+  // Carte touchée mais interdite : la règle qui la refuse, sans rien dire de
+  // plus que ce que montre sa propre main.
+  function refuse(id) {
+    const main = G.hands[me];
+    const { atout } = G.contract;
+    const raison = raisonInterdite(main, G.pliCourant, atout, me, main.find((c) => c.id === id));
+    if (!raison) return;
+    const phrase = (nom) => {
+      const d = nom[G.pliCourant[0].carte.suit];
+      const a = nom[atout];
+      return {
+        fournir: t(`Tu as du ${d} : il faut fournir.`, `You have ${d}: you must follow suit.`),
+        monter: t(`Tu as plus fort à ${d} : il faut monter.`, `You have a higher ${d}: you must play over.`),
+        couper: t(`Pas de ${d} : il faut couper à ${a}.`, `No ${d}: you must trump with ${a}.`),
+        surcouper: t(`Il faut surcouper : joue ${a} plus fort.`, `You must overtrump: play a higher ${a}.`),
+      }[raison];
+    };
+    root.querySelector(".cg-toast.is-refus")?.remove();
+    // Juste sous la barre de jeu (une à trois lignes) : ni boutons ni cartes cachés.
+    const bar = root.querySelector(".cg-topbar");
+    toast(phrase(SUIT_SYMBOL), "is-refus").style.top = `${bar.offsetTop + bar.offsetHeight + 4}px`;
+    dire(phrase(SUIT_NAME));
+  }
+
+  // ---- À toi : titre de l'onglet et vibration -------------------------------
+
+  const titre = document.title;
+  const onVisible = () => {
+    if (!document.hidden) document.title = titre;
+  };
+  document.addEventListener("visibilitychange", onVisible);
+  function alerter(prev) {
+    // La dernière carte part toute seule (session.js) : rien à signaler.
+    const aMoi =
+      G.joueurActif === me &&
+      (G.phase === "ENCHERES" || (G.phase === "JEU" && G.hands[me].length > 1));
+    if (!aMoi) document.title = titre;
+    if (!aMoi || G.tour === prev?.tour) return;
+    if (document.hidden) document.title = `● ${t("À toi !", "Your turn!")} – ${titre}`;
+    // Sans geste préalable dans l'onglet, Chrome refuse et écrit un avertissement.
+    if (navigator.vibrate && navigator.userActivation?.hasBeenActive && !reducedMotion()) navigator.vibrate(40);
+  }
+
+  // ---- Quitter en deux temps --------------------------------------------------
+
+  let quitTimer = null;
+  function armQuit(yes, ms) {
+    clearTimeout(quitTimer);
+    ui.quit = yes;
+    if (yes) quitTimer = setTimeout(() => G && armQuit(false), ms);
+    render();
   }
 
   // ---- Barre de jeu ------------------------------------------------------------
@@ -257,7 +322,11 @@ export function createHud(view, { me, onAction, onRelaunch, onQuit, onFocusCard,
         ${G.lastTrick ? iconBtn("toggle-trick", "trick", t("Dernier pli", "Last trick"), ui.panel === "trick") : ""}
         ${G.regles === "essec" ? `<button type="button" class="cg-icon cg-essec" data-action="rules-essec" data-focus-key="rules-essec" aria-label="${t("Règles de l’ESSEC : ce qui change", "ESSEC rules: what changes")}">ESSEC</button>` : ""}
         ${iconBtn("rules", "rules", t("Règles", "Rules"))}
-        ${iconBtn("quit", "quit", t("Quitter", "Quit"))}
+        ${
+          ui.quit
+            ? `<button type="button" class="cg-icon is-armed" data-action="quit" data-focus-key="quit" aria-label="${t("Quitter ? Appuie encore pour confirmer", "Quit? Press again to confirm")}"><b>${t("Quitter ?", "Quit?")}</b></button>`
+            : iconBtn("quit", "quit", t("Quitter", "Quit"))
+        }
         </div>
       </div>
     </div>`;
@@ -534,6 +603,32 @@ export function createHud(view, { me, onAction, onRelaunch, onQuit, onFocusCard,
 
   // ---- Résultat ------------------------------------------------------------------
 
+  // Chiffres de la partie finie, tirés de l'historique des donnes.
+  function bilanTexte() {
+    const b = bilan(G.history, ours);
+    const s = (n) => (n > 1 ? "s" : "");
+    return [
+      t(`${b.donnes} donne${s(b.donnes)}`, `${b.donnes} deal${s(b.donnes)}`),
+      b.prises
+        ? t(`${b.reussies}/${b.prises} contrat${s(b.prises)} réussi${s(b.prises)}`, `${b.reussies}/${b.prises} contract${s(b.prises)} made`)
+        : t("aucun contrat pris", "no contract taken"),
+      ...(b.gain ? [t(`plus gros gain : ${b.gain}`, `biggest gain: ${b.gain}`)] : []),
+    ].join(" · ");
+  }
+  // Texte à partager : scores et chiffres, jamais les pseudos.
+  function resultat() {
+    const [a, b] = [G.scores[ours], G.scores[1 - ours]];
+    const jeu = G.regles === "essec" ? t("coinche (règles ESSEC)", "coinche (ESSEC rules)") : "coinche";
+    return {
+      title: "SCEP Invaders",
+      text: t(
+        `${a > b ? "Victoire" : "Défaite"} ${a} à ${b} à la ${jeu} : ${bilanTexte()}. À toi de jouer :`,
+        `${a > b ? "Won" : "Lost"} ${a} to ${b} at ${jeu}: ${bilanTexte()}. Your turn:`,
+      ),
+      url: location.origin + location.pathname,
+    };
+  }
+
   function renderBanner() {
     const us = ours;
     if (G.phase === "SCORE" && G.dernierResultat) {
@@ -577,7 +672,14 @@ export function createHud(view, { me, onAction, onRelaunch, onQuit, onFocusCard,
       return `<div class="cg-banner ${win ? "is-win" : "is-loss"}">
         <b>${spectator ? t(`Victoire ${win ? US : THEM}`, `${win ? US : THEM} win`) : win ? t("Victoire !", "Victory!") : t("Défaite", "Defeat")}</b>
         <span>${US} ${G.scores[us]} · ${THEM} ${G.scores[1 - us]}</span>
-        ${spectator ? "" : `<button type="button" class="cg-btn is-primary" data-action="restart" data-focus-key="restart">${t("Nouvelle partie", "New game")}</button>`}
+        ${
+          spectator
+            ? ""
+            : `<span class="cg-bilan">${bilanTexte()}</span>
+        <div class="cg-fin"><button type="button" class="cg-btn is-primary" data-action="restart" data-focus-key="restart">${t("Nouvelle partie", "New game")}</button>
+        <button type="button" class="cg-btn" data-action="partager" data-focus-key="partager">${ui.partage === "copie" ? t("Copié ✓", "Copied ✓") : t("Partager", "Share")}</button></div>
+        ${ui.partage === "lien" ? `<input class="cg-lien" readonly aria-label="${t("Résultat à copier", "Result to copy")}" value="${esc(`${resultat().text} ${resultat().url}`)}">` : ""}`
+        }
       </div>`;
     }
     return "";
@@ -699,7 +801,25 @@ export function createHud(view, { me, onAction, onRelaunch, onQuit, onFocusCard,
     }
     else if (action === "restart")
       onRelaunch(G.seats.map((s) => ({ type: s.type, name: s.name })));
-    else if (action === "quit") onQuit();
+    else if (action === "partager")
+      partager(resultat()).then((r) => {
+        if (!G || G.phase !== "TERMINEE") return;
+        ui.partage = r === "copie" || r === "lien" ? r : null;
+        render();
+        if (r === "copie") dire(t("Résultat copié.", "Result copied."));
+        if (r === "lien") root.querySelector(".cg-lien").select();
+      });
+    else if (action === "quit") {
+      // Rien à perdre (spectateur, table en préparation, partie finie) : tout
+      // de suite. Au clavier ou au lecteur d'écran (detail 0), plus de temps.
+      if (spectator || !G || G.phase === "TERMINEE") return onQuit();
+      // Un double toucher trop vif n'est pas une confirmation.
+      if (ui.quit) return Date.now() - ui.quitAt < QUIT_ARM_MS ? undefined : onQuit();
+      ui.quitAt = Date.now();
+      const ms = event.detail ? 3000 : 8000;
+      armQuit(true, ms);
+      dire(t("Quitter la partie ? Appuie encore pour confirmer.", "Quit the game? Press again to confirm."));
+    }
   });
 
   function closePanel() {
@@ -711,7 +831,9 @@ export function createHud(view, { me, onAction, onRelaunch, onQuit, onFocusCard,
       root.querySelector(`[data-focus-key="${opener}"]`)?.focus();
   }
   root.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && ui.panel) closePanel();
+    if (event.key !== "Escape") return;
+    if (ui.panel) closePanel();
+    if (ui.quit) armQuit(false);
   });
   // Toucher hors du panneau (table, cartes, barre) le ferme, sauf ses
   // propres boutons d'ouverture, qui le basculent déjà.
@@ -851,6 +973,7 @@ export function createHud(view, { me, onAction, onRelaunch, onQuit, onFocusCard,
       return true;
     },
     watchers: (names) => setWatchers(names),
+    refuse,
     waiting() {
       paint([
         `<div class="cg-topbar"><div class="cg-top-left"><span class="cg-contract is-empty">${t("Table en préparation", "Setting up the table")}</span></div>
@@ -887,12 +1010,17 @@ export function createHud(view, { me, onAction, onRelaunch, onQuit, onFocusCard,
           toast(t(`${prev.seats[s].name} a quitté : un bot le remplace`, `${prev.seats[s].name} left: a bot takes over`));
         else if (prev?.seats?.[s].type === "bot" && G.seats[s].type === "human")
           toast(t(`${G.seats[s].name} prend la place du bot`, `${G.seats[s].name} takes the bot's place`));
+      if (G.phase !== "TERMINEE") ui.partage = null;
       announce(prev);
+      alerter(prev);
       render();
     },
     destroy() {
       clearInterval(countTimer);
       clearTimeout(ui.armTimer);
+      clearTimeout(quitTimer);
+      document.removeEventListener("visibilitychange", onVisible);
+      document.title = titre;
       document.removeEventListener("pointerdown", onOutside, true);
       document.removeEventListener("keydown", onTab);
       // Copie vide à la place : ses écouteurs (G null) ne survivent pas à la

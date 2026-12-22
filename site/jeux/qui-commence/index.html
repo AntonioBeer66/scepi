@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c0914" />
+    <script src="/assets/js/lang.js"></script>
+    <meta
+      name="description"
+      content="Posez tous un doigt sur l’écran : le téléphone choisit qui commence, fait deux équipes ou donne l’ordre de jeu."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SCEP Invaders" />
+    <meta property="og:title" content="Qui commence ? Tirage au doigt — SCEP Invaders" />
+    <meta property="og:description" content="Posez tous un doigt sur l’écran : le téléphone choisit qui commence, fait deux équipes ou donne l’ordre de jeu." />
+    <meta property="og:url" content="https://www.scepinvaders.com/jeux/qui-commence/" />
+    <meta property="og:image" content="https://www.scepinvaders.com/assets/images/og-scepi.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" hreflang="fr" href="https://www.scepinvaders.com/jeux/qui-commence/" />
+    <link rel="alternate" hreflang="en" href="https://www.scepinvaders.com/en/jeux/qui-commence/" />
+    <link rel="alternate" hreflang="x-default" href="https://www.scepinvaders.com/jeux/qui-commence/" />
+    <link rel="icon" type="image/png" sizes="48x48" href="../../assets/images/favicon-48.png" /><link rel="icon" type="image/png" sizes="96x96" href="../../assets/images/favicon-96.png" /><link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png" /><link rel="icon" href="../../assets/images/favicon.ico" sizes="any" /><link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png" /><link rel="manifest" href="/manifest.webmanifest" /><link rel="canonical" href="https://www.scepinvaders.com/jeux/qui-commence/" /><title>Qui commence ? Tirage au doigt — SCEP Invaders</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+    <link rel="stylesheet" href="../../assets/css/qui-commence.css" />
+    <script src="../../assets/js/main.js" defer></script>
+    <script src="../../assets/js/qui-commence.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <header class="header">
+      <div class="header-inner">
+        <a
+          class="brand"
+          href="../../index.html"
+          aria-label="SCEP Invaders, accueil"
+          ><img
+            src="../../assets/images/logo-header.png"
+            alt=""
+            width="161"
+            height="144"
+          /><span>SCEP<span class="brand-sub">INVADERS</span></span></a
+        ><button
+          class="menu-toggle"
+          aria-expanded="false"
+          aria-controls="navigation"
+        >
+          Menu <span aria-hidden="true">☰</span>
+        </button>
+        <nav id="navigation" aria-label="Navigation principale">
+          <a href="../../index.html">Accueil</a
+          ><a href="../../asso/index.html">L’asso</a
+          ><a href="../index.html" aria-current="page">Jeux</a
+          ><a href="../../evenements/index.html">Nos événements</a
+          ><a href="../../actus/index.html">Actus</a
+          ><a href="../../contact/index.html">Contact</a
+          ><a class="lang-switch" data-lang="en" lang="en" hreflang="en" href="/en/jeux/qui-commence/" aria-label="English version">EN</a>
+        </nav>
+
+      </div>
+    </header>
+    <main id="contenu" class="container qc-page">
+      <section class="page-intro">
+        <h1>Qui commence ?<br /><span>Posez tous un doigt.</span></h1>
+        <p>Un téléphone au milieu de la table, un doigt chacun, et plus de dispute.</p>
+      </section>
+      <div class="qc-cadre">
+        <section class="qc-scene" id="qc-scene" aria-label="Tirage au doigt">
+          <div class="qc-barre">
+            <fieldset class="qc-modes">
+              <legend class="visually-hidden">Ce qu’on tire</legend>
+              <label><input type="radio" name="qc-mode" value="un" checked /><span>Un joueur</span></label>
+              <label><input type="radio" name="qc-mode" value="equipes" /><span>Deux équipes</span></label>
+              <label><input type="radio" name="qc-mode" value="ordre" /><span>Ordre de jeu</span></label>
+            </fieldset>
+            <button class="qc-plein" id="qc-plein" type="button" aria-label="Plein écran">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+            </button>
+          </div>
+          <div class="qc-zone" id="qc-zone">
+            <div class="qc-fantomes" id="qc-fantomes" aria-hidden="true"></div>
+            <div class="qc-or" id="qc-or" hidden></div>
+            <div class="qc-anneaux" id="qc-anneaux" aria-hidden="true"></div>
+            <p class="qc-message" id="qc-message"></p>
+          </div>
+        </section>
+        <section class="qc-liste" id="qc-liste" aria-labelledby="qc-liste-titre">
+          <h2 id="qc-liste-titre">Sans les doigts</h2>
+          <p>Sur ordi, au clavier, ou si l’écran ne suit pas tout le monde : certains téléphones s’arrêtent à cinq doigts.</p>
+          <div class="qc-champ qc-champ-mode">
+            <label for="qc-mode-liste">Ce qu’on tire</label>
+            <select id="qc-mode-liste">
+              <option value="un">Un joueur</option>
+              <option value="equipes">Deux équipes</option>
+              <option value="ordre">Ordre de jeu</option>
+            </select>
+          </div>
+          <div class="qc-champ qc-nombre" role="group" aria-labelledby="qc-nombre-titre">
+            <span id="qc-nombre-titre">Joueurs</span>
+            <div>
+              <button id="qc-moins" type="button" aria-label="Un joueur de moins">−</button>
+              <output id="qc-nombre">4</output>
+              <button id="qc-plus" type="button" aria-label="Un joueur de plus">+</button>
+            </div>
+          </div>
+          <div class="qc-champ">
+            <label for="qc-noms">Prénoms, si tu veux</label>
+            <textarea id="qc-noms" rows="4" maxlength="800" autocomplete="off" spellcheck="false" aria-describedby="qc-noms-aide"></textarea>
+            <small id="qc-noms-aide">Un par ligne, 20 au plus. Ils restent sur ton appareil.</small>
+          </div>
+          <button class="button primary" id="qc-tirer" type="button">Tirer au sort</button>
+          <div class="qc-resultat" id="qc-resultat" aria-live="polite" aria-atomic="true"></div>
+        </section>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="container footer-inner">
+        <a class="brand" href="../../index.html"
+          ><img
+            src="../../assets/images/logo-header.png"
+            alt=""
+            width="161"
+            height="144"
+          /><span>SCEP<span class="brand-sub">INVADERS</span></span></a
+        >
+        <p>Une même passion. Tout un univers.</p>
+        <div class="footer-social">
+          <a
+            href="https://www.instagram.com/scepinvaders/?hl=fr"
+            target="_blank"
+            rel="noopener"
+            >Instagram</a
+          ><a
+            href="https://www.linkedin.com/company/scep-invaders"
+            target="_blank"
+            rel="noopener"
+            >LinkedIn</a
+          >
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>SCEP Invaders · Association étudiante ESCP</span
+        ><span
+          ><a href="../../mentions-legales/index.html">Mentions légales</a></span
+        >
+        <a class="footer-lang" data-lang="en" lang="en" hreflang="en" href="/en/jeux/qui-commence/" aria-label="English version" title="English version"><svg viewBox="0 0 60 30" aria-hidden="true"><path fill="#012169" d="M0 0h60v30H0z"/><path stroke="#fff" stroke-width="6" d="M0 0l60 30M60 0L0 30"/><path stroke="#c8102e" stroke-width="3" d="M0 0l60 30M60 0L0 30"/><path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/><path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/></svg><span>EN</span></a>
+      </div>
+    </footer>
+  </body>
+</html>

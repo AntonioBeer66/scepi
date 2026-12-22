@@ -138,7 +138,7 @@ Classées par rapport valeur / coût. Toutes respectent les contraintes de PRODU
 
 ### N1. Donne du jour (coinche) — M, full auto ★ conseillée
 
-**Fait** (23 octobre 2026) : `src/coinche/defi.js`, option `defi` du coup `lancer` (`src/coinche/game.js`), fin de donne et partage (`session.js`, `hud.js`), bouton et lien `?defi=AAAA-MM-JJ` ou `?defi=jour` (`lobby.js`), lien depuis l'accueil, tests `tests/coinche-defi.test.js`. Limite : à la marge, un appareil très lent (moins de mondes calculés par les bots, voir `host-worker.js`) ou une carte jouée d'office après 20 s peuvent faire diverger la suite de la donne.
+**Fait puis retiré le jour même** (commit 8de058b, à la demande de l’asso : ne pas refaire) : `src/coinche/defi.js`, option `defi` du coup `lancer` (`src/coinche/game.js`), fin de donne et partage (`session.js`, `hud.js`), bouton et lien `?defi=AAAA-MM-JJ` ou `?defi=jour` (`lobby.js`), lien depuis l'accueil, tests `tests/coinche-defi.test.js`. Limite : à la marge, un appareil très lent (moins de mondes calculés par les bots, voir `host-worker.js`) ou une carte jouée d'office après 20 s peuvent faire diverger la suite de la donne.
 
 Un défi quotidien façon Wordle : la même donne pour tout le monde ce jour-là, jouée avec trois bots, et un résultat à partager.
 
@@ -163,7 +163,7 @@ Une page `jeux/coinche/stats/` : nombre de donnes jouées par des humains, contr
 
 ### N3. Puzzle d'échecs du jour — M, full auto
 
-**Fait, autrement que prévu** : la base Lichess n'était pas joignable depuis l'environnement de travail. Les puzzles sont donc des mats en 2 ou 3 tirés de parties de Stockfish contre lui-même, avec un coup unique à chaque étape (`tools/puzzles-echecs.mjs`, sortie `site/assets/js/echecs/puzzles.json`). Ce sont des créations originales, sans licence à citer. Widget `site/assets/js/echecs/puzzle.js`, tests `tests/echecs-puzzles.test.js`. Le plan d'origine ci-dessous reste valable pour qui voudrait des puzzles plus variés.
+**Fait puis retiré le jour même** (commit 8de058b : ne pas refaire) : la base Lichess n'était pas joignable depuis l'environnement de travail. Les puzzles sont donc des mats en 2 ou 3 tirés de parties de Stockfish contre lui-même, avec un coup unique à chaque étape (`tools/puzzles-echecs.mjs`, sortie `site/assets/js/echecs/puzzles.json`). Ce sont des créations originales, sans licence à citer. Widget `site/assets/js/echecs/puzzle.js`, tests `tests/echecs-puzzles.test.js`. Le plan d'origine ci-dessous reste valable pour qui voudrait des puzzles plus variés.
 
 - Prendre un petit lot (≈ 365 positions) de la base de puzzles Lichess, publiée sous **CC0** (`database.lichess.org`), filtrée sur un classement de 1200 à 1800. La stocker en JSON dans `src/echecs/`.
 - Puzzle choisi par la date ; l'échiquier et `chess.min.js` existent déjà (`site/assets/js/echecs/echecs.js`). Valider les coups contre la solution, avec un indice affiché sur demande.

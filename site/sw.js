@@ -1,7 +1,7 @@
 // Hors ligne (surtout dans l'appli Android) : chaque fichier est pris sur le
 // réseau, sinon dans ce cache. La coinche contre l'ordinateur y est mise en
 // entier dès la première visite (page, jeu compilé, cartes) : elle tourne
-// toute seule dans le navigateur. Les salons en ligne (/api) restent en ligne,
+// toute seule dans le navigateur ; de même les petits jeux et la feuille de marque. Les salons en ligne (/api) restent en ligne,
 // et les autres pages ne sont là hors ligne que si on les a déjà ouvertes.
 const CACHE = "scepi";
 const JEU = "/assets/js/coinche/";
@@ -12,13 +12,31 @@ const FICHIERS = [
   "/",
   "/jeux/",
   "/jeux/coinche/",
+  "/jeux/invaders/",
+  "/jeux/qui-commence/",
+  "/jeux/coinche/apprendre/",
+  "/jeux/coinche/marque/",
   "/en/",
   "/en/jeux/",
   "/en/jeux/coinche/",
+  "/en/jeux/invaders/",
+  "/en/jeux/qui-commence/",
+  "/en/jeux/coinche/apprendre/",
+  "/en/jeux/coinche/marque/",
   "/assets/js/lang.js",
   "/assets/css/styles.css",
   "/assets/js/main.js",
   "/assets/js/coinche-rules.js",
+  "/assets/js/invaders.js",
+  "/assets/js/qui-commence.js",
+  "/assets/js/ecole.js",
+  "/assets/js/ecole.json",
+  "/assets/js/marque.js",
+  "/assets/css/coinche-plus.css",
+  "/assets/css/invaders.css",
+  "/assets/css/qui-commence.css",
+  "/assets/css/ecole.css",
+  "/assets/css/marque.css",
   "/assets/fonts/oxanium-latin.woff2",
   "/assets/fonts/oxanium-latin-ext.woff2",
   "/assets/images/logo-header.png",

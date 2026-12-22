@@ -13,6 +13,7 @@ import { botEmote } from "./bot-emotes.js";
 import { createHud } from "./hud.js";
 import { OnlineClient } from "./online-client.js";
 import { EN, t } from "./i18n.js";
+import { compterStats, garderPseudo } from "./outils.js";
 import { createTable } from "./table-scene.js";
 
 const SOLO_SEATS = [
@@ -115,12 +116,13 @@ export function startSession({
     peek,
     onPlay: (id) => client.moves.agir({ type: "JOUER", carte: { id } }),
     onPeek: watch ? (seat) => client.peek(seat) : null,
+    onRefuse: (id) => hud.refuse(id),
   });
   const hud = createHud(view, {
     me,
     onAction: (action) => client.moves.agir(action),
     onRelaunch: (seats) => client.moves.lancer(seats),
-    onQuit: stop,
+    onQuit: () => stop(),
     onFocusCard: (id) => table.focusCard(id),
     // En ligne, le serveur renvoie l'émoticône à toute la table (vous compris).
     onEmote: online ? (e) => client.sendEmote(e) : (e) => table.showEmote(me, e),
@@ -137,6 +139,8 @@ export function startSession({
     const data = client.matchData;
     if (!online || !data) return;
     const connected = (s) => data[s]?.isConnected;
+    // L'hôte est là : s'il tombe (encore), on pourra reprendre son rôle.
+    if (connected(G.hote)) hostTried = null;
     if (G.hote !== me && !connected(G.hote) && hostTried !== G.hote) {
       const first = [0, 1, 2, 3].find(
         (s) => G.seats[s].type === "human" && connected(s),
@@ -212,6 +216,8 @@ export function startSession({
     } else host.stop();
     if (!watch) watchSeats(G);
     journal(G, prev);
+    compterStats(G, prev, me);
+    if (watch && !prev) garderPseudo(watchName); // entré : son pseudo est accepté
     autoLastCard(G);
     hud.update(G, prev);
     table.update(G, prev);
@@ -233,15 +239,15 @@ export function startSession({
     client.onWatchers((names) => hud.watchers(names));
     // Partie arrêtée, ou pseudo de spectateur déjà pris : retour au salon.
     client.onGone((why) => {
-      stop();
-      if (why === "PSEUDO_PRIS")
-        window.alert(
-          t(
+      stop(
+        {
+          PSEUDO_PRIS: t(
             "Ce pseudo est déjà pris à cette table : choisis-en un autre.",
             "That nickname is already taken at this table: pick another one.",
           ),
-        );
-      if (why === "EXPULSE") window.alert(t("Tu as été expulsé de la table.", "You have been kicked out of the table."));
+          EXPULSE: t("Tu as été expulsé de la table.", "You have been kicked out of the table."),
+        }[why],
+      );
     });
   }
   // La partie (et ses délais, et les enchères à l'écran) ne démarre qu'une
@@ -253,7 +259,8 @@ export function startSession({
 
   // Tout est coupé avant la déconnexion, qui prévient encore les abonnés :
   // sinon l'hôte repartirait et les bots joueraient sans personne.
-  function stop() {
+  // message : à montrer au salon (partie arrêtée malgré le joueur).
+  function stop(message) {
     if (stopped) return;
     stopped = true;
     unsubscribe();
@@ -267,7 +274,7 @@ export function startSession({
     hud.destroy();
     view.hidden = true;
     document.body.classList.remove("is-playing");
-    onExit();
+    onExit(message);
   }
 
   return { stop };

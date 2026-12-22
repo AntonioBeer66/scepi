@@ -89,7 +89,10 @@ document.addEventListener("click", (event) => {
   if (!event.target.closest(".header")) closeMenu();
 });
 
-matchMedia("(min-width: 761px)").addEventListener("change", () => closeMenu());
+// addListener : Safari d’avant la version 14, où addEventListener manque ici.
+const wideMenu = matchMedia("(min-width: 761px)");
+if (wideMenu.addEventListener) wideMenu.addEventListener("change", () => closeMenu());
+else wideMenu.addListener(() => closeMenu());
 
 // Révélation au scroll : les sections apparaissent en douceur à leur entrée
 // dans le champ de vision plutôt que d'être toutes visibles d'un bloc au

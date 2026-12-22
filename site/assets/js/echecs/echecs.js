@@ -15,6 +15,14 @@
   };
   const files = "abcdefgh",
     glyphs = { p: "♟", n: "♞", b: "♝", r: "♜", q: "♛", k: "♚" },
+    pieceNames = {
+      p: i18n.t("pion", "pawn"),
+      n: i18n.t("cavalier", "knight"),
+      b: i18n.t("fou", "bishop"),
+      r: i18n.t("tour", "rook"),
+      q: i18n.t("dame", "queen"),
+      k: i18n.t("roi", "king"),
+    },
     pieceSvg = (type, color = "w") =>
       `<img class="chess-piece-svg" src="/assets/images/echecs/cburnett/${color}${type.toUpperCase()}.svg" alt="" draggable="false">`;
   const soundFiles = {
@@ -44,6 +52,7 @@
     moveHistory = [],
     gameStarted = false,
     gameEnded = false,
+    playerLost = false,
     playerColor = "w",
     selectedColorMode = "w",
     lastDialogue = "",
@@ -56,6 +65,15 @@
     botThinking = false,
     engine;
   const $ = (id) => document.querySelector(id);
+  // Ni « ?. » ni « ?? » ici : fichier non compilé, et les WebView d'avant
+  // Chrome 80 refuseraient le script entier.
+  const setClass = (element, name, active = true) => {
+    if (element) element.classList.toggle(name, active);
+  };
+  const closest = (target, selector) =>
+    target.closest ? target.closest(selector) : null;
+  const orDefault = (value, fallback) =>
+    value === undefined || value === null ? fallback : value;
   let revealHeaderOnPageScroll;
   function setChessGameMode(active, revealHeaderAfterScroll = false) {
     const page = document.documentElement;
@@ -65,9 +83,9 @@
       revealHeaderOnPageScroll = null;
     }
     page.classList.toggle("is-chess-game", active);
-    header?.classList.toggle("is-chess-game-header", active);
+    setClass(header, "is-chess-game-header", active);
     if (active) {
-      header?.classList.add("is-chess-game-header");
+      setClass(header, "is-chess-game-header");
       requestAnimationFrame(() => {
         const boardShell = document.querySelector(".chess-board-shell");
         if (!boardShell) return;
@@ -82,9 +100,9 @@
         });
       });
     } else if (revealHeaderAfterScroll) {
-      header?.classList.add("is-chess-game-header");
+      setClass(header, "is-chess-game-header");
       revealHeaderOnPageScroll = () => {
-        header?.classList.remove("is-chess-game-header");
+        setClass(header, "is-chess-game-header", false);
         window.removeEventListener("scroll", revealHeaderOnPageScroll);
         revealHeaderOnPageScroll = null;
       };
@@ -124,7 +142,7 @@
     );
     shell.insertAdjacentHTML(
       "afterend",
-      `<div class="chess-player chess-player-bottom"><div class="chess-player-avatar" aria-hidden="true">♙</div><div class="chess-player-info"><strong>${i18n.t("Vous", "You")}</strong><div class="chess-capture-line"><div class="chess-captures" id="chess-bottom-captures"></div><strong class="chess-material" id="chess-bottom-material"></strong></div></div></div>`,
+      `<div class="chess-player chess-player-bottom"><div class="chess-player-avatar" aria-hidden="true">♙</div><div class="chess-player-info"><strong>${i18n.t("Toi", "You")}</strong><div class="chess-capture-line"><div class="chess-captures" id="chess-bottom-captures"></div><strong class="chess-material" id="chess-bottom-material"></strong></div></div></div>`,
     );
   }
   function buildBotSelection() {
@@ -177,7 +195,7 @@
     const modes = document.createElement("div");
     modes.className = "chess-color-modes";
     modes.innerHTML =
-      `<button type="button" class="chess-color-mode is-selected" data-color="w" aria-label="${i18n.t("Jouer les blancs", "Play white")}">♔</button><button type="button" class="chess-color-mode" data-color="random" aria-label="${i18n.t("Couleur aléatoire", "Random color")}">?</button><button type="button" class="chess-color-mode" data-color="b" aria-label="${i18n.t("Jouer les noirs", "Play black")}">♚</button>`;
+      `<button type="button" class="chess-color-mode is-selected" data-color="w" aria-label="${i18n.t("Jouer les blancs", "Play white")}">♔</button><button type="button" class="chess-color-mode" data-color="random" aria-label="${i18n.t("Couleur au hasard", "Random color")}">?</button><button type="button" class="chess-color-mode" data-color="b" aria-label="${i18n.t("Jouer les noirs", "Play black")}">♚</button>`;
     start.before(modes);
     modes.querySelectorAll(".chess-color-mode").forEach((button) =>
       button.addEventListener("click", () => {
@@ -201,17 +219,15 @@
     });
   }
   function applyProfileConfig(config) {
-    profiles = Object.fromEntries(
-      config.profiles.map((profile) => [
-        profile.id,
-        {
-          ...profile,
-          file: `../../../src/echecs/${profile.model}`,
-          profile: `../../../src/echecs/${profile.style}`,
-          copy: profile.description,
-        },
-      ]),
-    );
+    profiles = {};
+    config.profiles.forEach((profile) => {
+      profiles[profile.id] = {
+        ...profile,
+        file: `../../../src/echecs/${profile.model}`,
+        profile: `../../../src/echecs/${profile.style}`,
+        copy: profile.description,
+      };
+    });
     const select = $("#chess-profile"),
       grid = document.querySelector(".chess-bot-grid");
     if (select) {
@@ -318,9 +334,7 @@
     if (sidePanel) sidePanel.classList.toggle("is-game-started", gameStarted);
     // Aussi sur la page : le pied change de panneau selon la largeur, et
     // l'intro reste masquée sur mobile jusqu'au retour à la sélection.
-    document
-      .querySelector(".chess-page")
-      ?.classList.toggle("is-game-started", gameStarted);
+    setClass($(".chess-page"), "is-game-started", gameStarted);
   }
   const name = (file, rank) => files[file] + (8 - rank);
   const pos = (square) => ({
@@ -426,16 +440,17 @@
     }
   }
   function highlightLastMove() {
-    const lastMove = timeline[timelineIndex]?.lastMove,
+    const lastMove = (timeline[timelineIndex] || {}).lastMove,
       wanted = new Set(lastMove ? [lastMove.from, lastMove.to] : []);
     board.querySelectorAll(".chess-square.is-last-move").forEach((square) => {
       if (!wanted.has(square.dataset.square))
         square.classList.remove("is-last-move");
     });
     wanted.forEach((square) =>
-      board
-        .querySelector(`.chess-square[data-square="${square}"]`)
-        ?.classList.add("is-last-move"),
+      setClass(
+        board.querySelector(`.chess-square[data-square="${square}"]`),
+        "is-last-move",
+      ),
     );
   }
   function highlightCheck() {
@@ -445,10 +460,13 @@
     if (!game.in_check()) return;
     game.board().forEach((row, rank) =>
       row.forEach((piece, file) => {
-        if (piece?.type === "k" && piece.color === game.turn())
-          board
-            .querySelector(`.chess-square[data-square="${name(file, rank)}"]`)
-            ?.classList.add("is-check");
+        if (piece && piece.type === "k" && piece.color === game.turn())
+          setClass(
+            board.querySelector(
+              `.chess-square[data-square="${name(file, rank)}"]`,
+            ),
+            "is-check",
+          );
       }),
     );
   }
@@ -472,7 +490,7 @@
   }
   function startBotDialogue() {
     const current = profiles[$("#chess-profile").value],
-      lines = Array.isArray(current?.game_dialogue)
+      lines = Array.isArray(current && current.game_dialogue)
         ? current.game_dialogue
         : [];
     showBotDialogue(lines);
@@ -487,7 +505,7 @@
     )
       return;
     const current = profiles[$("#chess-profile").value],
-      lines = Array.isArray(current?.game_dialogue)
+      lines = Array.isArray(current && current.game_dialogue)
         ? current.game_dialogue.filter(Boolean)
         : [];
     if (!lines.length) return;
@@ -505,16 +523,14 @@
   function showGameEndModal(title) {
     let modal = $("#chess-game-end-modal");
     const current = profiles[$("#chess-profile").value] || {};
-    const lost =
-      title === T.resigned ||
-      (game.is_checkmate() && game.turn() === playerColor);
     if (!modal) {
       modal = document.createElement("div");
       modal.id = "chess-game-end-modal";
       modal.className = "chess-game-end-modal";
       modal.innerHTML =
         `<div class="chess-game-end-dialog" role="dialog" aria-modal="true" aria-labelledby="chess-game-end-title"><button type="button" class="chess-game-end-close" aria-label="${i18n.t("Fermer", "Close")}">×</button><h2 id="chess-game-end-title"></h2><p class="chess-game-end-winner"></p><div class="chess-game-end-bot"><div class="chess-game-end-portrait"></div><div class="chess-game-end-message"></div></div><div class="chess-game-end-actions"><button type="button" data-end-action="bot">${i18n.t("Jouer contre un autre bot", "Play another bot")}</button><button type="button" data-end-action="revenge">${i18n.t("Revanche", "Rematch")}</button></div><div class="chess-game-end-analysis"><span>${i18n.t("Analyser la partie", "Analyze the game")}</span><button type="button" data-end-action="chess">Chess.com</button><button type="button" data-end-action="lichess">Lichess</button></div></div>`;
-      document.querySelector(".chess-board-panel")?.appendChild(modal);
+      const panel = document.querySelector(".chess-board-panel");
+      if (panel) panel.appendChild(modal);
       const close = () => modal.classList.remove("is-visible");
       modal
         .querySelector(".chess-game-end-close")
@@ -558,22 +574,26 @@
     if (portrait && current.picture)
       portrait.style.backgroundImage = `url(${current.picture})`;
     if (message)
-      message.textContent = lost
+      message.textContent = !playerLost
         ? i18n.t("Bien joué… Cette fois, la victoire est à toi. Une revanche ?", "Well played… This time, the win is yours. A rematch?")
         : i18n.t("Quelle partie ! Je prends ma revanche dès que tu veux.", "What a game! I'll take my revenge whenever you like.");
     $("#chess-game-end-title").textContent = title;
     if (winner)
-      winner.textContent = lost
+      winner.textContent = playerLost
         ? i18n.t(`${current.name || "Le bot"} a gagné`, `${current.name || "The bot"} won`)
         : i18n.t("Tu as gagné", "You won");
     modal.classList.add("is-visible");
+    modal.querySelector(".chess-game-end-close").focus({ preventScroll: true });
   }
   function endGame(title) {
     gameStarted = true;
     gameEnded = true;
+    // Figé ici : on peut ensuite parcourir les coups, donc changer de position.
+    playerLost =
+      title === T.resigned || (isCheckmate() && game.turn() === playerColor);
     // Sur la page : le pied (Abandonner / Nouvelle partie) peut vivre dans
     // l'un ou l'autre panneau selon la largeur.
-    document.querySelector(".chess-page")?.classList.add("is-game-ended");
+    setClass($(".chess-page"), "is-game-ended");
     status(T.history);
     const renderEndStatus = () => {
       const statusArea = $("#chess-status");
@@ -582,7 +602,7 @@
         `<button type="button" class="button outline chess-toggle-end">${i18n.t("Résultat", "Result")}</button>`;
       statusArea.querySelector(".chess-toggle-end").addEventListener("click", () => {
         const modal = $("#chess-game-end-modal");
-        if (modal?.classList.contains("is-visible")) modal.classList.remove("is-visible");
+        if (modal && modal.classList.contains("is-visible")) modal.classList.remove("is-visible");
         else {
           showGameEndModal(title);
           updateEndDialogue(title);
@@ -591,6 +611,7 @@
     };
     renderEndStatus();
     setTimeout(() => {
+      if (!gameEnded) return; // partie relancée entre-temps
       renderEndStatus();
       setChessGameMode(false, true);
       showGameEndModal(title);
@@ -600,7 +621,7 @@
   function gamePgn() {
     const current = profiles[$("#chess-profile").value] || {},
       now = new Date(),
-      date = now.toISOString().slice(0, 10).replaceAll("-", "."),
+      date = now.toISOString().slice(0, 10).replace(/-/g, "."),
       time = now.toISOString().slice(11, 19),
       white = playerColor === "w" ? i18n.t("Toi", "You") : current.name || "Bot",
       black = playerColor === "b" ? i18n.t("Toi", "You") : current.name || "Bot",
@@ -636,12 +657,7 @@
   }
   function updateEndDialogue(title) {
     const current = profiles[$("#chess-profile").value] || {};
-    const botWon =
-      title === T.resigned ||
-      (typeof game.in_checkmate === "function" &&
-        game.in_checkmate() &&
-        game.turn() === playerColor);
-    const lines = botWon ? current.bot_win_dialogue : current.bot_loss_dialogue;
+    const lines = playerLost ? current.bot_win_dialogue : current.bot_loss_dialogue;
     const message = randomDialogue(lines);
     if (message) $(".chess-game-end-message").textContent = message;
   }
@@ -702,8 +718,12 @@
     list.scrollTop = list.scrollHeight;
   }
   function render() {
+    const active = document.activeElement,
+      focused = board.contains(active) && active.dataset.square;
     board
-      .querySelectorAll(".chess-square, .chess-piece")
+      .querySelectorAll(
+        ".chess-square, .chess-piece, .chess-promotion-chooser",
+      )
       .forEach((element) => element.remove());
     const activeAnimation = animation;
     if (activeAnimation) {
@@ -729,13 +749,14 @@
         cell.setAttribute("role", "gridcell");
         cell.setAttribute(
           "aria-label",
-          `${square}${piece ? ` ${piece.color === "w" ? i18n.t("blanc", "white") : i18n.t("noir", "black")}` : i18n.t(" vide", " empty")}`,
+          `${square}${piece ? ` ${pieceNames[piece.type]} ${piece.color === "w" ? i18n.t("blanc", "white") : i18n.t("noir", "black")}` : i18n.t(" vide", " empty")}`,
         );
         if (square === selected) cell.classList.add("is-selected");
         if (targets.has(square))
           cell.classList.add(piece ? "is-capture" : "is-target");
         cell.addEventListener("click", () => choose(square));
         board.appendChild(cell);
+        if (square === focused) cell.focus({ preventScroll: true });
         if (piece) {
           const element = document.createElement("div");
           element.dataset.square = square;
@@ -794,9 +815,11 @@
       });
   }
   function move(from, to, animate = true, promotion = "q") {
+    // Avant beginMove, qui coupe la suite de l'historique.
+    if (!game.moves({ square: from, verbose: true }).some((m) => m.to === to))
+      return false;
     beginMove();
     const played = game.move({ from, to, promotion });
-    if (!played) return false;
     finishMove(played);
     selected = null;
     animation = animate ? { from, to } : null;
@@ -868,6 +891,8 @@
     if (index < 0 || index >= timeline.length || index === timelineIndex)
       return;
     clearTimeout(botTimer);
+    premoves.length = 0;
+    premoveFrom = null;
     const previousIndex = timelineIndex;
     const state = timeline[index];
     const transition =
@@ -885,6 +910,15 @@
           }
         : null;
     render();
+    if (gameEnded) {
+      // Garde le bouton « Résultat ».
+      highlightLastMove();
+      renderBoardPlayers();
+      return;
+    }
+    // Revenu au bout pendant le tour du bot : son coup avait été annulé.
+    if (index === timeline.length - 1 && game.turn() !== playerColor)
+      botTimer = setTimeout(botMove, 240);
     status(
       index === timeline.length - 1 ? T.yourTurn : T.history,
       index
@@ -895,19 +929,14 @@
         : i18n.t("Position initiale", "Starting position"),
     );
   }
-  const isPromotionSquare = (square) =>
-    square && (square[1] === "1" || square[1] === "8");
   function needsPromotion(from, to) {
-    const piece = game.get(from);
-    return Boolean(
-      piece &&
-        piece.type === "p" &&
-        piece.color === playerColor &&
-        isPromotionSquare(to),
-    );
+    return game
+      .moves({ square: from, verbose: true })
+      .some((candidate) => candidate.to === to && candidate.promotion);
   }
   function showPromotionChooser(from, to, animate = true) {
-    board.querySelector(".chess-promotion-chooser")?.remove();
+    const previous = board.querySelector(".chess-promotion-chooser");
+    if (previous) previous.remove();
     const target = pos(to),
       chooser = document.createElement("div");
     chooser.className = `chess-promotion-chooser ${playerColor === "w" ? "is-white" : "is-black"}`;
@@ -1095,7 +1124,14 @@
   });
   board.addEventListener("contextmenu", (event) => event.preventDefault());
   async function botMove() {
-    if (gameEnded || game.game_over() || game.turn() !== "b") return;
+    if (
+      !gameStarted ||
+      gameEnded ||
+      game.game_over() ||
+      game.turn() === playerColor
+    )
+      return;
+    const current = game;
     const profile = styleProfile || {};
     let candidates = [];
     try {
@@ -1103,6 +1139,8 @@
     } catch (error) {
       candidates = [];
     }
+    // Partie relancée ou abandonnée pendant la réflexion : réponse périmée.
+    if (game !== current || gameEnded || !gameStarted) return;
     const legalMoves = game.moves({ verbose: true });
     if (!candidates.length) {
       const fallback =
@@ -1119,8 +1157,9 @@
       return;
     }
     const rates = profile.rates_per_own_move || {};
-    const styleWeight = profile.bot_usage?.style_weight ?? 0.2;
-    const randomness = profile.bot_usage?.randomness ?? 0.65;
+    const usage = profile.bot_usage || {};
+    const styleWeight = orDefault(usage.style_weight, 0.2);
+    const randomness = orDefault(usage.randomness, 0.65);
     const bestScore = candidates[0].score;
     const scored = candidates
       .map((candidate) => {
@@ -1158,15 +1197,16 @@
       })
       .filter(Boolean);
     const ranked = scored.sort((a, b) => b.score - a.score);
-    const rating = Number(profiles[$("#chess-profile").value]?.rating) || 1000;
+    const rating = Number((profiles[$("#chess-profile").value] || {}).rating) || 1000;
     const weakness = Math.max(0, Math.min(1, (1400 - rating) / 500));
     const poolSize = Math.min(
       ranked.length,
       rating < 1100 ? 5 : rating < 1300 ? 3 : 2,
     );
     const positionKey = game.fen().split(" ").slice(0, 2).join(" ");
-    const learnedMoves = Array.isArray(model?.positions?.[positionKey])
-      ? model.positions[positionKey]
+    const positions = (model && model.positions) || {};
+    const learnedMoves = Array.isArray(positions[positionKey])
+      ? positions[positionKey]
       : [];
     const learnedCandidates = ranked
       .map((candidate) => {
@@ -1175,7 +1215,7 @@
             move ===
             candidate.move.from + candidate.move.to + candidate.move.promotion,
         );
-        return { candidate, frequency: learned?.[1] || 0 };
+        return { candidate, frequency: learned ? learned[1] || 0 : 0 };
       })
       .filter(({ frequency }) => frequency > 0);
     const learnedTotal = learnedCandidates.reduce(
@@ -1185,18 +1225,21 @@
     let learnedChoice = null;
     if (learnedTotal) {
       let roll = Math.random() * learnedTotal;
-      learnedChoice =
-        learnedCandidates.find(({ frequency }) => (roll -= frequency) < 0)
-          ?.candidate || learnedCandidates[0].candidate;
+      learnedChoice = (
+        learnedCandidates.find(({ frequency }) => (roll -= frequency) < 0) ||
+        learnedCandidates[0]
+      ).candidate;
     }
-    const trainedMoveWeight = profile.bot_usage?.training_move_weight ?? 0.75;
+    const trainedMoveWeight = orDefault(usage.training_move_weight, 0.75);
     const chosen =
       learnedChoice && Math.random() < trainedMoveWeight
         ? learnedChoice.move
-        : ranked[Math.floor(Math.pow(Math.random(), 1 + weakness) * poolSize)]
-            ?.move ||
-          ranked[0]?.move ||
-          legalMoves[0];
+        : (
+            ranked[
+              Math.floor(Math.pow(Math.random(), 1 + weakness) * poolSize)
+            ] ||
+            ranked[0] || { move: legalMoves[0] }
+          ).move;
     if (!chosen) return;
     beginMove();
     game.move(chosen);
@@ -1211,18 +1254,9 @@
     const profile = profiles[value];
     $("#chess-bot-name").textContent = profile.name;
     $("#chess-profile-copy").textContent = profile.copy;
-    try {
-      const responses = await Promise.all([
-        fetch(profile.file),
-        fetch(profile.profile),
-      ]);
-      model = await responses[0].json();
-      styleProfile = await responses[1].json();
-    } catch (error) {
-      model = null;
-      styleProfile = null;
-    }
-    reset();
+    // Avant le téléchargement (jusqu'à 3 Mo) : après, il effacerait une partie
+    // déjà commencée.
+    if (!gameStarted) reset();
     if (window.location.protocol === "file:") {
       status(
         i18n.t("Serveur local requis", "Local server required"),
@@ -1240,19 +1274,27 @@
         engine = null;
       }
     }
+    model = null;
+    styleProfile = null;
+    try {
+      const responses = await Promise.all([
+        fetch(profile.file),
+        fetch(profile.profile),
+      ]);
+      const loaded = [await responses[0].json(), await responses[1].json()];
+      if ($("#chess-profile").value !== value) return;
+      model = loaded[0];
+      styleProfile = loaded[1];
+    } catch (error) {}
   }
   function reset() {
     clearTimeout(botTimer);
-    if (engine?.worker) engine.worker.postMessage("stop");
+    if (engine && engine.worker) engine.worker.postMessage("stop");
     botThinking = false;
     gameEnded = false;
-    document
-      .querySelector(".chess-page")
-      ?.classList.remove("is-game-ended");
+    setClass($(".chess-page"), "is-game-ended", false);
     if (!gameStarted) setChessGameMode(false);
-    document
-      .querySelector("#chess-game-end-modal")
-      ?.classList.remove("is-visible");
+    setClass($("#chess-game-end-modal"), "is-visible", false);
     game = new Chess();
     selected = null;
     arrows = [];
@@ -1264,7 +1306,7 @@
     timelineIndex = 0;
     animation = null;
     $("#chess-position-title").textContent =
-      `${i18n.t("Défi", "Challenge")} · ${profiles[$("#chess-profile").value]?.name ?? "Bot"}`;
+      `${i18n.t("Défi", "Challenge")} · ${orDefault((profiles[$("#chess-profile").value] || {}).name, "Bot")}`;
     status(T.yourTurn, i18n.t("Les blancs commencent", "White moves first"));
     render();
   }
@@ -1282,7 +1324,7 @@
     $("#chess-give-up").addEventListener("click", () => {
       if (!gameStarted || game.game_over()) return;
       clearTimeout(botTimer);
-      if (engine?.worker) engine.worker.postMessage("stop");
+      if (engine && engine.worker) engine.worker.postMessage("stop");
       botThinking = false;
       gameStarted = false;
       endGame(T.resigned);
@@ -1300,6 +1342,8 @@
       restoreTimeline(timeline.length - 1, false),
     );
     document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape")
+        setClass($("#chess-game-end-modal"), "is-visible", false);
       if (event.key === "ArrowLeft") restoreTimeline(timelineIndex - 1);
       if (event.key === "ArrowRight") restoreTimeline(timelineIndex + 1);
     });
@@ -1311,9 +1355,8 @@
     const shell = board.closest(".chess-board-shell");
     if (shell) {
       shell.classList.toggle("is-flipped", playerColor === "b");
-      const labels = shell.nextElementSibling?.querySelectorAll("span");
-      if (labels)
-        labels.forEach((label, index) => {
+      if (shell.nextElementSibling)
+        shell.nextElementSibling.querySelectorAll("span").forEach((label, index) => {
           label.textContent = (playerColor === "b" ? "hgfedcba" : "abcdefgh")[
             index
           ];
@@ -1330,7 +1373,7 @@
   let premoveFrom = null,
     premoveDrag = null;
   const premoveObserver = new MutationObserver(() => {
-    if (premoveDrag?.from) {
+    if (premoveDrag && premoveDrag.from) {
       const source = board.querySelector(
         `.chess-piece[data-square="${premoveDrag.from}"]`,
       );
@@ -1341,16 +1384,18 @@
       renderPremoveSelection(premoveDrag.from);
     }
     premoves.forEach((queued) =>
-      board
-        .querySelector(`.chess-square[data-square="${queued.to}"]`)
-        ?.classList.add("is-premove"),
+      setClass(
+        board.querySelector(`.chess-square[data-square="${queued.to}"]`),
+        "is-premove",
+      ),
     );
-    const lastMove = timeline[timelineIndex]?.lastMove;
+    const lastMove = (timeline[timelineIndex] || {}).lastMove;
     if (lastMove)
       [lastMove.from, lastMove.to].forEach((square) =>
-        board
-          .querySelector(`.chess-square[data-square="${square}"]`)
-          ?.classList.add("is-last-move"),
+        setClass(
+          board.querySelector(`.chess-square[data-square="${square}"]`),
+          "is-last-move",
+        ),
       );
   });
   premoveObserver.observe(board, { childList: true });
@@ -1467,22 +1512,22 @@
       .forEach((cell) =>
         cell.classList.remove("is-selected", "is-target", "is-capture"),
       );
-    board
-      .querySelector(`.chess-square[data-square="${square}"]`)
-      ?.classList.add("is-selected");
+    setClass(
+      board.querySelector(`.chess-square[data-square="${square}"]`),
+      "is-selected",
+    );
     premoveTargets(square, preview).forEach((target) =>
-      board
-        .querySelector(`.chess-square[data-square="${target}"]`)
-        ?.classList.add(preview.get(target) ? "is-capture" : "is-target"),
+      setClass(
+        board.querySelector(`.chess-square[data-square="${target}"]`),
+        preview.get(target) ? "is-capture" : "is-target",
+      ),
     );
     premoveFrom = square;
   };
   const premoveSquare = (event) => {
-    const piece = event.target.closest?.(".chess-piece"),
-      square =
-        piece?.dataset.square ||
-        event.target.closest?.(".chess-square")?.dataset.square ||
-        squareAt(event);
+    const piece = closest(event.target, ".chess-piece"),
+      cell = piece || closest(event.target, ".chess-square"),
+      square = (cell && cell.dataset.square) || squareAt(event);
     let projected = square;
     if (piece)
       premoves.forEach((queued) => {
@@ -1499,7 +1544,7 @@
     (visualPiece && game.get(visualPiece.dataset.square)) ||
     (() => {
       const queued = [...premoves].reverse().find((item) => item.to === square);
-      return queued ? game.get(premoves[0]?.from) : null;
+      return queued ? game.get(premoves[0].from) : null;
     })();
   const premovePosition = () => {
     let position = new Chess(premoveFen());
@@ -1543,7 +1588,7 @@
         piece = board.querySelector(
           `.chess-piece[data-square="${queued.from}"]`,
         );
-      target?.classList.add("is-premove");
+      setClass(target, "is-premove");
       if (piece) {
         if (!piece.dataset.originalLeft) {
           piece.dataset.originalLeft = piece.style.left;
@@ -1576,22 +1621,24 @@
       .forEach((cell) =>
         cell.classList.remove("is-selected", "is-target", "is-capture"),
       );
-    board
-      .querySelector(`.chess-square[data-square="${square}"]`)
-      ?.classList.add("is-selected");
+    setClass(
+      board.querySelector(`.chess-square[data-square="${square}"]`),
+      "is-selected",
+    );
     game
       .moves({ square, verbose: true })
       .forEach((candidate) =>
-        board
-          .querySelector(`.chess-square[data-square="${candidate.to}"]`)
-          ?.classList.add(candidate.captured ? "is-capture" : "is-target"),
+        setClass(
+          board.querySelector(`.chess-square[data-square="${candidate.to}"]`),
+          candidate.captured ? "is-capture" : "is-target",
+        ),
       );
   };
   const normalChoose = choose;
   choose = (square) => {
     if (gameStarted && !gameEnded && game.turn() !== playerColor) {
       const piece = game.get(square);
-      if (!premoveFrom && piece?.color === playerColor) {
+      if (!premoveFrom && piece && piece.color === playerColor) {
         premoveFrom = square;
         renderPremoveSelection(square);
       } else if (premoveFrom) {
@@ -1650,9 +1697,9 @@
       if (!square) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      const visualPiece = event.target.closest?.(".chess-piece"),
+      const visualPiece = closest(event.target, ".chess-piece"),
         piece = premovePiece(square, visualPiece);
-      if (piece?.color === playerColor) {
+      if (piece && piece.color === playerColor) {
         premoveFrom = square;
         renderPremoveSelection(square);
         requestAnimationFrame(() => {
@@ -1684,16 +1731,16 @@
       )
         return;
       const square = premoveSquare(event),
-        visualPiece = event.target.closest?.(".chess-piece"),
+        visualPiece = closest(event.target, ".chess-piece"),
         piece = square && premovePiece(square, visualPiece);
-      if (piece?.color !== playerColor) return;
+      if (!piece || piece.color !== playerColor) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       premoveFrom = square;
       renderPremoveSelection(square);
       const source =
         board.querySelector(
-          `.chess-piece[data-square="${visualPiece?.dataset.square || premoves[0]?.from || square}"]`,
+          `.chess-piece[data-square="${(visualPiece && visualPiece.dataset.square) || (premoves[0] && premoves[0].from) || square}"]`,
         ) || visualPiece;
       let element = source;
       if (source) {
@@ -1743,8 +1790,8 @@
     event.stopImmediatePropagation();
     const target = squareAt(event),
       targetPiece = target ? premovePosition().get(target) : null;
-    current.element?.remove();
-    if (current.source?.isConnected) current.source.style.visibility = "";
+    if (current.element) current.element.remove();
+    if (current.source && current.source.isConnected) current.source.style.visibility = "";
     if (game.turn() === playerColor) {
       premoveFrom = null;
       if (
@@ -1766,14 +1813,17 @@
       queuePremove(current.from, target);
       markPremoves();
     }
-    if (board.hasPointerCapture?.(event.pointerId))
+    if (
+      board.hasPointerCapture &&
+      board.hasPointerCapture(event.pointerId)
+    )
       board.releasePointerCapture(event.pointerId);
   };
   board.addEventListener("pointerup", finishPremoveDrag, true);
   window.addEventListener(
     "pointerup",
     (event) => {
-      if (premoveDrag?.pointerId === event.pointerId)
+      if (premoveDrag && premoveDrag.pointerId === event.pointerId)
         suppressNextBoardClick = true;
     },
     true,
@@ -1858,6 +1908,8 @@
   const originalReset = reset;
   reset = function () {
     moveHistory = [];
+    premoves.length = 0;
+    premoveFrom = null;
     originalReset();
   };
   renderMoves = function () {
@@ -1954,54 +2006,37 @@
     // aléatoire) : le second jouerait à la place du joueur.
     if (botThinking) return;
     botThinking = true;
-    const originalTurn = game.turn.bind(game);
-    let firstTurnCheck = true;
-    if (playerColor === "b")
-      game.turn = () =>
-        firstTurnCheck ? ((firstTurnCheck = false), "b") : originalTurn();
+    const current = game;
     try {
       await originalBotMove();
     } finally {
-      game.turn = originalTurn;
-      botThinking = false;
-      if (premoves?.length) queueMicrotask(playPremove);
-      else premoveFrom = null;
+      if (game === current) {
+        botThinking = false;
+        if (premoves.length) Promise.resolve().then(playPremove);
+        else premoveFrom = null;
+      }
     }
   };
+  const playLastMoveSound = () => {
+    const played = game.history({ verbose: true }).pop(),
+      flags = (played && played.flags) || "";
+    if (game.game_over() && isCheckmate()) playSound("checkmate");
+    else if (flags.includes("k") || flags.includes("q")) playSound("castle");
+    else if (flags.includes("c") || flags.includes("e")) playSound("capture");
+    else playSound("move");
+  };
   const soundMove = move;
-  move = function (from, to, animate = true) {
+  move = function (from, to, animate = true, promotion = "q") {
     const before = game.history().length;
-    const result = soundMove(from, to, animate);
-    if (result && game.history().length > before) {
-      const played = game.history({ verbose: true }).at(-1);
-      if (game.game_over() && isCheckmate()) playSound("checkmate");
-      else
-        playSound(
-          played?.flags?.includes("k") || played?.flags?.includes("q")
-            ? "castle"
-            : played?.flags?.includes("c") || played?.flags?.includes("e")
-              ? "capture"
-              : "move",
-        );
-    }
+    const result = soundMove(from, to, animate, promotion);
+    if (result && game.history().length > before) playLastMoveSound();
     return result;
   };
   const soundBotMove = botMove;
   botMove = async function () {
     const before = game.history().length;
     await soundBotMove();
-    if (game.history().length > before) {
-      const played = game.history({ verbose: true }).at(-1);
-      if (game.game_over() && isCheckmate()) playSound("checkmate");
-      else
-        playSound(
-          played?.flags?.includes("k") || played?.flags?.includes("q")
-            ? "castle"
-            : played?.flags?.includes("c") || played?.flags?.includes("e")
-              ? "capture"
-              : "move",
-        );
-    }
+    if (game.history().length > before) playLastMoveSound();
   };
   document.addEventListener(
     "click",
@@ -2021,7 +2056,7 @@
   document.addEventListener(
     "click",
     (event) => {
-      const action = event.target.closest?.("[data-end-action]");
+      const action = closest(event.target, "[data-end-action]");
       if (!action || !["chess", "lichess"].includes(action.dataset.endAction))
         return;
       event.preventDefault();
@@ -2082,8 +2117,10 @@
   const placeBoardFooter = () => {
     if (!boardFooter || !sidePanel) return;
     if (wideLayout.matches) sidePanel.appendChild(boardFooter);
-    else
-      document.querySelector(".chess-player-bottom")?.after(boardFooter);
+    else {
+      const bottomPlayer = document.querySelector(".chess-player-bottom");
+      if (bottomPlayer) bottomPlayer.after(boardFooter);
+    }
     syncSidePanelHeight();
   };
   placeBoardFooter();

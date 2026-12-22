@@ -16,8 +16,10 @@
     // site/ plus une copie de src/echecs (site/src/echecs, faite par npm run build).
     "directory": "site",
     "binding": "ASSETS",
-    // Seule l'API passe par le Worker ; les fichiers sont servis sans lui.
-    "run_worker_first": ["/api/*"],
+    // Seules l’API et les anciennes adresses /site/… passent par le Worker ; les
+    // fichiers sont servis sans lui, et une adresse inconnue reçoit 404.html.
+    "run_worker_first": ["/api/*", "/site/*"],
+    "not_found_handling": "404-page",
   },
   "durable_objects": {
     "bindings": [{ "name": "TABLES", "class_name": "Tables" }],

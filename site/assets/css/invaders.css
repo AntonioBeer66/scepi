@@ -1,0 +1,380 @@
+@charset "UTF-8";
+
+/* SCEP Invaders (jeu) et pages 404. Bases, boutons et titres : styles.css. */
+
+.inv-intro {
+  padding: 40px 0 28px;
+}
+.inv-intro h1 {
+  margin-bottom: 18px;
+}
+.inv-intro p {
+  max-width: 34ch;
+}
+
+/* L'aire de jeu garde son format 3:4 et tient toujours dans l'écran, avec
+   l'en-tête collant, le score et la barre du bas. */
+.inv-game {
+  --inv-rest: 190px;
+  width: 100%;
+  min-width: 240px;
+  max-width: calc((100vh - var(--inv-rest)) * 0.75);
+  max-width: calc((100svh - var(--inv-rest)) * 0.75);
+  margin-right: auto;
+  margin-left: auto;
+}
+.inv-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.inv-stage::before {
+  content: "";
+  display: block;
+  padding-top: 133.333%;
+}
+.inv-stage canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  outline: none;
+}
+.inv-stage canvas:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+/* Score, couleurs ramassées, vies */
+.inv-hud,
+.inv-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.inv-hud {
+  height: 48px;
+}
+.inv-hud p,
+.inv-bar p {
+  margin: 0;
+  line-height: 1.2;
+}
+.inv-stat {
+  flex: 1;
+}
+.inv-stat-end {
+  text-align: right;
+}
+.inv-stat > span,
+.inv-best > span {
+  display: block;
+  font-size: 0.75rem;
+}
+.inv-stat strong,
+.inv-best strong {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.inv-stat img {
+  margin-left: 5px;
+  image-rendering: pixelated;
+}
+.inv-stat img.is-lost {
+  opacity: 0.2;
+}
+.inv-suits {
+  display: flex;
+}
+.inv-suits span {
+  width: 24px;
+  height: 30px;
+  margin: 0 2px;
+  border: 1px solid #ffffff2b;
+  border-radius: 4px;
+  color: #ffffff55;
+  font-size: 1rem;
+  line-height: 28px;
+  text-align: center;
+}
+.inv-suits .is-on {
+  border-color: var(--text);
+  background: var(--text);
+  color: #281747;
+}
+.inv-suits .is-on.is-red {
+  color: #d93a4a;
+}
+
+.inv-bar {
+  padding-top: 8px;
+}
+.inv-best {
+  flex: 1;
+}
+.inv-tool {
+  min-width: 88px;
+  min-height: 44px;
+  margin-left: 8px;
+  padding: 0 14px;
+  border: 1px solid #ffffff40;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+.inv-tool:disabled {
+  opacity: 0.4;
+}
+.inv-tool:focus-visible {
+  outline-offset: 2px;
+}
+.inv-tool:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .inv-tool:not(:disabled):hover {
+    background: #ffffff10;
+  }
+}
+
+/* Accueil, pause, fin de partie */
+.inv-overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 20px 20px 9%;
+  background: linear-gradient(#0c091400 30%, #0c0914e6 58%, #0c0914);
+  text-align: center;
+}
+/* À l'accueil, le bouton suit la troupe : visible sans défiler sur téléphone. */
+.inv-overlay.is-idle {
+  justify-content: flex-start;
+  padding-top: 48%;
+  background: linear-gradient(#0c091400 26%, #0c0914e6 40%, #0c091499 80%);
+}
+.inv-overlay[hidden],
+.inv-overlay [hidden] {
+  display: none;
+}
+.inv-overlay p {
+  margin: 0;
+}
+.inv-overlay .inv-title {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.inv-overlay .inv-big {
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.inv-overlay .inv-text {
+  max-width: 38ch;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.inv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 14px;
+}
+.inv-actions .button {
+  margin: 6px;
+}
+.inv-overlay .inv-note {
+  max-width: 100%;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.inv-overlay .inv-note:empty {
+  display: none;
+}
+
+.inv-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Comment jouer */
+.inv-how {
+  padding-top: 48px;
+}
+.inv-how h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.inv-how dl {
+  margin: 0;
+}
+.inv-how dl > div {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.inv-how dt {
+  font-weight: 700;
+}
+.inv-how dd {
+  margin: 4px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* Page 404 : texte puis partie, centrés. */
+.inv-lost .inv-intro {
+  text-align: center;
+}
+.inv-lost .inv-intro p {
+  margin-right: auto;
+  margin-left: auto;
+}
+.inv-lost .actions {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0; /* marges : les vieux Chrome ignorent gap en flex */
+  margin-top: 18px;
+}
+.inv-lost .actions .button {
+  margin: 6px;
+}
+
+@media (min-width: 901px) {
+  .inv-game {
+    --inv-rest: 250px;
+  }
+  /* Le jeu à droite, le reste à gauche : tout tient au premier écran. */
+  .inv-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 64px;
+    padding-top: 28px;
+  }
+  .inv-page .inv-game {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: start;
+  }
+  .inv-page .inv-how {
+    padding-top: 12px;
+  }
+  .inv-page .inv-how dl > div {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    column-gap: 20px;
+    padding: 11px 0;
+  }
+  .inv-page .inv-how dd {
+    margin: 0;
+  }
+  .inv-game.is-compact {
+    width: 400px;
+  }
+}
+@media (max-width: 760px) {
+  .inv-page .inv-intro {
+    padding: 20px 0 4px;
+  }
+  .inv-page .inv-intro h1 {
+    margin-bottom: 10px;
+  }
+  .inv-page .inv-intro p {
+    max-width: none;
+    margin-bottom: 8px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .inv-intro h1 {
+    font-size: 2.4rem;
+  }
+}
+
+/* Téléphone couché : score à gauche, aire de jeu sur toute la hauteur, boutons
+   à droite ; l'en-tête ne colle plus pendant la partie. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .inv-playing .header {
+    position: static;
+  }
+  .inv-page {
+    display: block;
+    padding-top: 0;
+  }
+  .inv-game,
+  .inv-game.is-compact {
+    display: grid;
+    grid-template-columns: minmax(110px, 1fr) calc((100vh - 16px) * 0.75) minmax(110px, 1fr);
+    grid-template-columns: minmax(110px, 1fr) calc((100svh - 16px) * 0.75) minmax(110px, 1fr);
+    column-gap: 20px;
+    align-items: center;
+    width: 100%;
+    max-width: none;
+  }
+  .inv-hud,
+  .inv-bar {
+    flex-direction: column;
+    height: auto;
+    padding: 0;
+  }
+  .inv-hud {
+    align-items: flex-end;
+  }
+  .inv-bar {
+    align-items: flex-start;
+  }
+  .inv-stat,
+  .inv-best {
+    flex: none;
+  }
+  .inv-stat {
+    text-align: right;
+  }
+  .inv-hud .inv-suits {
+    margin: 18px 0;
+  }
+  .inv-tool {
+    margin: 12px 0 0;
+  }
+  .inv-overlay {
+    padding: 12px 8px;
+  }
+  .inv-overlay .inv-big {
+    font-size: 2.4rem;
+  }
+  .inv-overlay .inv-title {
+    font-size: 1.3rem;
+  }
+  .inv-actions {
+    margin-top: 6px;
+  }
+}

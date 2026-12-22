@@ -121,7 +121,14 @@ try {
       return st(fn, ms, ...a);
     };
   });
-  await page.locator(".cg-icon", { hasText: "Quitter" }).click();
+  const quit = page.locator('.cg-icon[data-action="quit"]');
+  await quit.click();
+  assert.ok(await page.locator("#game-view").isVisible(), "un seul toucher ne quitte pas");
+  assert.match(await quit.textContent(), /Quitter \?/);
+  await quit.click();
+  assert.ok(await page.locator("#game-view").isVisible(), "un double toucher ne quitte pas");
+  await page.waitForTimeout(500); // QUIT_ARM_MS (hud.js)
+  await quit.click();
   await page.waitForTimeout(4000);
   const after = await page.evaluate(() => ({
     hidden: document.querySelector("#game-view").hidden,

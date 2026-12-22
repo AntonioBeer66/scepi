@@ -65,6 +65,14 @@ Voir la [spécification du moteur de coinche en ligne](REGLES_COINCHE.md) : adap
 - Choix du profil adverse et de la couleur jouée.
 - Historique des coups, indications de partie et possibilité de recommencer.
 
+### Autour de la table
+
+- `jeux/invaders/` : SCEP Invaders, le jeu d’arcade ; aussi jouable sur la page 404.
+- `jeux/qui-commence/` : chacun pose un doigt sur le téléphone, il désigne un joueur, deux équipes ou un ordre.
+- `jeux/coinche/apprendre/` : règles et entraînement ; les questions (`site/assets/js/ecole.json`) sortent du moteur, à refaire avec `node tools/ecole.mjs` si une règle change.
+- `jeux/coinche/marque/` : feuille de marque pour jouer avec de vraies cartes.
+- Accueil : cinq tapes rapides sur Invadachan, ou le code Konami (`invasion.js`).
+
 ### Nos événements
 
 - Présentation du prochain événement : informations pratiques, date et modalités d'inscription.

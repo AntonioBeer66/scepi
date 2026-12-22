@@ -54,8 +54,9 @@ export async function statsDonnes(env, now = Date.now()) {
   try {
     stats = aggregateStats((await db.prepare(STATS_SQL).all()).results);
   } catch {
-    // Pas encore de table donnes (aucune donne reçue) : tout à zéro.
-    stats = aggregateStats([]);
+    // Pas encore de table donnes, ou panne passagère de la base : les derniers
+    // totaux connus (sinon zéro), sans les garder, pour réessayer à la visite suivante.
+    return json(cached ? JSON.parse(cached.data) : aggregateStats([]), "no-store");
   }
   stats.calcule = new Date(now).toISOString();
   await db
@@ -65,8 +66,8 @@ export async function statsDonnes(env, now = Date.now()) {
   return json(stats);
 }
 
-function json(data) {
+function json(data, cache = "public, max-age=900") {
   return new Response(JSON.stringify(data), {
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=900" },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache },
   });
 }

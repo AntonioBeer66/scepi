@@ -51,7 +51,8 @@ async function visitor(label) {
   page.on("websocket", (ws) =>
     ws.on("framereceived", ({ payload }) => {
       if (String(payload).includes('"type":"emote"')) page.emotes.push(JSON.parse(payload));
-      if (String(payload).includes('"type":"chat"')) page.chats.push(JSON.parse(payload));
+      // « n'a pas joué » : avis du serveur au bout de 20 s, selon la vitesse du poste.
+      if (String(payload).includes('"type":"chat"') && !/n'a pas joué : /.test(payload)) page.chats.push(JSON.parse(payload));
       if (String(payload).includes('"type":"state"')) page.lastG = JSON.parse(payload).G;
     }),
   );
@@ -65,6 +66,19 @@ async function visitor(label) {
   return page;
 }
 
+// Quitter une partie en cours : la croix, puis « Quitter ? ».
+async function quit(page) {
+  const btn = page.locator('.cg-icon[data-action="quit"]');
+  await btn.click();
+  await page.waitForTimeout(500); // QUIT_ARM_MS (hud.js)
+  await btn.click();
+}
+// Erreur montrée au salon.
+const lobbyError = async (page) => {
+  await page.waitForFunction(() => document.querySelector("#lobby-error").textContent, null, { timeout: 20000 });
+  return page.locator("#lobby-error").textContent();
+};
+
 const phase = (page) => page.locator(".cg-phase").textContent();
 
 // Messages : envoyé palette ouverte ; le bouton d'envoi reste bloqué
@@ -77,7 +91,7 @@ async function say(page, text) {
 }
 async function chatCount(page, n) {
   for (let i = 0; i < 25 && page.chats.length < n; i++) await page.waitForTimeout(200);
-  assert.ok(page.chats.length >= n, `${n} messages attendus, ${page.chats.length} reçus`);
+  assert.ok(page.chats.length >= n, `${n} messages attendus, reçus : ${JSON.stringify(page.chats)}`);
 }
 
 // Joue ce qui se présente (passe aux enchères, première carte jouable).
@@ -165,9 +179,8 @@ try {
     await form.locator("input").fill(name);
     await form.locator("button").click();
   };
-  const refused = new Promise((ok) => watcher.once("dialog", (d) => { ok(d.message()); d.accept(); }));
   await watchAs("ALICE");
-  assert.match(await refused, /déjà pris/, "pseudo d'un joueur refusé au spectateur");
+  assert.match(await lobbyError(watcher), /déjà pris/, "pseudo d'un joueur refusé au spectateur");
   await watcher.waitForSelector("#game-view", { state: "hidden" });
   await watchAs("Zoé");
   await watcher.waitForSelector(".cg-watch", { timeout: 20000 });
@@ -219,7 +232,7 @@ try {
 
   // Bob quitte : un bot prend sa place, sous son pseudo marqué « (bot) »,
   // et la partie continue.
-  await bob.locator(".cg-icon", { hasText: "Quitter" }).click();
+  await quit(bob);
   await until(
     async () => /Bob \(bot\)/.test(await alice.locator("#game-announce").textContent()),
     [alice],
@@ -230,10 +243,9 @@ try {
   const dave = await visitor("Dave");
   const daveForm = dave.locator(`form[data-match="${matchID}"][data-seat="1"]`);
   // Pseudo de la spectatrice : refusé aussi pour s'asseoir.
-  const daveRefused = new Promise((ok) => dave.once("dialog", (d) => { ok(d.message()); d.accept(); }));
   await daveForm.locator("input").fill("ZOÉ");
   await daveForm.locator("button", { hasText: "Remplacer le bot" }).click();
-  assert.match(await daveRefused, /déjà pris/, "pseudo d'un spectateur refusé à une place");
+  assert.match(await lobbyError(dave), /déjà pris/, "pseudo d'un spectateur refusé à une place");
   await daveForm.locator("input").fill("Dave");
   await daveForm.locator("button", { hasText: "Remplacer le bot" }).click();
   await dave.waitForSelector(".cg-phase", { timeout: 20000 });
@@ -242,11 +254,10 @@ try {
 
   // /kick : Alice, hôte, expulse Dave ; il revient au salon, prévenu, et un
   // bot reprend sa place sous son pseudo.
-  const kicked = new Promise((ok) => dave.once("dialog", (d) => { ok(d.message()); d.accept(); }));
   await alice.click(".cg-emote-toggle");
   await say(alice, "/kick dave");
-  assert.match(await kicked, /expulsé/);
   await dave.waitForSelector("#game-view", { state: "hidden", timeout: 20000 });
+  assert.match(await lobbyError(dave), /expulsé/);
   await until(
     async () => /Dave \(bot\)/.test(await alice.locator("#game-announce").textContent()),
     [alice],
@@ -256,7 +267,7 @@ try {
 
   // Alice quitte à son tour : plus personne, la partie s'arrête (table
   // effacée, le spectateur revient au salon).
-  await alice.locator(".cg-icon", { hasText: "Quitter" }).click();
+  await quit(alice);
   await watcher.waitForSelector("#game-view", { state: "hidden", timeout: 20000 });
   const tables = await (await alice.request.get(`${BASE}/api/tables`)).json();
   assert.ok(!tables.some((t) => t.matchID === matchID), "partie arrêtée quand tout le monde a quitté");

@@ -240,8 +240,9 @@ export class Tables extends DurableObject {
         let f = this.fails.get(ip);
         if (f && now - f.since > FAIL_WINDOW_MS) f = null;
         if (f?.n >= MAX_FAILS) return json({ error: "TROP_D_ESSAIS" }, 429);
+        // Compté avant la vérification : cent essais simultanés comptent pour cent.
+        this.fails.set(ip, { n: (f?.n || 0) + 1, since: f?.since ?? now });
         if (!(await articlesPasswordOk(this.env.ARTICLES_PASSWORD, request.headers.get("x-articles-password")))) {
-          this.fails.set(ip, { n: (f?.n || 0) + 1, since: f?.since ?? now });
           return json({ error: "MOT_DE_PASSE_REFUSE" }, 403);
         }
         this.fails.delete(ip);

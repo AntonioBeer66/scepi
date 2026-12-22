@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0914" />
+    <script src="/assets/js/lang.js"></script>
+    <title>Learn coinche: rules, card values and practice – SCEP Invaders</title>
+    <meta name="description" content="Learn coinche: the rules in two minutes, card values and order in trumps and plain suits, then marked exercises so you always know which card to play." />
+    <link rel="canonical" href="https://www.scepinvaders.com/en/jeux/coinche/apprendre/" />
+    <link rel="alternate" hreflang="fr" href="https://www.scepinvaders.com/jeux/coinche/apprendre/" />
+    <link rel="alternate" hreflang="en" href="https://www.scepinvaders.com/en/jeux/coinche/apprendre/" />
+    <link rel="alternate" hreflang="x-default" href="https://www.scepinvaders.com/jeux/coinche/apprendre/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SCEP Invaders" />
+    <meta property="og:title" content="Learn coinche: rules, card values and practice – SCEP Invaders" />
+    <meta property="og:description" content="Learn coinche: the rules in two minutes, card values and order in trumps and plain suits, then marked exercises so you always know which card to play." />
+    <meta property="og:url" content="https://www.scepinvaders.com/en/jeux/coinche/apprendre/" />
+    <meta property="og:image" content="https://www.scepinvaders.com/assets/images/og-coinche.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" sizes="48x48" href="../../../../assets/images/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="../../../../assets/images/favicon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="../../../../assets/images/favicon-192.png" />
+    <link rel="icon" href="../../../../assets/images/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../../../../assets/images/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="../../../../assets/images/favicon-64.png" />
+    <link rel="apple-touch-icon" href="../../../../assets/images/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="../../../../assets/css/styles.css" />
+    <link rel="stylesheet" href="../../../../assets/css/ecole.css" />
+    <script src="../../../../assets/js/main.js" defer></script>
+    <!-- Questions tirées par le moteur du jeu : node tools/ecole.mjs -->
+    <script src="../../../../assets/js/ecole.js" defer></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.scepinvaders.com/en/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.scepinvaders.com/en/jeux/"},{"@type":"ListItem","position":3,"name":"Coinche","item":"https://www.scepinvaders.com/en/jeux/coinche/"},{"@type":"ListItem","position":4,"name":"Learn","item":"https://www.scepinvaders.com/en/jeux/coinche/apprendre/"}]},{"@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"How many points is each card worth in coinche?","acceptedAnswer":{"@type":"Answer","text":"In trumps: Jack (20), 9 (14), Ace (11), 10 (10), King (4), Queen (3), 8 and 7 (0). In the other suits: Ace (11), 10 (10), King (4), Queen (3), Jack (2), 9, 8 and 7 (0)."}},{"@type":"Question","name":"Do I have to trump if my partner is winning?","acceptedAnswer":{"@type":"Answer","text":"No. If you do not have the suit led and your partner is winning the trick, you play any card you like. If you do have the suit, you must follow."}},{"@type":"Question","name":"Do I have to play a higher trump over my partner?","acceptedAnswer":{"@type":"Answer","text":"Yes, at our tables. When trumps are led, you play a higher trump if you have one, even if your partner is winning."}},{"@type":"Question","name":"How many points do you need to make an 80 contract?","acceptedAnswer":{"@type":"Answer","text":"82 points in tricks, one more than half of the 162 points in the deal. With the belote, 81 is enough."}},{"@type":"Question","name":"Does the belote add 20 points to the score?","acceptedAnswer":{"@type":"Answer","text":"Not at our tables. It helps the team that took the contract to reach it, provided they made at least 81 points in tricks. On defense, it does not count."}}]}]}</script>
+  </head>
+  <body class="coinche-page">
+    <a class="skip-link" href="#contenu">Skip to content</a>
+    <header class="header">
+      <div class="header-inner">
+        <a
+          class="brand"
+          href="../../../index.html"
+          aria-label="SCEP Invaders, home"
+          ><img
+            src="../../../../assets/images/logo-header.png"
+            alt=""
+            width="161"
+            height="144"
+          /><span>SCEP<span class="brand-sub">INVADERS</span></span></a
+        >
+        <button
+          class="menu-toggle"
+          aria-expanded="false"
+          aria-controls="navigation"
+        >
+          Menu <span aria-hidden="true">☰</span>
+        </button>
+        <nav id="navigation" aria-label="Main navigation">
+          <a href="../../../index.html">Home</a
+          ><a href="../../../asso/index.html">About us</a
+          ><a href="../../index.html" aria-current="page">Games</a
+          ><a href="../../../evenements/index.html">Our events</a
+          ><a href="../../../actus/index.html">News</a
+          ><a href="../../../contact/index.html">Contact</a
+          ><a class="lang-switch" data-lang="fr" lang="fr" hreflang="fr" href="/jeux/coinche/apprendre/" aria-label="Version française">FR</a>
+        </nav>
+
+      </div>
+    </header>
+    <main id="contenu" class="container ec-page">
+      <section class="page-intro coinche-intro">
+        <div>
+          <nav class="ec-fil" aria-label="Breadcrumb">
+            <a href="../../index.html">Games</a> › <a href="../index.html">Coinche</a> ›
+            <span aria-current="page">Learn</span>
+          </nav>
+          <h1>Learn coinche,<br /><span class="green">cards in hand.</span></h1>
+          <p>
+            The rules in two minutes, then ten marked questions on the green felt. This is coinche the way we play it here: what you learn on this page works from your very first table.
+          </p>
+          <div class="ec-actions">
+            <a class="button primary" href="#entrainement">Start practising</a>
+            <a class="button outline" href="#valeurs">See the card values</a>
+          </div>
+        </div>
+        <div class="cq-art" aria-hidden="true">
+          <div class="lx-fan">
+            <img src="../../../../assets/images/coinche/cards/JS.webp" alt="" width="320" height="491" /><img src="../../../../assets/images/coinche/cards/9S.webp" alt="" width="320" height="491" /><img src="../../../../assets/images/coinche/cards/AS.webp" alt="" width="320" height="491" /><img src="../../../../assets/images/coinche/cards/10S.webp" alt="" width="320" height="491" /><img src="../../../../assets/images/coinche/cards/KS.webp" alt="" width="320" height="491" />
+          </div>
+          <span class="lx-chip">Jack comes first</span>
+        </div>
+      </section>
+
+      <section class="section" id="regles">
+        <h2>Coinche in two minutes</h2>
+        <dl class="ec-lignes ec-deux">
+          <div>
+            <dt>The table</dt>
+            <dd>Four players, two teams: your partner sits opposite you. You play with 32 cards, from 7 to Ace, eight each.</dd>
+          </div>
+          <div>
+            <dt>The goal</dt>
+            <dd>The first team to reach <b>1,010 points</b> wins. To score, your team bids a contract, then tries to fulfil it by winning tricks.</dd>
+          </div>
+          <div>
+            <dt>The bidding</dt>
+            <dd>In turn, you pass or bid a number of points, <b>from 80 to 160</b>, with a trump suit. Three passes after a bid, and play begins.</dd>
+          </div>
+          <div>
+            <dt>Coinche</dt>
+            <dd>Think the other team will fail? Call “coinche” during the bidding: the points at stake <b>double</b>. They can answer “surcoinche”: the points <b>quadruple</b>.</dd>
+          </div>
+          <div>
+            <dt>The eight tricks</dt>
+            <dd>Everyone plays one card. The strongest trump wins the trick; with no trump, it is the strongest card of the suit led. The winner leads the next trick.</dd>
+          </div>
+          <div>
+            <dt>The count</dt>
+            <dd>Each deal shares out <b>162 points</b>: 152 in the cards, 10 for the last trick. If the contract is made, your team scores the amount bid. If it fails, the defense scores 160.</dd>
+          </div>
+          <div>
+            <dt>The belote</dt>
+            <dd>The King and Queen of trumps in the same hand, on the taking side: 20 extra points towards the contract, once the team has 81 points in tricks. Nothing extra on the score.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section" id="entrainement">
+        <h2>Your turn to play</h2>
+        <p class="ec-chapo">
+          Ten questions, marked by the same engine as our tables. No matters of taste: there is always a right answer.
+        </p>
+        <div class="ec" id="ecole" role="region" aria-label="Coinche practice">
+          <div class="ec-haut">
+            <p data-etape></p>
+            <ol class="ec-pions" data-pions aria-hidden="true"></ol>
+            <p data-record></p>
+          </div>
+          <div class="ec-jeu" data-jeu>
+            <p class="ec-attente">
+              <noscript>Turn on JavaScript to practise. The rest of the page works without it.</noscript>
+            </p>
+          </div>
+          <div class="ec-barre">
+            <p class="ec-avis" data-avis role="status" aria-live="polite"></p>
+            <button type="button" class="button primary" data-bouton hidden></button>
+            <a class="button outline ec-vraie" href="../index.html">Play a real game</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="valeurs">
+        <h2>Card values in coinche</h2>
+        <p class="ec-chapo">
+          From strongest to weakest. Between the two columns, only the Jack and the 9 move: in trumps, they jump ahead of everyone.
+        </p>
+        <div class="ec-baremes">
+          <table class="ec-table ec-atouts">
+            <caption>Trump suit</caption>
+            <thead>
+              <tr><th scope="col">Card</th><th scope="col" class="ec-nombre">Points</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row" class="est-monte">Jack</th><td class="ec-nombre">20</td></tr>
+              <tr><th scope="row" class="est-monte">9</th><td class="ec-nombre">14</td></tr>
+              <tr><th scope="row">Ace</th><td class="ec-nombre">11</td></tr>
+              <tr><th scope="row">10</th><td class="ec-nombre">10</td></tr>
+              <tr><th scope="row">King</th><td class="ec-nombre">4</td></tr>
+              <tr><th scope="row">Queen</th><td class="ec-nombre">3</td></tr>
+              <tr class="est-nul"><th scope="row">8</th><td class="ec-nombre">0</td></tr>
+              <tr class="est-nul"><th scope="row">7</th><td class="ec-nombre">0</td></tr>
+            </tbody>
+          </table>
+          <table class="ec-table">
+            <caption>Other suits</caption>
+            <thead>
+              <tr><th scope="col">Card</th><th scope="col" class="ec-nombre">Points</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Ace</th><td class="ec-nombre">11</td></tr>
+              <tr><th scope="row">10</th><td class="ec-nombre">10</td></tr>
+              <tr><th scope="row">King</th><td class="ec-nombre">4</td></tr>
+              <tr><th scope="row">Queen</th><td class="ec-nombre">3</td></tr>
+              <tr><th scope="row">Jack</th><td class="ec-nombre">2</td></tr>
+              <tr class="est-nul"><th scope="row">9</th><td class="ec-nombre">0</td></tr>
+              <tr class="est-nul"><th scope="row">8</th><td class="ec-nombre">0</td></tr>
+              <tr class="est-nul"><th scope="row">7</th><td class="ec-nombre">0</td></tr>
+            </tbody>
+          </table>
+          <table class="ec-table ec-somme">
+            <caption>In one deal</caption>
+            <thead>
+              <tr><th scope="col">Where they come from</th><th scope="col" class="ec-nombre">Points</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">The trump suit</th><td class="ec-nombre">62</td></tr>
+              <tr><th scope="row">Three other suits (3 × 30)</th><td class="ec-nombre">90</td></tr>
+              <tr><th scope="row">The last trick</th><td class="ec-nombre">10</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row">Total</th><td class="ec-nombre">162</td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="jouer">
+        <h2>Which card can you play?</h2>
+        <dl class="ec-lignes">
+          <div>
+            <dt>You have the suit led</dt>
+            <dd>You follow suit, even if your partner is winning. Outside trumps, nothing forces you to play higher.</dd>
+          </div>
+          <div>
+            <dt>Trumps were led</dt>
+            <dd>You go higher if you can, <b>even over your partner</b>. If you cannot, you play a lower trump.</dd>
+          </div>
+          <div>
+            <dt>No card of the suit, an opponent is winning</dt>
+            <dd>You play a trump. If they have already trumped, you overtrump if you can; if not, you still play a trump.</dd>
+          </div>
+          <div>
+            <dt>No card of the suit, your partner is winning</dt>
+            <dd>You play whatever you like. You do not have to trump.</dd>
+          </div>
+          <div>
+            <dt>Neither the suit nor a trump</dt>
+            <dd>You play whatever you like. That card will not win the trick.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section" id="annonces">
+        <h2>Bidding basics</h2>
+        <dl class="ec-lignes">
+          <div>
+            <dt>From 80 to 160</dt>
+            <dd>In steps of 10, with a trump suit. Each bid must beat the previous one, even in another suit. You can outbid your own partner.</dd>
+          </div>
+          <div>
+            <dt>Capot, 250</dt>
+            <dd>Your team commits to winning all eight tricks. The capot + belote (270) also requires the belote.</dd>
+          </div>
+          <div>
+            <dt>Générale, 250</dt>
+            <dd>The taker wins all eight tricks alone, and leads the first one. With the belote, 270. It ranks above every capot.</dd>
+          </div>
+          <div>
+            <dt>Four passes</dt>
+            <dd>Nobody bids: the cards are redealt, and nobody scores.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section" id="score">
+        <h2>Contract made or failed?</h2>
+        <p class="ec-chapo">
+          The contract compares the taking team’s points in tricks with the amount bid. Two traps: 80 needs 82 points, and the belote only counts from 81.
+        </p>
+        <table class="ec-table ec-exemples">
+          <caption class="visually-hidden">Sample deals, seen from the taking team</caption>
+          <thead>
+            <tr><th scope="col">Contract</th><th scope="col">Points in tricks</th><th scope="col">Belote</th><th scope="col">Result</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">80</th><td>81</td><td>No</td><td>Failed: 160 to the defense</td></tr>
+            <tr><th scope="row">80</th><td>82</td><td>No</td><td>Made: 80</td></tr>
+            <tr><th scope="row">100</th><td>80</td><td>Yes</td><td>Failed: 160 to the defense</td></tr>
+            <tr><th scope="row">100</th><td>81</td><td>Yes</td><td>Made: 100</td></tr>
+            <tr><th scope="row">100 coinched</th><td>100</td><td>No</td><td>Made: 200</td></tr>
+            <tr><th scope="row">100 surcoinched</th><td>99</td><td>No</td><td>Failed: 640 to the defense</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section" id="questions">
+        <h2>Frequently asked questions</h2>
+        <div class="ec-lignes">
+          <div>
+            <h3>How many points is each card worth in coinche?</h3>
+            <p>In trumps: Jack (20), 9 (14), Ace (11), 10 (10), King (4), Queen (3), 8 and 7 (0). In the other suits: Ace (11), 10 (10), King (4), Queen (3), Jack (2), 9, 8 and 7 (0).</p>
+          </div>
+          <div>
+            <h3>Do I have to trump if my partner is winning?</h3>
+            <p>No. If you do not have the suit led and your partner is winning the trick, you play any card you like. If you do have the suit, you must follow.</p>
+          </div>
+          <div>
+            <h3>Do I have to play a higher trump over my partner?</h3>
+            <p>Yes, at our tables. When trumps are led, you play a higher trump if you have one, even if your partner is winning.</p>
+          </div>
+          <div>
+            <h3>How many points do you need to make an 80 contract?</h3>
+            <p>82 points in tricks, one more than half of the 162 points in the deal. With the belote, 81 is enough.</p>
+          </div>
+          <div>
+            <h3>Does the belote add 20 points to the score?</h3>
+            <p>Not at our tables. It helps the team that took the contract to reach it, provided they made at least 81 points in tricks. On defense, it does not count.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="vraie-table">
+        <h2>Ready for a real table?</h2>
+        <p class="ec-chapo">
+          With friends, with bots, or both. Our ESSEC-rules tables (All Trumps, No Trumps) have their own differences, explained on the coinche page.
+        </p>
+        <a class="button primary" href="../index.html">Play a real game</a>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="container footer-inner">
+        <a class="brand" href="../../../index.html"
+          ><img
+            src="../../../../assets/images/logo-header.png"
+            alt=""
+            width="161"
+            height="144"
+          /><span>SCEP<span class="brand-sub">INVADERS</span></span></a
+        >
+        <p>A shared passion. A whole universe.</p>
+        <div class="footer-social">
+          <a
+            href="https://www.instagram.com/scepinvaders/?hl=fr"
+            target="_blank"
+            rel="noopener"
+            >Instagram</a
+          ><a
+            href="https://www.linkedin.com/company/scep-invaders"
+            target="_blank"
+            rel="noopener"
+            >LinkedIn</a
+          >
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>SCEP Invaders · ESCP student society</span
+        ><span
+          ><a href="/api/historique.csv" download title="Online games finished this week (CSV, reset every Monday)"
+            >History</a
+          >
+          · <a href="../../../mentions-legales/index.html">Legal notice</a></span
+        >
+        <a class="footer-lang" data-lang="fr" lang="fr" hreflang="fr" href="/jeux/coinche/apprendre/" aria-label="Version française" title="Version française"><svg viewBox="0 0 3 2" aria-hidden="true"><path fill="#fff" d="M0 0h3v2H0z"/><path fill="#0055a4" d="M0 0h1v2H0z"/><path fill="#ef4135" d="M2 0h1v2H2z"/></svg><span>FR</span></a>
+      </div>
+    </footer>
+  </body>
+</html>

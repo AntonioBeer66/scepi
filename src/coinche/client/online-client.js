@@ -53,6 +53,15 @@ export function OnlineClient({ api, matchID, playerID, credentials, name }) {
   let peekSeat = null; // spectateur : main regardée, redemandée à la reconnexion
   const notify = () => subs.forEach((fn) => fn(state));
 
+  // Réseau revenu, ou onglet de nouveau affiché : on se reconnecte tout de
+  // suite, sans attendre la fin du délai (jusqu'à 10 s) ni celle d'un essai
+  // lancé pendant la coupure.
+  function wake(event) {
+    if (ws?.readyState === WebSocket.OPEN || (event.type !== "online" && document.hidden)) return;
+    retry = 0;
+    connect();
+  }
+
   const client = {
     matchData: null,
     // Coup envoyé tel quel : le serveur le valide (game.js) et renvoie l'état.
@@ -97,16 +106,27 @@ export function OnlineClient({ api, matchID, playerID, credentials, name }) {
     onGone(fn) {
       goneFn = fn;
     },
-    start: connect,
+    start() {
+      window.addEventListener("online", wake);
+      document.addEventListener("visibilitychange", wake);
+      connect();
+    },
     stop() {
       stopped = true;
       clearTimeout(timer);
+      window.removeEventListener("online", wake);
+      document.removeEventListener("visibilitychange", wake);
       ws?.close(1000);
       subs.clear();
     },
   };
 
   function connect() {
+    clearTimeout(timer);
+    if (ws) {
+      ws.onopen = ws.onmessage = ws.onclose = null; // essai précédent abandonné
+      ws.close();
+    }
     const base = new URL(`${api}/tables/${encodeURIComponent(matchID)}/ws`, location.href);
     base.protocol = base.protocol === "https:" ? "wss:" : "ws:";
     ws = new WebSocket(base);

@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "SCEP Invaders",
   "short_name": "SCEPI",
   "description": "L'asso de jeux vidéo de l'ESCP : coinche en ligne, échecs, événements.",
@@ -9,7 +10,65 @@
   "background_color": "#0c0914",
   "theme_color": "#0c0914",
   "icons": [
-    { "src": "/assets/images/favicon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/assets/images/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "/assets/images/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Jouer à la coinche",
+      "short_name": "Coinche",
+      "url": "/jeux/coinche/",
+      "icons": [
+        {
+          "src": "/assets/images/favicon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Jouer aux échecs",
+      "short_name": "Échecs",
+      "url": "/jeux/echecs/",
+      "icons": [
+        {
+          "src": "/assets/images/favicon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "SCEP Invaders, le jeu",
+      "short_name": "Invaders",
+      "url": "/jeux/invaders/",
+      "icons": [
+        {
+          "src": "/assets/images/favicon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Qui commence ?",
+      "short_name": "Qui commence",
+      "url": "/jeux/qui-commence/",
+      "icons": [
+        {
+          "src": "/assets/images/favicon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

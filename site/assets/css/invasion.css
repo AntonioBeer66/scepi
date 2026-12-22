@@ -1,0 +1,103 @@
+/* Invasion de l'accueil (invasion.js) : chargé seulement quand elle se déclenche. */
+
+/* opacity et pas visibility : le vrai titre reste lu par les lecteurs d'écran. */
+.invasion-on .home-hero h1,
+.invasion-on .home-float.inv {
+  opacity: 0;
+}
+
+/* Sous l'en-tête collant : les envahisseurs s'échappent derrière lui. */
+.invasion {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.invasion-letter,
+.invasion-ship {
+  position: absolute;
+  white-space: pre;
+}
+.invasion-letter.is-flying,
+.invasion-ship {
+  z-index: 1;
+  will-change: transform;
+}
+.invasion-ship {
+  z-index: 2;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Zone de toucher élargie, lettre suspendue comprise. */
+.invasion-ship::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  bottom: -56px;
+  left: -14px;
+}
+.invasion-ship svg {
+  display: block;
+  width: 100%;
+  fill: currentColor;
+  filter: drop-shadow(0 0 14px currentColor);
+}
+
+.invasion-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 16px;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: -webkit-fit-content;
+  width: fit-content;
+  max-width: 460px;
+  min-height: 48px;
+  margin: 0 auto;
+  padding: 0 18px;
+  color: var(--text);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px #000a;
+  animation: invasion-toast 0.2s var(--ease-out);
+}
+.invasion-toast span {
+  padding: 12px 0;
+}
+.invasion-toast a {
+  margin-left: 16px;
+  padding: 12px 0;
+  color: var(--gold);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  touch-action: manipulation;
+}
+@keyframes invasion-toast {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .invasion-toast {
+    animation: none;
+  }
+}

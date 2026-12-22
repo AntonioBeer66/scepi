@@ -1,0 +1,594 @@
+/* « Qui commence ? ». Chrome 70 : pas de gap en flex, inset, clamp ni svh sans repli. */
+.qc-page .page-intro {
+  padding: 32px 0 24px;
+}
+.qc-page .page-intro h1 {
+  margin-bottom: 12px;
+  font-size: 3.2rem;
+}
+.qc-page .page-intro p {
+  margin-bottom: 0;
+}
+.qc-cadre {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-gap: 40px;
+  align-items: start;
+}
+.qc-scene {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Modes et plein écran ------------------------------------------------- */
+.qc-barre {
+  display: flex;
+  margin-bottom: 12px;
+}
+.qc-modes {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  max-width: 480px;
+  margin: 0 auto 0 0;
+  padding: 0;
+  border: 1px solid #ffffff2b;
+  border-radius: 6px;
+}
+.qc-modes label {
+  position: relative;
+  flex: 1 1 auto;
+  cursor: pointer;
+}
+.qc-modes label + label {
+  border-left: 1px solid var(--line);
+}
+.qc-modes input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.qc-modes span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+.qc-modes input:checked + span {
+  background: var(--brand);
+  box-shadow: inset 0 -3px var(--gold);
+  color: var(--text);
+}
+.qc-modes input:focus-visible + span {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.qc-plein {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-height: 48px;
+  margin-left: 12px;
+  padding: 0;
+  border: 1px solid #ffffff2b;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+}
+.qc-plein:active,
+.qc-nombre button:active {
+  transform: scale(0.95);
+}
+
+/* Zone tactile ---------------------------------------------------------- */
+.qc-zone {
+  position: relative;
+  height: 54vh;
+  min-height: 340px;
+  max-height: 620px;
+  overflow: hidden;
+  border: 1px solid #ffffff2b;
+  border-radius: 20px;
+  background: var(--surface);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  isolation: isolate;
+}
+/* Tout l'intérieur laisse passer le doigt : la zone est la seule cible. */
+.qc-zone * {
+  pointer-events: none;
+}
+.qc-message {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 24px 20px 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
+}
+.est-or .qc-message {
+  color: #181127;
+  font-size: 2.25rem;
+  font-weight: 800;
+  animation: qc-arrive 0.35s 0.15s var(--ease-out) backwards;
+}
+
+/* Un doigt : point de contact, tout le reste est centré dessus. */
+.qc-doigt {
+  --taille: 150px;
+  position: absolute;
+  width: 0;
+  height: 0;
+  color: var(--ton);
+}
+.qc-corps {
+  position: absolute;
+  top: calc(var(--taille) / -2);
+  left: calc(var(--taille) / -2);
+  width: var(--taille);
+  height: var(--taille);
+  transition: transform 0.45s var(--ease-out), opacity 0.3s var(--ease-out);
+  animation: qc-arrive 0.22s var(--ease-out);
+}
+.qc-corps svg,
+.qc-fantomes svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.qc-forme,
+.qc-trace {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.qc-forme {
+  fill: #0c0914;
+}
+.qc-trace {
+  stroke-width: 13;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+[data-phase="compte"] .qc-trace {
+  opacity: 1;
+  animation: qc-trace 2.5s linear forwards;
+}
+[data-phase="attente"] .qc-doigt svg {
+  animation: qc-pouls 1.6s ease-in-out infinite alternate;
+}
+.qc-badge {
+  --x: 50px;
+  --y: -50px;
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--y) - 22px);
+  left: calc(var(--x) - 22px);
+  min-width: 44px;
+  height: 44px;
+  padding: 0 6px;
+  border-radius: 22px;
+  background: var(--ton);
+  color: #0c0914;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 44px;
+  text-align: center;
+}
+.est-haut .qc-badge {
+  --y: 50px;
+}
+.est-bord .qc-badge {
+  --x: -50px;
+}
+.qc-nom {
+  position: absolute;
+  top: calc(var(--taille) * 0.5 + 2px);
+  left: calc(var(--case) / -2);
+  width: var(--case);
+  overflow: hidden;
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Tirage de la liste : pas de doigt posé, le numéro va au centre. */
+.est-liste .qc-badge {
+  --x: 0px;
+  --y: 0px;
+  padding: 0;
+  font-size: calc(var(--taille) * 0.2);
+  background: transparent;
+  color: inherit;
+}
+
+/* Résultats ------------------------------------------------------------- */
+.qc-or {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gold);
+  transform: translate(-50%, -50%);
+  animation: qc-or 0.6s var(--ease-out);
+}
+.est-or .qc-doigt {
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+}
+.est-or .est-gagnant {
+  z-index: 1;
+  color: var(--gold);
+  opacity: 1;
+}
+.est-gagnant .qc-corps {
+  transform: scale(1.35);
+}
+.est-gagnant .qc-forme {
+  stroke: #0c0914;
+}
+.est-gagnant .qc-trace {
+  stroke-width: 7;
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transform: scale(0.72);
+}
+.est-gagnant .qc-badge {
+  background: #0c0914;
+  color: var(--gold);
+}
+.est-liste .est-gagnant .qc-badge {
+  background: transparent;
+}
+.est-gagnant .qc-nom {
+  display: none; /* déjà en grand dans le message */
+}
+.est-a,
+.est-premier {
+  color: var(--gold);
+}
+.est-b {
+  color: #a98bff;
+}
+.est-rang {
+  color: var(--text);
+}
+.est-a .qc-forme,
+.est-b .qc-forme,
+.est-premier .qc-forme {
+  fill: currentColor;
+}
+.est-premier .qc-corps {
+  transform: scale(1.12);
+}
+.est-a .qc-badge,
+.est-b .qc-badge,
+.est-premier .qc-badge,
+.est-rang .qc-badge {
+  background: currentColor;
+  animation: qc-arrive 0.3s var(--attente, 0ms) var(--ease-out) backwards;
+}
+/* La pastille prend la couleur de l'anneau, son texte reste sombre. */
+.est-a .qc-badge,
+.est-premier .qc-badge {
+  background: var(--gold);
+}
+.est-b .qc-badge {
+  background: #a98bff;
+}
+.est-rang .qc-badge {
+  background: var(--text);
+}
+.est-liste .est-a .qc-badge,
+.est-liste .est-b .qc-badge,
+.est-liste .est-premier .qc-badge {
+  background: transparent;
+  color: #0c0914;
+}
+.est-liste .est-rang .qc-badge {
+  background: transparent;
+  color: var(--text);
+}
+
+/* Zone vide : les places à prendre. */
+.qc-fantomes {
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-out);
+}
+.est-vide .qc-fantomes {
+  opacity: 1;
+}
+.qc-fantomes div {
+  position: absolute;
+  width: 104px;
+  height: 104px;
+  margin: -52px 0 0 -52px;
+  color: #a98bff;
+  animation: qc-fantome 2.4s ease-in-out infinite alternate;
+}
+.qc-fantomes .qc-forme {
+  fill: none;
+  stroke-width: 3;
+  stroke-dasharray: 10 9;
+}
+.qc-fantomes div:nth-child(1) { left: 24%; top: 36%; }
+.qc-fantomes div:nth-child(2) { left: 74%; top: 34%; animation-delay: -0.6s; }
+.qc-fantomes div:nth-child(3) { left: 50%; top: 58%; animation-delay: -1.2s; }
+.qc-fantomes div:nth-child(4) { left: 22%; top: 80%; animation-delay: -1.8s; }
+.qc-fantomes div:nth-child(5) { left: 78%; top: 80%; animation-delay: -2.4s; }
+
+@keyframes qc-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes qc-trace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes qc-pouls {
+  to {
+    transform: scale(1.07);
+  }
+}
+@keyframes qc-fantome {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+@keyframes qc-or {
+  from {
+    transform: translate(-50%, -50%) scale(0.08);
+  }
+}
+
+/* Plein écran, vrai ou posé par-dessus la page ------------------------- */
+.qc-scene.est-dessus {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 200;
+}
+.qc-scene.est-plein {
+  padding: 12px;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: var(--bg);
+}
+.est-plein .qc-zone {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
+.qc-fige {
+  overflow: hidden;
+}
+
+/* Liste ------------------------------------------------------------------ */
+.qc-liste h2 {
+  margin-bottom: 10px;
+  font-size: 1.6rem;
+}
+.qc-liste > p {
+  margin-bottom: 20px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.qc-liste.est-montre h2 {
+  animation: qc-montre 1.2s var(--ease-out);
+}
+@keyframes qc-montre {
+  from {
+    color: var(--gold);
+    transform: translateX(-10px);
+  }
+}
+.qc-champ {
+  margin-bottom: 18px;
+}
+.qc-champ label,
+.qc-nombre > span {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.qc-champ small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.qc-champ-mode {
+  display: none;
+}
+.qc-champ textarea,
+.qc-champ select {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 12px;
+  border: 1px solid #ffffff2b;
+  border-radius: 6px;
+  background: #171122;
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.qc-champ textarea {
+  resize: vertical;
+}
+.qc-champ textarea:focus,
+.qc-champ select:focus {
+  border-color: var(--gold);
+  outline: 1px solid var(--gold);
+}
+.qc-nombre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.qc-nombre > span {
+  margin: 0;
+}
+.qc-nombre > div {
+  display: flex;
+  align-items: center;
+}
+.qc-nombre button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid #ffffff40;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 1.375rem;
+  line-height: 1;
+}
+.qc-nombre button:disabled {
+  opacity: 0.35;
+}
+.qc-nombre output {
+  min-width: 56px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.qc-liste .button {
+  width: 100%;
+  font-size: 1rem;
+}
+.qc-resultat {
+  margin-top: 18px;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.qc-resultat p {
+  margin-bottom: 4px;
+}
+.qc-resultat .qc-gagnant {
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.qc-resultat .qc-equipe {
+  color: var(--gold);
+  font-weight: 700;
+}
+.qc-resultat ul + .qc-equipe {
+  color: #a98bff;
+}
+.qc-resultat ul,
+.qc-resultat ol {
+  margin: 0 0 14px;
+  padding-left: 1.6em;
+}
+
+@media (max-width: 960px) {
+  .qc-cadre {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qc-champ-mode {
+    display: block;
+  }
+}
+@media (max-width: 760px) {
+  .qc-page .page-intro {
+    padding: 20px 0 16px;
+  }
+  .qc-page .page-intro h1 {
+    margin-bottom: 8px;
+    font-size: 2.1rem;
+  }
+  .qc-page .page-intro p {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .qc-modes span {
+    padding: 0 4px;
+    font-size: 0.8125rem;
+  }
+  .qc-plein {
+    margin-left: 8px;
+  }
+  .qc-message {
+    padding: 18px 14px 0;
+    font-size: 1.25rem;
+  }
+  .est-or .qc-message {
+    font-size: 1.875rem;
+  }
+}
+@media (max-width: 350px) {
+  .qc-modes span {
+    padding: 0 2px;
+    font-size: 0.6875rem;
+  }
+}
+@media (hover: hover) {
+  .qc-plein:hover,
+  .qc-nombre button:not(:disabled):hover,
+  .qc-modes label:hover input:not(:checked) + span {
+    background-color: #ffffff10;
+    color: var(--text);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qc-zone *,
+  .qc-zone *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .qc-fantomes div {
+    opacity: 0.45;
+  }
+  [data-phase="compte"] .qc-trace {
+    stroke-dashoffset: 0;
+  }
+}

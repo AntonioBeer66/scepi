@@ -224,6 +224,21 @@ function computeLegal(main, pli, atout, siege) {
   return atouts;
 }
 
+// Pourquoi cette carte de la main est refusée : "fournir" | "monter" |
+// "couper" | "surcouper", ou null si computeLegal la permet. Pour l'écran
+// seulement ; ne regarde que la main du joueur et le pli.
+export function raisonInterdite(main, pli, atout, siege, carte) {
+  const legales = computeLegal(main, pli, atout, siege);
+  if (legales.some((c) => c.id === carte.id)) return null;
+  const demandee = pli[0].carte.suit;
+  if (carte.suit === demandee) return "monter";
+  if (legales[0].suit === demandee) return "fournir";
+  const maitre = pli.find((e) => e.siege === trickWinnerSeat(pli, atout)).carte;
+  return maitre.suit === atout && TRUMP_FORCE[legales[0].rank] > TRUMP_FORCE[maitre.rank]
+    ? "surcouper"
+    : "couper";
+}
+
 // ---- État de jeu -------------------------------------------------------
 
 // La partie en cours de traitement : chaque fonction exportée la reçoit en

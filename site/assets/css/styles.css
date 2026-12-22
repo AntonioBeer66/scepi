@@ -227,14 +227,11 @@ a {
   color: var(--text);
 }
 .header nav a.lang-switch {
-  font-size: 0.7rem;
+  min-width: 40px;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.08em;
-  opacity: 0.55;
-  margin-left: 6px;
-}
-.header nav a.lang-switch:hover {
-  opacity: 1;
+  text-align: right;
 }
 .header nav a[aria-current]:after {
   content: "";
@@ -853,6 +850,8 @@ a {
   padding: 20px 0;
   border-top: 1px solid var(--line);
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   color: #a295b5;
   font-size: 0.75rem;
@@ -1292,12 +1291,16 @@ a {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin-top: auto;
+  margin-top: 14px;
 }
 .chess-color-mode {
   display: grid;
-  min-height: 48px;
+  gap: 4px;
+  min-height: 64px;
+  padding: 8px 4px;
   place-items: center;
+  align-content: center;
+  line-height: 1;
   border: 1px solid var(--line);
   border-radius: 7px;
   color: var(--muted);
@@ -1311,8 +1314,49 @@ a {
   color: var(--gold);
   background: #f4c60018;
 }
+/* Les boutons sont créés par echecs.js : le nom de la couleur vient d'ici. */
+.chess-color-mode::after {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.chess-color-mode[data-color="w"]::after {
+  content: "Blancs";
+}
+.chess-color-mode[data-color="random"]::after {
+  content: "Hasard";
+}
+.chess-color-mode[data-color="b"]::after {
+  content: "Noirs";
+}
+:lang(en) .chess-color-mode[data-color="w"]::after {
+  content: "White";
+}
+:lang(en) .chess-color-mode[data-color="random"]::after {
+  content: "Random";
+}
+:lang(en) .chess-color-mode[data-color="b"]::after {
+  content: "Black";
+}
 .chess-side-panel.is-game-started .chess-bot-selection {
   display: none;
+}
+/* Avant la partie, le panneau s'arrête après « Nouvelle partie » :
+   echecs.js lui donne la hauteur de l'échiquier (style en ligne). */
+.chess-side-panel:not(.is-game-started) {
+  align-self: start;
+  height: auto !important;
+}
+/* Deux colonnes : le nom reste sous le portrait au lieu de tomber en bas. */
+@media (min-width: 561px) and (max-width: 900px) {
+  .chess-side-panel {
+    align-items: start;
+  }
+}
+/* Panneaux empilés : on choisit l'adversaire avant de voir l'échiquier. */
+@media (max-width: 900px), (max-height: 500px) {
+  .chess-side-panel:not(.is-game-started) {
+    order: -1;
+  }
 }
 /* Classes posées sur la page : le pied change de panneau selon la largeur. */
 .chess-page:not(.is-game-started) .chess-board-footer {
@@ -2285,21 +2329,37 @@ a {
     gap: 10px;
     font-size: 1rem;
   }
+  /* La ligne du logo garde sa hauteur quand le menu s'ouvre dessous. */
+  .header .brand {
+    min-height: 82px;
+  }
   .brand img {
     height: 48px;
   }
   .header nav {
     width: 100%;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 0 24px;
     padding-bottom: 14px;
   }
   .header nav a {
-    padding: 12px 0;
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.9375rem;
+  }
+  .header nav a.lang-switch {
+    grid-column: 1 / -1;
     font-size: 0.8125rem;
   }
   .header nav a[aria-current]:after {
-    bottom: 5px;
+    top: -1px;
+    right: auto;
+    bottom: auto;
+    width: 32px;
   }
   .js .menu-toggle {
     display: flex;
@@ -2315,7 +2375,7 @@ a {
     display: none;
   }
   .js .header nav.is-open {
-    display: flex;
+    display: grid;
   }
   .hero {
     grid-template-columns: 1fr;
@@ -2389,9 +2449,11 @@ a {
     gap: 18px;
     font-size: 0.8125rem;
   }
+  /* Les liens font déjà 44 px de haut : pas d'écart en plus. */
   .footer-bottom {
     flex-direction: column;
-    gap: 12px;
+    align-items: flex-start;
+    gap: 0;
     line-height: 1.6;
   }
   .page-intro {
@@ -2994,7 +3056,11 @@ body.is-playing .header {
 .cq-solo {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
+}
+.cq-solo .outline {
+  margin-top: 0;
 }
 
 /* Pourquoi un bot a annoncé (G.bidLog[].why) */
@@ -4460,6 +4526,13 @@ html {
   font-weight: 700;
   color: var(--muted);
 }
+.cq-learn .lx-link,
+.home-arcade .lx-link,
+.lx-arcade .lx-link {
+  text-decoration: underline;
+  text-decoration-color: #ffffff40;
+  text-underline-offset: 5px;
+}
 @media (hover: hover) {
   .lx-link:hover {
     color: var(--gold);
@@ -4592,6 +4665,123 @@ html {
   margin: 0;
 }
 
+/* Autour de la table : le jeu d'arcade en grand, les outils en liste. */
+.lx-around {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 24px 56px;
+  align-items: stretch;
+}
+.lx-arcade {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  background: #120d1d;
+}
+.lx-arcade svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: radial-gradient(ellipse at 50% 100%, #281747, #0c0914 75%);
+}
+.lx-arcade-copy {
+  padding: 26px 32px 20px;
+}
+.lx-arcade h3 {
+  margin-bottom: 8px;
+  font-size: 1.6rem;
+}
+.lx-arcade p {
+  margin-bottom: 10px;
+}
+.lx-tools {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+.lx-tools li {
+  flex: 1;
+  display: flex;
+  border-top: 1px solid var(--line);
+}
+.lx-tools a {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+  column-gap: 22px;
+  padding: 20px 0;
+}
+.lx-tools svg {
+  width: 44px;
+  height: 44px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lx-tools .is-coinche svg {
+  stroke: var(--green);
+}
+.lx-tools b {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.lx-tools span {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+@media (hover: hover) {
+  .lx-tools a:hover b,
+  .lx-arcade:hover .lx-link {
+    color: var(--gold);
+  }
+  .lx-tools .is-coinche a:hover b {
+    color: var(--green);
+  }
+}
+/* La vague avance par crans, comme sur la borne. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lx-wave {
+    transition: transform 0.6s steps(3);
+  }
+  .lx-arcade:hover .lx-wave {
+    transform: translateX(9px);
+  }
+}
+@media (max-width: 900px) {
+  .lx-around {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .lx-arcade {
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .lx-arcade svg {
+    border-radius: 12px;
+  }
+  .lx-arcade-copy {
+    padding: 20px 0 0;
+  }
+  .lx-tools a {
+    column-gap: 16px;
+  }
+}
+
 /* Contact ------------------------------------------------------------ */
 
 /* Deux portes côte à côte, séparées d'un filet : pas de cartes empilées. */
@@ -4677,11 +4867,13 @@ html {
 .ct-grid b {
   display: block;
   font-family: var(--font-display);
+  height: 2rem; /* « ✦ » vient d'une autre police, plus haute que les chiffres */
   font-size: 2rem;
   font-weight: 750;
+  line-height: 1;
   letter-spacing: -0.03em;
   color: var(--gold);
-  margin-bottom: 10px;
+  margin-bottom: 14px;
 }
 .ct-grid h3 {
   font-size: 1.2rem;
@@ -4696,7 +4888,7 @@ html {
   flex-wrap: wrap;
   align-items: center;
   gap: 16px 28px;
-  margin-top: 18px;
+  margin-top: 40px;
   padding: 28px 30px;
   border: 1px dashed #f4c60055;
   border-radius: 14px;
@@ -4778,6 +4970,20 @@ html {
   }
 }
 
+/* Accueil : lien discret vers le jeu d'arcade, sous le bloc « Jouer » */
+.home-arcade {
+  margin: 14px 0 0;
+}
+.home-arcade .lx-link {
+  gap: 12px;
+}
+.home-arcade svg {
+  flex: none;
+  width: 22px;
+  height: 16px;
+  fill: var(--gold);
+}
+
 /* Accueil : bloc « Jouer » vers la ludothèque */
 .home-play {
   display: grid;
@@ -4847,13 +5053,20 @@ html {
 @media (max-width: 760px) {
   .home-art {
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 4 / 3;
     border: 0;
     border-radius: 0;
     background: radial-gradient(circle at 50% 50%, #f4c60026, transparent 62%);
   }
+  /* Le badge en haut, Invadachan en bas : ils ne se croisent plus. */
   .home-art-mascot {
-    width: 40%;
+    top: auto;
+    bottom: 5%;
+    width: 44%;
+    transform: translateX(-50%);
+  }
+  .home-badge {
+    top: 4%;
   }
   .home-pillars {
     gap: 0;
@@ -5089,6 +5302,10 @@ html {
   color: var(--green);
   margin-right: 3px;
 }
+.cq-learn {
+  gap: 0 22px;
+  margin-top: 14px;
+}
 .cq-art {
   position: relative;
   height: 320px;
@@ -5240,12 +5457,16 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 12px;
-  font-size: 0.8rem;
+  min-height: 44px;
+  margin-top: 6px;
+  font-size: 0.8125rem;
   color: var(--muted, inherit);
   cursor: pointer;
 }
 .cq-check input {
+  flex: none; /* sinon étirée par .private-form input */
+  margin: 0;
+  padding: 0;
   width: 16px;
   height: 16px;
   accent-color: var(--gold);
@@ -5372,8 +5593,13 @@ button,
 @media (max-width: 760px) {
   .event-banner {
     background:
-      linear-gradient(180deg, #0c0914e6 0%, #0c0914b3 65%, #0c091466 100%),
+      linear-gradient(180deg, #0c0914f2 0%, #0c0914e0 75%, #0c091480 100%),
       url("../images/events/poker_baniere.JPG") 58% center / cover no-repeat;
+  }
+  .event-banner .pill {
+    border-color: #ffffff40;
+    background: #0c0914;
+    color: var(--text);
   }
   .js .menu-toggle {
     min-height: 48px;

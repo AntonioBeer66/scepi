@@ -1,0 +1,126 @@
+/* Coinche : invitation, erreurs et chiffres du joueur au salon ; carte
+   refusée, « Quitter ? » et fin de partie à la table (lobby.js, hud.js). */
+
+/* Salon -------------------------------------------------------------------- */
+.lobby-invite.is-on {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+/* Défilement jusqu'à l'invitation : sous l'en-tête collant. */
+.lobby-invite,
+.lobby.is-ephemeral {
+  scroll-margin-top: 104px;
+}
+.lobby-invite p {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--text);
+}
+.lobby-invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lobby-invite-actions:empty {
+  display: none;
+}
+.lobby-invite .seat-btn,
+.lobby-stats .seat-btn {
+  min-height: 44px;
+}
+.lobby-invite input,
+.cg-lien {
+  min-width: 0;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ffffff2b;
+  border-radius: 6px;
+  background: #ffffff0a;
+  color: var(--text);
+  font-size: 16px; /* moins : iOS zoome */
+}
+.lobby [data-action="start"] + [data-action="invite"] {
+  margin-left: 8px;
+}
+.lobby [data-action="invite"] {
+  margin-top: 12px;
+}
+
+/* Erreur : posée en bas de l'écran, visible où qu'on soit dans la page. */
+.lobby-error {
+  position: fixed;
+  left: 0; /* centré par ses marges : « translate » manque aux vieux téléphones */
+  right: 0;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 60;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0 auto;
+  padding: 12px 18px;
+  border: 1px solid #ff6b6b;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 10px 30px #000a;
+}
+.lobby-error:empty {
+  display: none;
+}
+
+.lobby-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 20px;
+}
+.lobby-stats[hidden] {
+  display: none;
+}
+.lobby-stats p {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.lobby-stats b {
+  color: var(--text);
+}
+
+/* Table -------------------------------------------------------------------- */
+.cg-toast.is-refus {
+  left: 0;
+  right: 0;
+  translate: none;
+  margin: 0 auto;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 8px 16px;
+  border: 1px solid #ffffff2b;
+  background: #0c0914f2;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  animation-duration: 3.2s;
+}
+.cg-icon.is-armed {
+  border-color: #ff6b6b;
+  color: #ff6b6b;
+  white-space: nowrap;
+}
+.cg-bilan {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.cg-fin {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}

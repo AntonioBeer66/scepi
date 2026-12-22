@@ -10,6 +10,7 @@
 import { CODE_MIN, MAX_NAME, cleanName, normCode } from "../../online/tables.js";
 // « t » désigne ici une table presque partout : la traduction s'appelle tr.
 import { t as tr } from "./i18n.js";
+import { codeAuHasard, effacerStats, garderPseudo, lirePseudo, lireStats, partager } from "./outils.js";
 
 const API = "/api";
 const SESSION_KEY = "scepi-coinche-session";
@@ -77,9 +78,35 @@ let tables = null; // null : serveur pas encore joint ; false : injoignable
 let playing = null; // session de jeu en cours (voir session.js)
 let pollTimer = null;
 let busy = false;
-let code = session?.code || null; // table privée affichée (code tapé ou créé)
+
+// Lien d'invitation : /jeux/coinche/?code=JEUDI (&regles=essec, pour rouvrir la
+// même table si elle a fermé entre-temps).
+const params = new URLSearchParams(location.search);
+const invited = normCode(params.get("code")).length >= CODE_MIN ? normCode(params.get("code")) : null;
+const invitedRegles = params.get("regles") === "essec" ? "essec" : null;
+let code = invited || session?.code || null; // table privée affichée (invitation, code tapé ou créé)
+let listed = null; // code demandé pour la liste affichée
+let showPrivate = !!invited; // faire défiler jusqu'à la table privée, une fois
+let shared = null; // lien d'invitation : "copie", ou l'adresse à copier à la main
 
 const $ = (sel) => document.querySelector(sel);
+
+// Erreur montrée dans la page : alert() ne s'affiche pas dans l'appli Android.
+let errorTimer = null;
+function showError(msg) {
+  const box = $("#lobby-error");
+  box.textContent = msg;
+  clearTimeout(errorTimer);
+  errorTimer = setTimeout(() => (box.textContent = ""), 8000);
+}
+
+function savedSolo() {
+  try {
+    return localStorage.getItem(SOLO_KEY);
+  } catch {
+    return null; // stockage indisponible
+  }
+}
 
 // Le salon public aux règles de l'ESSEC : nom propre (non traduit) et décor à part.
 const isAffreux = (t) => !!t.table && t.regles === "essec";
@@ -155,7 +182,7 @@ function seatMarkup(t, p, i, joinLabel = tr("Rejoindre", "Join")) {
   return `<li class="seat-row">${head}
     <form class="seat-join-form" data-action="join" data-match="${esc(t.matchID)}" data-seat="${i}">
       <label class="visually-hidden" for="${esc(id)}">${tr(`Pseudo pour la place ${label}`, `Nickname for the ${label} seat`)}</label>
-      <input id="${esc(id)}" type="text" name="pseudo" maxlength="${MAX_NAME}" placeholder="${tr("Ton pseudo", "Your nickname")}" autocomplete="nickname" required>
+      <input id="${esc(id)}" type="text" name="pseudo" maxlength="${MAX_NAME}" placeholder="${tr("Ton pseudo", "Your nickname")}" value="${esc(lirePseudo())}" autocomplete="nickname" required>
       <button type="submit" class="button primary seat-btn">${joinLabel}</button>
     </form>
   </li>`;
@@ -181,11 +208,14 @@ function render() {
         t.table ||
         t.phase === "ATTENTE" ||
         t.matchID === session?.matchID ||
+        (invited && t.code === invited) || // même finie : on y reprend la place d'un bot
         (!session && t.phase !== "TERMINEE"),
     )
-    // La table des affreux tout à la fin, après les salons temporaires.
+    // La table privée (celle du code donné, la seule reçue) en premier, celle
+    // des affreux tout à la fin, après les salons temporaires.
     .sort(
       (a, b) =>
+        !!b.code - !!a.code ||
         isAffreux(a) - isAffreux(b) ||
         (a.table ?? 99) - (b.table ?? 99) ||
         a.createdAt - b.createdAt,
@@ -226,11 +256,12 @@ function render() {
       <ul class="seat-list">${seats}</ul>
       <p class="caption">${live ? tr("Partie en cours", "Game in progress") : tr(`${filled}/4 places occupées`, `${filled}/4 seats taken`)} · ${tr("2 équipes", "2 teams")}</p>
       ${mine && t.phase === "ATTENTE" ? `<button type="button" class="button primary seat-btn" data-action="start" data-match="${esc(t.matchID)}">${tr("Lancer la partie", "Start the game")}</button>` : ""}
+      ${t.code ? `<button type="button" class="button outline seat-btn" data-action="invite" data-match="${esc(t.matchID)}">${tr("Inviter", "Invite")}</button>` : ""}
       ${
         live
           ? `<form class="seat-join-form" data-action="watch" data-match="${esc(t.matchID)}">
         <label class="visually-hidden" for="watch-${esc(t.matchID)}">${tr("Pseudo pour regarder et discuter", "Nickname to watch and chat")}</label>
-        <input id="watch-${esc(t.matchID)}" type="text" name="pseudo" maxlength="${MAX_NAME}" placeholder="${tr("Ton pseudo", "Your nickname")}" autocomplete="nickname" required>
+        <input id="watch-${esc(t.matchID)}" type="text" name="pseudo" maxlength="${MAX_NAME}" placeholder="${tr("Ton pseudo", "Your nickname")}" value="${esc(lirePseudo())}" autocomplete="nickname" required>
         <button type="submit" class="button outline seat-btn">${tr("Regarder", "Watch")}</button>
       </form>`
           : ""
@@ -241,7 +272,7 @@ function render() {
   // Rafraîchi toutes les quelques secondes : on ne reconstruit que si ça a
   // changé, en gardant les pseudos en cours de saisie et le focus.
   if (html !== grid.dataset.html) {
-    const typed = [...grid.querySelectorAll("input")].filter((i) => i.value);
+    const typed = [...grid.querySelectorAll("input")].filter((i) => i.value !== i.defaultValue);
     const focus = document.activeElement?.closest("#lobby-grid") && document.activeElement;
     grid.innerHTML = grid.dataset.html = html;
     for (const old of typed) {
@@ -257,6 +288,87 @@ function render() {
   const newBtn = $("#new-lobby-btn");
   if (newBtn) newBtn.disabled = !tables || !!session;
   for (const b of document.querySelectorAll("#private-form button")) b.disabled = !tables || !!session;
+  renderInvite();
+  const inviteBtn = showPrivate && grid.querySelector('[data-action="invite"]');
+  if (inviteBtn || (showPrivate && $("#lobby-invite.is-on"))) {
+    showPrivate = false;
+    ($("#lobby-invite.is-on") || inviteBtn.closest(".lobby")).scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }
+}
+
+// Au-dessus des tables : où en est l'invitation, et le lien à envoyer.
+function renderInvite() {
+  const t = tables && tables.find((x) => x.code === invited);
+  let msg = "";
+  let actions = "";
+  if (shared === "copie") msg = tr("Lien copié : envoie-le à tes amis.", "Link copied: send it to your friends.");
+  else if (shared) {
+    msg = tr("Copie ce lien et envoie-le à tes amis :", "Copy this link and send it to your friends:");
+    actions = `<input type="text" readonly aria-label="${tr("Lien d’invitation", "Invitation link")}" value="${esc(shared)}">`;
+  } else if (invited && tables && session) {
+    if (session.matchID !== t?.matchID && session.code !== invited)
+      msg = tr(
+        `Tu es déjà assis à une autre table : quitte-la pour rejoindre « ${invited} ».`,
+        `You are already seated at another table: leave it to join "${invited}".`,
+      );
+  } else if (invited && tables && listed === invited) {
+    if (t)
+      msg =
+        t.phase === "ATTENTE"
+          ? tr(`On t’attend à la table « ${invited} » : choisis ta place.`, `They’re waiting for you at table "${invited}": pick a seat.`)
+          : tr(`La partie de la table « ${invited} » a commencé : remplace un bot, ou regarde.`, `The game at table "${invited}" has started: replace a bot, or watch.`);
+    else {
+      msg = tr(`Cette table n’est plus ouverte (code ${invited}).`, `This table is no longer open (code ${invited}).`);
+      actions = `<button type="button" class="button primary seat-btn" data-action="reopen">${tr("La rouvrir avec ce code", "Reopen it with this code")}</button>`;
+    }
+    if (savedSolo())
+      actions += `<button type="button" class="button outline seat-btn" data-action="solo">${tr("Reprendre ma partie solo", "Resume my solo game")}</button>`;
+  }
+  const box = $("#lobby-invite");
+  const [p, div] = box.children;
+  if (p.textContent !== msg) p.textContent = msg;
+  if (div.dataset.html !== actions) div.innerHTML = div.dataset.html = actions;
+  box.classList.toggle("is-on", !!msg);
+}
+
+async function invite(t) {
+  const r = await partager({
+    title: tr("Coinche – SCEP Invaders", "Coinche – SCEP Invaders"),
+    text: tr(`Viens jouer à la coinche, table privée « ${t.code} » :`, `Come and play coinche, private table "${t.code}":`),
+    url: inviteUrl(t),
+  });
+  if (r === "copie") {
+    shared = r;
+    setTimeout(() => {
+      if (shared === "copie") shared = null;
+      if (!playing) renderInvite();
+    }, 5000);
+  } else shared = r === "lien" ? inviteUrl(t) : null;
+  if (playing) return;
+  renderInvite();
+  if (r === "lien") $("#lobby-invite input").select();
+}
+const inviteUrl = (t) =>
+  `${location.origin}${location.pathname}?code=${encodeURIComponent(t.code)}${t.regles ? `&regles=${encodeURIComponent(t.regles)}` : ""}`;
+
+// Chiffres du joueur, gardés sur cet appareil seulement (outils.js).
+function renderStats() {
+  const s = lireStats();
+  const box = $("#lobby-stats");
+  box.hidden = !(s.parties + s.donnes);
+  if (box.hidden) return;
+  const pl = (n) => (n > 1 ? "s" : "");
+  const facts = [
+    tr(`${s.parties} partie${pl(s.parties)} finie${pl(s.parties)}, ${s.victoires} gagnée${pl(s.victoires)}`, `${s.parties} game${pl(s.parties)} finished, ${s.victoires} won`),
+    ...(s.serie > 1 ? [tr(`${s.serie} victoires d’affilée`, `${s.serie} wins in a row`)] : []),
+    tr(`${s.donnes} donne${pl(s.donnes)}`, `${s.donnes} deal${pl(s.donnes)}`),
+    ...(s.prises ? [tr(`${s.reussies}/${s.prises} contrat${pl(s.prises)} réussi${pl(s.prises)}`, `${s.reussies}/${s.prises} contract${pl(s.prises)} made`)] : []),
+  ];
+  box.innerHTML = `<p class="caption"><b>${tr("Tes parties sur cet appareil", "Your games on this device")}</b> ${facts.join(" · ")}</p>
+    <button type="button" class="button outline seat-btn">${tr("Effacer", "Erase")}</button>`;
 }
 
 async function refresh() {
@@ -266,6 +378,7 @@ async function refresh() {
     const res = await fetch(`${API}/tables${c ? `?code=${encodeURIComponent(c)}` : ""}`);
     if (!res.ok) throw new Error(res.status);
     tables = await res.json();
+    listed = c;
   } catch {
     tables = false;
   }
@@ -274,6 +387,7 @@ async function refresh() {
     if (!t) {
       session = null; // table disparue (serveur redémarré, partie abandonnée)
       saveSession(null);
+      if (code !== listed) return refresh(); // la liste n'avait pas la table de l'invitation
     } else if (t.phase !== "ATTENTE" && !playing) {
       enterGame({ online: true });
     }
@@ -301,7 +415,7 @@ async function act(fn) {
     await fn();
   } catch (e) {
     const msg = e?.message || "";
-    window.alert(
+    showError(
       msg.includes("429")
         ? tr("Trop de tables sont ouvertes : rejoignez-en une existante.", "Too many tables are open: join an existing one.")
         : e?.alert ||
@@ -362,8 +476,10 @@ async function enterGame({ online, launch = false, fresh = false, watch = null, 
         ?.players.map((p) =>
           p.name ? { type: "human", name: p.name } : { type: "bot" },
         ),
-    onExit: async () => {
+    onExit: async (message) => {
       playing = null;
+      if (message) showError(message);
+      renderStats();
       if (!online)
         try {
           localStorage.removeItem(SOLO_KEY);
@@ -387,6 +503,42 @@ async function enterGame({ online, launch = false, fresh = false, watch = null, 
 function init() {
   const grid = $("#lobby-grid");
   if (!grid) return;
+  grid.insertAdjacentHTML(
+    "beforebegin",
+    `<div class="lobby-invite" id="lobby-invite"><p role="status"></p><div class="lobby-invite-actions"></div></div>
+    <p class="lobby-error" id="lobby-error" role="alert"></p>`,
+  );
+  grid.insertAdjacentHTML("afterend", `<div class="lobby-stats" id="lobby-stats" hidden></div>`);
+  renderStats();
+  // Effacer se confirme au second toucher (confirm() ne marche pas dans l'appli).
+  $("#lobby-stats").addEventListener("click", (event) => {
+    const btn = event.target.closest("button");
+    if (!btn) return;
+    if (btn.dataset.sure) {
+      effacerStats();
+      return renderStats();
+    }
+    btn.dataset.sure = "1";
+    btn.textContent = tr("Effacer pour de bon ?", "Erase for good?");
+    setTimeout(renderStats, 4000);
+  });
+
+  // Une partie solo gardée se reprend ; elle ne s'efface qu'en la quittant.
+  const solo = (regles) => {
+    if (!playing) enterGame({ online: false, fresh: !savedSolo(), regles });
+  };
+  $("#lobby-invite").addEventListener("click", (event) => {
+    const action = event.target.closest("button")?.dataset.action;
+    if (action === "solo") solo();
+    if (action === "reopen")
+      act(async () => {
+        // Code repris entre-temps par un ami : la table est là, c'est ce qu'on veut.
+        await lobbyClient.createPrivate(invited, invitedRegles).catch((e) => {
+          if (e.message !== "409") throw e;
+        });
+        showPrivate = true;
+      });
+  });
 
   grid.addEventListener("submit", (event) => {
     const form = event.target.closest('[data-action="join"], [data-action="watch"]');
@@ -409,12 +561,18 @@ function init() {
       );
       session = { matchID, playerID: seat, credentials: playerCredentials, name, code };
       saveSession(session);
+      garderPseudo(name);
     });
   });
 
   grid.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-action]");
     if (!button) return;
+    if (button.dataset.action === "invite") {
+      const t = tables && tables.find((x) => x.matchID === button.dataset.match);
+      if (t) invite(t);
+      return;
+    }
     if (!session) return;
     if (button.dataset.action === "leave") {
       const { matchID, playerID, credentials } = session;
@@ -438,14 +596,17 @@ function init() {
     act(() => lobbyClient.createMatch());
   });
 
-  // Table privée : « Créer » l'ouvre avec ce code, « Rejoindre » (ou
+  // Table privée : « Créer » l'ouvre avec ce code (champ vide : un code au
+  // hasard), « Rejoindre » (ou
   // Entrée) l'affiche dans la liste, si elle existe.
   const privateForm = $("#private-form");
   const openPrivate = (create) => {
-    const c = normCode(privateForm.elements.code.value);
+    const field = privateForm.elements.code;
     if (session) return;
+    if (create && !field.value.trim()) field.value = codeAuHasard();
+    const c = normCode(field.value);
     if (c.length < CODE_MIN)
-      return window.alert(
+      return showError(
         tr(`Le code fait au moins ${CODE_MIN} caractères.`, `The code must be at least ${CODE_MIN} characters long.`),
       );
     act(async () => {
@@ -455,10 +616,13 @@ function init() {
             e.alert = tr("Ce code est déjà pris : choisissez-en un autre.", "That code is already taken: choose another one.");
           throw e;
         });
+      const before = code;
       code = c;
+      showPrivate = true;
       await refresh();
       if (tables && !tables.some((t) => t.code === c)) {
-        code = null;
+        code = before;
+        showPrivate = false;
         throw Object.assign(new Error(), {
           alert: tr("Aucune table privée avec ce code.", "No private table with that code."),
         });
@@ -472,26 +636,15 @@ function init() {
   $("#private-create-btn")?.addEventListener("click", () => openPrivate(true));
 
   const soloBtn = $("#solo-btn");
-  soloBtn?.addEventListener("click", () => {
-    if (playing) return;
-    enterGame({ online: false, fresh: true });
-  });
+  soloBtn?.addEventListener("click", () => solo());
   if (soloBtn) soloBtn.disabled = false;
   const soloEssecBtn = $("#solo-essec-btn");
-  soloEssecBtn?.addEventListener("click", () => {
-    if (playing) return;
-    enterGame({ online: false, fresh: true, regles: "essec" });
-  });
+  soloEssecBtn?.addEventListener("click", () => solo("essec"));
   if (soloEssecBtn) soloEssecBtn.disabled = false;
 
-  // Rechargé en pleine partie solo : on y retourne.
-  let resume = null;
-  try {
-    resume = localStorage.getItem(SOLO_KEY);
-  } catch {
-    // stockage indisponible
-  }
-  if (resume && !session) enterGame({ online: false });
+  // Rechargé en pleine partie solo : on y retourne, sauf si on vient par une
+  // invitation (la partie est gardée, voir renderInvite).
+  if (savedSolo() && !session && !invited) enterGame({ online: false });
   else poll();
 }
 

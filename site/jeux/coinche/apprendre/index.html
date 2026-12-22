@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0914" />
+    <script src="/assets/js/lang.js"></script>
+    <title>Apprendre la coinche : règles, points des cartes et exercices – SCEP Invaders</title>
+    <meta name="description" content="Apprends la coinche : les règles en deux minutes, les points et l’ordre des cartes à l’atout, puis des exercices corrigés pour savoir quelle carte jouer." />
+    <link rel="canonical" href="https://www.scepinvaders.com/jeux/coinche/apprendre/" />
+    <link rel="alternate" hreflang="fr" href="https://www.scepinvaders.com/jeux/coinche/apprendre/" />
+    <link rel="alternate" hreflang="en" href="https://www.scepinvaders.com/en/jeux/coinche/apprendre/" />
+    <link rel="alternate" hreflang="x-default" href="https://www.scepinvaders.com/jeux/coinche/apprendre/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SCEP Invaders" />
+    <meta property="og:title" content="Apprendre la coinche : règles, points des cartes et exercices – SCEP Invaders" />
+    <meta property="og:description" content="Apprends la coinche : les règles en deux minutes, les points et l’ordre des cartes à l’atout, puis des exercices corrigés pour savoir quelle carte jouer." />
+    <meta property="og:url" content="https://www.scepinvaders.com/jeux/coinche/apprendre/" />
+    <meta property="og:image" content="https://www.scepinvaders.com/assets/images/og-coinche.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" sizes="48x48" href="../../../assets/images/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="../../../assets/images/favicon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="../../../assets/images/favicon-192.png" />
+    <link rel="icon" href="../../../assets/images/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../../../assets/images/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="../../../assets/images/favicon-64.png" />
+    <link rel="apple-touch-icon" href="../../../assets/images/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="../../../assets/css/styles.css" />
+    <link rel="stylesheet" href="../../../assets/css/ecole.css" />
+    <script src="../../../assets/js/main.js" defer></script>
+    <!-- Questions tirées par le moteur du jeu : node tools/ecole.mjs -->
+    <script src="../../../assets/js/ecole.js" defer></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://www.scepinvaders.com/"},{"@type":"ListItem","position":2,"name":"Jeux","item":"https://www.scepinvaders.com/jeux/"},{"@type":"ListItem","position":3,"name":"Coinche","item":"https://www.scepinvaders.com/jeux/coinche/"},{"@type":"ListItem","position":4,"name":"Apprendre","item":"https://www.scepinvaders.com/jeux/coinche/apprendre/"}]},{"@type":"FAQPage","inLanguage":"fr","mainEntity":[{"@type":"Question","name":"Combien de points vaut chaque carte à la coinche ?","acceptedAnswer":{"@type":"Answer","text":"À l’atout : Valet (20), 9 (14), As (11), 10 (10), Roi (4), Dame (3), 8 et 7 (0). Dans les autres couleurs : As (11), 10 (10), Roi (4), Dame (3), Valet (2), 9, 8 et 7 (0)."}},{"@type":"Question","name":"Suis-je obligé de couper si mon partenaire est maître ?","acceptedAnswer":{"@type":"Answer","text":"Non. Si tu n’as pas la couleur demandée et que ton partenaire est maître du pli, tu joues la carte que tu veux. Si tu as la couleur, tu dois la fournir."}},{"@type":"Question","name":"Faut-il monter à l’atout sur son partenaire ?","acceptedAnswer":{"@type":"Answer","text":"Oui, à nos tables. Quand l’atout est demandé, tu joues un atout plus fort si tu en as un, même si ton partenaire est maître."}},{"@type":"Question","name":"Combien de points faut-il pour réussir un contrat de 80 ?","acceptedAnswer":{"@type":"Answer","text":"82 points de plis, un de plus que la moitié des 162 points de la donne. Avec la belote, 81 suffisent."}},{"@type":"Question","name":"La belote ajoute-t-elle 20 points au score ?","acceptedAnswer":{"@type":"Answer","text":"Pas à nos tables. Elle aide l’équipe qui a pris à atteindre son contrat, à condition d’avoir fait au moins 81 points de plis. En défense, elle ne compte pas."}}]}]}</script>
+  </head>
+  <body class="coinche-page">
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <header class="header">
+      <div class="header-inner">
+        <a
+          class="brand"
+          href="../../../index.html"
+          aria-label="SCEP Invaders, accueil"
+          ><img
+            src="../../../assets/images/logo-header.png"
+            alt=""
+            width="161"
+            height="144"
+          /><span>SCEP<span class="brand-sub">INVADERS</span></span></a
+        >
+        <button
+          class="menu-toggle"
+          aria-expanded="false"
+          aria-controls="navigation"
+        >
+          Menu <span aria-hidden="true">☰</span>
+        </button>
+        <nav id="navigation" aria-label="Navigation principale">
+          <a href="../../../index.html">Accueil</a
+          ><a href="../../../asso/index.html">L’asso</a
+          ><a href="../../index.html" aria-current="page">Jeux</a
+          ><a href="../../../evenements/index.html">Nos événements</a
+          ><a href="../../../actus/index.html">Actus</a
+          ><a href="../../../contact/index.html">Contact</a
+          ><a class="lang-switch" data-lang="en" lang="en" hreflang="en" href="/en/jeux/coinche/apprendre/" aria-label="English version">EN</a>
+        </nav>
+
+      </div>
+    </header>
+    <main id="contenu" class="container ec-page">
+      <section class="page-intro coinche-intro">
+        <div>
+          <nav class="ec-fil" aria-label="Fil d’Ariane">
+            <a href="../../index.html">Jeux</a> › <a href="../index.html">Coinche</a> ›
+            <span aria-current="page">Apprendre</span>
+          </nav>
+          <h1>Apprendre la coinche,<br /><span class="green">cartes en main.</span></h1>
+          <p>
+            Les règles en deux minutes, puis dix questions corrigées sur le tapis. C’est la coinche telle qu’on la joue ici : ce que tu apprends sur cette page sert dès ta première table.
+          </p>
+          <div class="ec-actions">
+            <a class="button primary" href="#entrainement">M’entraîner</a>
+            <a class="button outline" href="#valeurs">Voir les points des cartes</a>
+          </div>
+        </div>
+        <div class="cq-art" aria-hidden="true">
+          <div class="lx-fan">
+            <img src="../../../assets/images/coinche/cards/JS.webp" alt="" width="320" height="491" /><img src="../../../assets/images/coinche/cards/9S.webp" alt="" width="320" height="491" /><img src="../../../assets/images/coinche/cards/AS.webp" alt="" width="320" height="491" /><img src="../../../assets/images/coinche/cards/10S.webp" alt="" width="320" height="491" /><img src="../../../assets/images/coinche/cards/KS.webp" alt="" width="320" height="491" />
+          </div>
+          <span class="lx-chip">Le Valet d’abord</span>
+        </div>
+      </section>
+
+      <section class="section" id="regles">
+        <h2>La coinche en deux minutes</h2>
+        <dl class="ec-lignes ec-deux">
+          <div>
+            <dt>La table</dt>
+            <dd>Quatre joueurs, deux équipes : ton partenaire est assis en face de toi. On joue avec 32 cartes, du 7 à l’As, huit par personne.</dd>
+          </div>
+          <div>
+            <dt>Le but</dt>
+            <dd>La première équipe à <b>1 010 points</b> gagne. Pour marquer, ton équipe annonce un contrat, puis essaie de le remplir en gagnant des plis.</dd>
+          </div>
+          <div>
+            <dt>Les annonces</dt>
+            <dd>Chacun son tour, tu passes ou tu annonces un nombre de points, <b>de 80 à 160</b>, avec une couleur d’atout. Trois passes après une annonce, et on joue.</dd>
+          </div>
+          <div>
+            <dt>Coincher</dt>
+            <dd>Tu penses que l’équipe adverse va chuter ? Coinche pendant les annonces : les points en jeu <b>doublent</b>. Elle peut surcoincher : ils <b>quadruplent</b>.</dd>
+          </div>
+          <div>
+            <dt>Les huit plis</dt>
+            <dd>Chacun pose une carte. Le plus fort atout remporte le pli ; sans atout, c’est la plus forte carte de la couleur demandée. Le gagnant entame le pli suivant.</dd>
+          </div>
+          <div>
+            <dt>Les comptes</dt>
+            <dd>Chaque donne partage <b>162 points</b> : 152 dans les cartes, 10 pour le dernier pli. Contrat réussi, ton équipe marque le montant annoncé. Contrat chuté, la défense marque 160.</dd>
+          </div>
+          <div>
+            <dt>La belote</dt>
+            <dd>Le Roi et la Dame d’atout dans la même main, chez les preneurs : 20 points de plus pour atteindre le contrat, dès 81 points de plis. Rien de plus au score.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section" id="entrainement">
+        <h2>À toi de jouer</h2>
+        <p class="ec-chapo">
+          Dix questions, corrigées par le même moteur que nos tables. Pas de question de style : il y a toujours une bonne réponse.
+        </p>
+        <div class="ec" id="ecole" role="region" aria-label="Entraînement à la coinche">
+          <div class="ec-haut">
+            <p data-etape></p>
+            <ol class="ec-pions" data-pions aria-hidden="true"></ol>
+            <p data-record></p>
+          </div>
+          <div class="ec-jeu" data-jeu>
+            <p class="ec-attente">
+              <noscript>Active JavaScript pour t’entraîner. Le reste de la page se lit sans.</noscript>
+            </p>
+          </div>
+          <div class="ec-barre">
+            <p class="ec-avis" data-avis role="status" aria-live="polite"></p>
+            <button type="button" class="button primary" data-bouton hidden></button>
+            <a class="button outline ec-vraie" href="../index.html">Jouer une vraie partie</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="valeurs">
+        <h2>Points des cartes à la coinche</h2>
+        <p class="ec-chapo">
+          Du plus fort au plus faible. D’une colonne à l’autre, seuls le Valet et le 9 bougent : à l’atout, ils passent devant tout le monde.
+        </p>
+        <div class="ec-baremes">
+          <table class="ec-table ec-atouts">
+            <caption>À l’atout</caption>
+            <thead>
+              <tr><th scope="col">Carte</th><th scope="col" class="ec-nombre">Points</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row" class="est-monte">Valet</th><td class="ec-nombre">20</td></tr>
+              <tr><th scope="row" class="est-monte">9</th><td class="ec-nombre">14</td></tr>
+              <tr><th scope="row">As</th><td class="ec-nombre">11</td></tr>
+              <tr><th scope="row">10</th><td class="ec-nombre">10</td></tr>
+              <tr><th scope="row">Roi</th><td class="ec-nombre">4</td></tr>
+              <tr><th scope="row">Dame</th><td class="ec-nombre">3</td></tr>
+              <tr class="est-nul"><th scope="row">8</th><td class="ec-nombre">0</td></tr>
+              <tr class="est-nul"><th scope="row">7</th><td class="ec-nombre">0</td></tr>
+            </tbody>
+          </table>
+          <table class="ec-table">
+            <caption>Hors atout</caption>
+            <thead>
+              <tr><th scope="col">Carte</th><th scope="col" class="ec-nombre">Points</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">As</th><td class="ec-nombre">11</td></tr>
+              <tr><th scope="row">10</th><td class="ec-nombre">10</td></tr>
+              <tr><th scope="row">Roi</th><td class="ec-nombre">4</td></tr>
+              <tr><th scope="row">Dame</th><td class="ec-nombre">3</td></tr>
+              <tr><th scope="row">Valet</th><td class="ec-nombre">2</td></tr>
+              <tr class="est-nul"><th scope="row">9</th><td class="ec-nombre">0</td></tr>
+              <tr class="est-nul"><th scope="row">8</th><td class="ec-nombre">0</td></tr>
+              <tr class="est-nul"><th scope="row">7</th><td class="ec-nombre">0</td></tr>
+            </tbody>
+          </table>
+          <table class="ec-table ec-somme">
+            <caption>Dans une donne</caption>
+            <thead>
+              <tr><th scope="col">D’où ils viennent</th><th scope="col" class="ec-nombre">Points</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">L’atout</th><td class="ec-nombre">62</td></tr>
+              <tr><th scope="row">Trois autres couleurs (3 × 30)</th><td class="ec-nombre">90</td></tr>
+              <tr><th scope="row">Le dernier pli</th><td class="ec-nombre">10</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row">Total</th><td class="ec-nombre">162</td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="jouer">
+        <h2>Quelle carte peux-tu jouer ?</h2>
+        <dl class="ec-lignes">
+          <div>
+            <dt>Tu as la couleur demandée</dt>
+            <dd>Tu fournis, même si ton partenaire est maître. Hors atout, rien ne t’oblige à jouer plus fort.</dd>
+          </div>
+          <div>
+            <dt>L’atout est demandé</dt>
+            <dd>Tu montes si tu peux, <b>même sur ton partenaire</b>. Sinon, tu fournis un atout plus faible.</dd>
+          </div>
+          <div>
+            <dt>Pas la couleur, un adversaire est maître</dt>
+            <dd>Tu coupes avec un atout. S’il a déjà coupé, tu surcoupes si tu peux ; sinon, tu poses quand même un atout.</dd>
+          </div>
+          <div>
+            <dt>Pas la couleur, ton partenaire est maître</dt>
+            <dd>Tu joues ce que tu veux. Tu n’es pas obligé de couper.</dd>
+          </div>
+          <div>
+            <dt>Ni la couleur, ni atout</dt>
+            <dd>Tu joues ce que tu veux. Cette carte ne gagnera pas le pli.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section" id="annonces">
+        <h2>Les annonces : les bases</h2>
+        <dl class="ec-lignes">
+          <div>
+            <dt>De 80 à 160</dt>
+            <dd>Par pas de 10, avec une couleur d’atout. Chaque annonce doit dépasser la précédente, même dans une autre couleur. Tu peux surenchérir sur ton partenaire.</dd>
+          </div>
+          <div>
+            <dt>Capot, 250</dt>
+            <dd>Ton équipe s’engage à faire les huit plis. Le capot beloté (270) demande en plus la belote.</dd>
+          </div>
+          <div>
+            <dt>Générale, 250</dt>
+            <dd>Le preneur fait les huit plis à lui seul, et c’est lui qui entame. Avec la belote, 270. Elle passe au-dessus de tous les capots.</dd>
+          </div>
+          <div>
+            <dt>Quatre passes</dt>
+            <dd>Personne n’annonce : on redistribue, et personne ne marque.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section" id="score">
+        <h2>Contrat réussi ou chuté ?</h2>
+        <p class="ec-chapo">
+          Le contrat compare les points de plis des preneurs au montant annoncé. Deux pièges : 80 demande 82 points, et la belote ne compte qu’à partir de 81.
+        </p>
+        <table class="ec-table ec-exemples">
+          <caption class="visually-hidden">Exemples de donnes, vues des preneurs</caption>
+          <thead>
+            <tr><th scope="col">Contrat</th><th scope="col">Points de plis</th><th scope="col">Belote</th><th scope="col">Résultat</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">80</th><td>81</td><td>Non</td><td>Chuté : 160 à la défense</td></tr>
+            <tr><th scope="row">80</th><td>82</td><td>Non</td><td>Réussi : 80</td></tr>
+            <tr><th scope="row">100</th><td>80</td><td>Oui</td><td>Chuté : 160 à la défense</td></tr>
+            <tr><th scope="row">100</th><td>81</td><td>Oui</td><td>Réussi : 100</td></tr>
+            <tr><th scope="row">100 coinché</th><td>100</td><td>Non</td><td>Réussi : 200</td></tr>
+            <tr><th scope="row">100 surcoinché</th><td>99</td><td>Non</td><td>Chuté : 640 à la défense</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section" id="questions">
+        <h2>Questions fréquentes</h2>
+        <div class="ec-lignes">
+          <div>
+            <h3>Combien de points vaut chaque carte à la coinche ?</h3>
+            <p>À l’atout : Valet (20), 9 (14), As (11), 10 (10), Roi (4), Dame (3), 8 et 7 (0). Dans les autres couleurs : As (11), 10 (10), Roi (4), Dame (3), Valet (2), 9, 8 et 7 (0).</p>
+          </div>
+          <div>
+            <h3>Suis-je obligé de couper si mon partenaire est maître ?</h3>
+            <p>Non. Si tu n’as pas la couleur demandée et que ton partenaire est maître du pli, tu joues la carte que tu veux. Si tu as la couleur, tu dois la fournir.</p>
+          </div>
+          <div>
+            <h3>Faut-il monter à l’atout sur son partenaire ?</h3>
+            <p>Oui, à nos tables. Quand l’atout est demandé, tu joues un atout plus fort si tu en as un, même si ton partenaire est maître.</p>
+          </div>
+          <div>
+            <h3>Combien de points faut-il pour réussir un contrat de 80 ?</h3>
+            <p>82 points de plis, un de plus que la moitié des 162 points de la donne. Avec la belote, 81 suffisent.</p>
+          </div>
+          <div>
+            <h3>La belote ajoute-t-elle 20 points au score ?</h3>
+            <p>Pas à nos tables. Elle aide l’équipe qui a pris à atteindre son contrat, à condition d’avoir fait au moins 81 points de plis. En défense, elle ne compte pas.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="vraie-table">
+        <h2>Prêt pour une vraie table ?</h2>
+        <p class="ec-chapo">
+          Avec tes amis, avec des bots, ou les deux. Nos tables aux règles de l’ESSEC (Tout Atout, Sans Atout) ont leurs différences, expliquées sur la page de la coinche.
+        </p>
+        <a class="button primary" href="../index.html">Jouer une vraie partie</a>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="container footer-inner">
+        <a class="brand" href="../../../index.html"
+          ><img
+            src="../../../assets/images/logo-header.png"
+            alt=""
+            width="161"
+            height="144"
+          /><span>SCEP<span class="brand-sub">INVADERS</span></span></a
+        >
+        <p>Une même passion. Tout un univers.</p>
+        <div class="footer-social">
+          <a
+            href="https://www.instagram.com/scepinvaders/?hl=fr"
+            target="_blank"
+            rel="noopener"
+            >Instagram</a
+          ><a
+            href="https://www.linkedin.com/company/scep-invaders"
+            target="_blank"
+            rel="noopener"
+            >LinkedIn</a
+          >
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>SCEP Invaders · Association étudiante ESCP</span
+        ><span
+          ><a href="/api/historique.csv" download title="Parties en ligne terminées cette semaine (CSV, remis à zéro le lundi)"
+            >Historique</a
+          >
+          · <a href="../../../mentions-legales/index.html">Mentions légales</a></span
+        >
+        <a class="footer-lang" data-lang="en" lang="en" hreflang="en" href="/en/jeux/coinche/apprendre/" aria-label="English version" title="English version"><svg viewBox="0 0 60 30" aria-hidden="true"><path fill="#012169" d="M0 0h60v30H0z"/><path stroke="#fff" stroke-width="6" d="M0 0l60 30M60 0L0 30"/><path stroke="#c8102e" stroke-width="3" d="M0 0l60 30M60 0L0 30"/><path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/><path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/></svg><span>EN</span></a>
+      </div>
+    </footer>
+  </body>
+</html>

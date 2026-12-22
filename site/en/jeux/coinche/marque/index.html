@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0914" />
+    <script src="/assets/js/lang.js"></script>
+    <title>Coinche score sheet: free online score keeper – SCEP Invaders</title>
+    <meta
+      name="description"
+      content="A score sheet for coinche played with real cards: contracts, coinche, belote, dealer and running totals, kept on your phone."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SCEP Invaders" />
+    <meta property="og:title" content="Coinche score sheet: free online score keeper – SCEP Invaders" />
+    <meta property="og:description" content="A score sheet for coinche played with real cards: contracts, coinche, belote, dealer and running totals, kept on your phone." />
+    <meta property="og:url" content="https://www.scepinvaders.com/en/jeux/coinche/marque/" />
+    <meta property="og:image" content="https://www.scepinvaders.com/assets/images/og-coinche.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://www.scepinvaders.com/en/jeux/coinche/marque/" />
+    <link rel="alternate" hreflang="fr" href="https://www.scepinvaders.com/jeux/coinche/marque/" />
+    <link rel="alternate" hreflang="en" href="https://www.scepinvaders.com/en/jeux/coinche/marque/" />
+    <link rel="alternate" hreflang="x-default" href="https://www.scepinvaders.com/jeux/coinche/marque/" />
+    <link rel="icon" href="../../../../assets/images/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="48x48" href="../../../../assets/images/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="../../../../assets/images/favicon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="../../../../assets/images/favicon-192.png" />
+    <link rel="apple-touch-icon" href="../../../../assets/images/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="../../../../assets/css/styles.css" />
+    <link rel="stylesheet" href="../../../../assets/css/marque.css" />
+    <script src="../../../../assets/js/main.js" defer></script>
+    <script src="../../../../assets/js/marque.js" defer></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Coinche score sheet","description":"A score sheet for coinche played with real cards: contracts, coinche, belote, dealer and running totals, kept on your phone.","url":"https://www.scepinvaders.com/en/jeux/coinche/marque/","inLanguage":"en","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Organization","name":"SCEP Invaders","url":"https://www.scepinvaders.com/"}}</script>
+  </head>
+  <body class="coinche-page mq-page">
+    <a class="skip-link" href="#contenu">Skip to content</a>
+    <header class="header">
+      <div class="header-inner">
+        <a
+          class="brand"
+          href="../../../index.html"
+          aria-label="SCEP Invaders, home"
+          ><img
+            src="../../../../assets/images/logo-header.png"
+            alt=""
+            width="161"
+            height="144"
+          /><span>SCEP<span class="brand-sub">INVADERS</span></span></a
+        >
+        <button
+          class="menu-toggle"
+          aria-expanded="false"
+          aria-controls="navigation"
+        >
+          Menu <span aria-hidden="true">☰</span>
+        </button>
+        <nav id="navigation" aria-label="Main navigation">
+          <a href="../../../index.html">Home</a
+          ><a href="../../../asso/index.html">About us</a
+          ><a href="../../index.html" aria-current="page">Games</a
+          ><a href="../../../evenements/index.html">Our events</a
+          ><a href="../../../actus/index.html">News</a
+          ><a href="../../../contact/index.html">Contact</a
+          ><a class="lang-switch" data-lang="fr" lang="fr" hreflang="fr" href="/jeux/coinche/marque/" aria-label="Version française">FR</a>
+        </nav>
+
+      </div>
+    </header>
+    <main id="contenu" class="container">
+      <section class="page-intro mq-intro">
+        <h1>The coinche <span class="green">score sheet.</span></h1>
+        <p>
+          Playing with real cards? Put your phone in the middle of the table: it
+          keeps the coinche score and remembers everything.
+        </p>
+      </section>
+      <noscript><p>Turn on JavaScript to use the score sheet.</p></noscript>
+      <div class="mq" id="mq-outil" hidden>
+        <section class="mq-feuille" id="mq-feuille" aria-label="Game score">
+          <div class="mq-colonnes">
+            <div class="mq-equipe">
+              <input class="mq-nom" id="mq-nom-0" type="text" maxlength="14" placeholder="Us" aria-label="First team’s name" autocomplete="off" enterkeyhint="done" />
+              <b class="mq-total green" data-total="0">0</b>
+              <small data-reste="0"></small>
+            </div>
+            <div class="mq-equipe">
+              <input class="mq-nom" id="mq-nom-1" type="text" maxlength="14" placeholder="Them" aria-label="Second team’s name" autocomplete="off" enterkeyhint="done" />
+              <b class="mq-total" data-total="1">0</b>
+              <small data-reste="1"></small>
+            </div>
+          </div>
+          <div class="mq-barre">
+            <button type="button" class="mq-donneur" id="mq-donneur">
+              <span class="mq-table" aria-hidden="true"><i data-place="0"></i><i data-place="1"></i><i data-place="2"></i><i data-place="3"></i></span>
+              <span class="mq-donneur-texte"><small>Dealer</small><b id="mq-donneur-nom"></b></span>
+              <span class="mq-suivant">Next <span aria-hidden="true">›</span></span>
+            </button>
+            <button type="button" class="mq-ouvrir" id="mq-ouvrir">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 20h5v-5M4 4l6 6M20 20l-6-6" /></svg>
+              <span>Big view</span>
+            </button>
+          </div>
+        </section>
+
+        <form class="mq-saisie" id="mq-saisie" autocomplete="off" aria-labelledby="mq-saisie-titre">
+          <h2 id="mq-saisie-titre"></h2>
+            <fieldset class="mq-groupe" role="radiogroup" aria-labelledby="mq-l-preneur">
+              <legend><span id="mq-l-preneur">Who took?</span></legend>
+              <div class="mq-rangee is-2">
+                <label class="mq-choix"><input type="radio" name="mq-preneur" value="0" /><span><span data-nom="0"></span></span></label>
+                <label class="mq-choix"><input type="radio" name="mq-preneur" value="1" /><span><span data-nom="1"></span></span></label>
+              </div>
+            </fieldset>
+            <fieldset class="mq-groupe" role="radiogroup" aria-labelledby="mq-l-contrat">
+              <legend><span id="mq-l-contrat">Contract</span></legend>
+              <div class="mq-rangee is-contrats">
+                <label class="mq-choix"><input type="radio" name="mq-contrat" value="80" /><span>80</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-contrat" value="90" /><span>90</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-contrat" value="100" /><span>100</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-contrat" value="110" /><span>110</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-contrat" value="120" /><span>120</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-contrat" value="130" /><span>130</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-contrat" value="140" /><span>140</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-contrat" value="150" /><span>150</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-contrat" value="160" /><span>160</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-contrat" value="capot" /><span>Capot</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-contrat" value="capotb" /><span>Capot + belote</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-contrat" value="generale" /><span>Générale</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-contrat" value="generaleb" /><span>Générale + belote</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="mq-groupe" role="radiogroup" aria-labelledby="mq-l-atout">
+              <legend><span id="mq-l-atout">Trump</span> <small>for the record, no effect on the points</small></legend>
+              <div class="mq-rangee is-4">
+                <label class="mq-choix"><input type="radio" name="mq-atout" value="S" aria-label="Spades" /><span>♠&#xFE0E;</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-atout" value="H" aria-label="Hearts" /><span><span class="mq-rouge">♥&#xFE0E;</span></span></label>
+                <label class="mq-choix"><input type="radio" name="mq-atout" value="D" aria-label="Diamonds" /><span><span class="mq-rouge">♦&#xFE0E;</span></span></label>
+                <label class="mq-choix"><input type="radio" name="mq-atout" value="C" aria-label="Clubs" /><span>♣&#xFE0E;</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="mq-groupe" role="radiogroup" aria-labelledby="mq-l-mult">
+              <legend><span id="mq-l-mult">Coinched?</span></legend>
+              <div class="mq-rangee is-3">
+                <label class="mq-choix"><input type="radio" name="mq-mult" value="1" checked /><span>No</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-mult" value="2" /><span>Coinche ×2</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-mult" value="4" /><span>Surcoinche ×4</span></label>
+              </div>
+            </fieldset>
+          <details class="mq-aide">
+            <summary>Made or not? Enter the points</summary>
+            <div class="mq-aide-champs">
+              <label id="mq-champ-points">The takers’ trick points
+                <input type="text" id="mq-points" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="0–162" aria-describedby="mq-verdict" /></label>
+              <label class="mq-case" id="mq-champ-plis" hidden><input type="checkbox" id="mq-plis" /> <span id="mq-plis-texte"></span></label>
+              <label class="mq-case"><input type="checkbox" id="mq-belote" /> <span>The takers have the belote</span></label>
+            </div>
+            <p id="mq-verdict" role="status"></p>
+          </details>
+          <div class="mq-resultat" role="group" aria-label="Result of the deal">
+            <button type="button" class="button" id="mq-oui" disabled><b>Made</b> <span></span></button>
+            <button type="button" class="button" id="mq-non" disabled><b>Failed</b> <span></span></button>
+          </div>
+          <p class="mq-note" id="mq-invite">Choose who took and the contract: the points at stake show on these buttons.</p>
+          <div class="mq-correction" id="mq-correction" hidden>
+            <button type="button" class="button outline" id="mq-laisser">Change nothing</button>
+            <button type="button" class="button outline mq-danger" id="mq-supprimer">Delete this deal</button>
+          </div>
+        </form>
+
+        <section class="mq-victoire" id="mq-victoire" aria-labelledby="mq-gagnant" hidden>
+          <div class="lx-fan" aria-hidden="true">
+            <img src="../../../../assets/images/coinche/cards/JH.webp" alt="" loading="lazy" /><img src="../../../../assets/images/coinche/cards/9H.webp" alt="" loading="lazy" /><img src="../../../../assets/images/coinche/cards/AH.webp" alt="" loading="lazy" /><img src="../../../../assets/images/coinche/cards/10H.webp" alt="" loading="lazy" /><img src="../../../../assets/images/coinche/cards/KH.webp" alt="" loading="lazy" />
+          </div>
+          <p class="mq-victoire-titre">Winner</p>
+          <h2 id="mq-gagnant" tabindex="-1"></h2>
+          <p id="mq-score-final"></p>
+          <div class="mq-victoire-actions">
+            <button type="button" class="button primary" id="mq-revanche">Rematch</button>
+            <button type="button" class="button outline" data-partager>Share the score</button>
+          </div>
+        </section>
+
+        <section class="mq-liste" id="mq-liste" aria-labelledby="mq-liste-titre" hidden>
+          <div class="mq-liste-tete">
+            <h2 id="mq-liste-titre">The deals</h2>
+            <button type="button" class="mq-lien" id="mq-defaire">Undo the last one</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col"><span class="visually-hidden">Number</span></th>
+                <th scope="col">Contract</th>
+                <th scope="col" class="mq-gain" data-nom="0"></th>
+                <th scope="col" class="mq-gain" data-nom="1"></th>
+                <th scope="col"><span class="visually-hidden">Correct</span></th>
+              </tr>
+            </thead>
+            <tbody id="mq-donnes"></tbody>
+          </table>
+          <button type="button" class="mq-lien" id="mq-partager" data-partager>Share the score</button>
+        </section>
+
+        <section class="mq-options" aria-label="Game settings">
+          <details id="mq-reglages">
+            <summary><span>Playing to <span id="mq-cible-dite"></span> points</span> <span class="mq-regler">Change</span></summary>
+            <fieldset class="mq-groupe" role="radiogroup" aria-labelledby="mq-l-cible">
+              <legend><span id="mq-l-cible">First team to reach</span></legend>
+              <div class="mq-rangee is-4">
+                <label class="mq-choix"><input type="radio" name="mq-cible" value="500" /><span>500</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-cible" value="1000" /><span>1,000</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-cible" value="1010" /><span>1,010</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-cible" value="2000" /><span>2,000</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="mq-groupe" role="radiogroup" aria-labelledby="mq-l-sens">
+              <legend><span id="mq-l-sens">The deal passes to</span></legend>
+              <div class="mq-rangee is-2">
+                <label class="mq-choix"><input type="radio" name="mq-sens" value="1" /><span>the right</span></label>
+                <label class="mq-choix"><input type="radio" name="mq-sens" value="-1" /><span>the left</span></label>
+              </div>
+            </fieldset>
+          </details>
+          <button type="button" class="mq-lien" id="mq-effacer">New game</button>
+          <div class="mq-confirmer" id="mq-confirmer" role="group" aria-labelledby="mq-question" hidden>
+            <p id="mq-question">Erase the game in progress?</p>
+            <button type="button" class="button outline" id="mq-garder">No, keep playing</button>
+            <button type="button" class="button outline mq-danger" id="mq-effacer-oui">Yes, erase</button>
+          </div>
+          <p class="mq-note" id="mq-allume" hidden>The screen stays on during the game.</p>
+          <p class="mq-note" id="mq-perdu" role="alert" hidden>This browser stores nothing: the sheet will be lost if you close the page.</p>
+        </section>
+      </div>
+
+      <section class="section mq-regles">
+        <h2>How to score coinche</h2>
+        <p>
+          Each deal shares out 162 points: 152 in the cards and 10 for the last
+          trick. At the end, count the trick points of the team that took, then
+          check whether its contract is made. Only one team scores.
+        </p>
+        <dl>
+          <div>
+            <dt>Contract made</dt>
+            <dd>The takers score the points they bid, without adding their trick points.</dd>
+          </div>
+          <div>
+            <dt>Contract failed</dt>
+            <dd>The opponents score 160 points, whatever the contract.</dd>
+          </div>
+          <div>
+            <dt>Coinche, surcoinche</dt>
+            <dd>The points for the deal are multiplied by 2, or by 4.</dd>
+          </div>
+          <div>
+            <dt>From 80 to 160</dt>
+            <dd>You need as many trick points as the contract, except at 80, which takes 82.</dd>
+          </div>
+          <div>
+            <dt>Belote</dt>
+            <dd>The King and Queen of trump in one of the takers’ hands lower the target by 20 points, but never below 81. The belote adds nothing to the score, and does not count on defense.</dd>
+          </div>
+          <div>
+            <dt>Capot and Générale</dt>
+            <dd>250 points for all eight tricks: as a team for the capot, by the taker alone for the Générale. 270 for the belote versions, which also require the belote.</dd>
+          </div>
+        </dl>
+        <p>
+          Example: at 100 with the belote, 81 trick points are enough. Made, the
+          contract is worth 100, or 200 if coinched. Failed and coinched, it gives
+          the opponents 320 points. The first team to reach 1,010 points wins.
+        </p>
+        <p>
+          These are the rules of the site’s <a href="../index.html">online
+          coinche</a>, where you play with friends or against bots.
+        </p>
+      </section>
+      <div class="mq-avis" id="mq-avis">
+        <p id="mq-avis-texte" role="status"></p>
+        <button type="button" id="mq-annuler" hidden>Undo</button>
+      </div>
+      <div class="mq-grand" id="mq-grand" role="dialog" aria-modal="true" aria-label="Big score" hidden>
+        <div class="mq-moitie is-retournee" aria-hidden="true">
+          <p><span data-nom="0"></span> <b class="green" data-total="0">0</b></p>
+          <p><span data-nom="1"></span> <b data-total="1">0</b></p>
+        </div>
+        <button type="button" id="mq-fermer">Close</button>
+        <div class="mq-moitie ">
+          <p><span data-nom="0"></span> <b class="green" data-total="0">0</b></p>
+          <p><span data-nom="1"></span> <b data-total="1">0</b></p>
+        </div>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="container footer-inner">
+        <a class="brand" href="../../../index.html"
+          ><img
+            src="../../../../assets/images/logo-header.png"
+            alt=""
+            width="161"
+            height="144"
+          /><span>SCEP<span class="brand-sub">INVADERS</span></span></a
+        >
+        <p>A shared passion. A whole universe.</p>
+        <div class="footer-social">
+          <a
+            href="https://www.instagram.com/scepinvaders/?hl=fr"
+            target="_blank"
+            rel="noopener"
+            >Instagram</a
+          ><a
+            href="https://www.linkedin.com/company/scep-invaders"
+            target="_blank"
+            rel="noopener"
+            >LinkedIn</a
+          >
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>SCEP Invaders · ESCP student society</span
+        ><span
+          ><a href="/api/historique.csv" download title="Online games finished this week (CSV, reset every Monday)"
+            >History</a
+          >
+          · <a href="../../../mentions-legales/index.html">Legal notice</a></span
+        >
+        <a class="footer-lang" data-lang="fr" lang="fr" hreflang="fr" href="/jeux/coinche/marque/" aria-label="Version française" title="Version française"><svg viewBox="0 0 3 2" aria-hidden="true"><path fill="#fff" d="M0 0h3v2H0z"/><path fill="#0055a4" d="M0 0h1v2H0z"/><path fill="#ef4135" d="M2 0h1v2H2z"/></svg><span>FR</span></a>
+      </div>
+    </footer>
+  </body>
+</html>

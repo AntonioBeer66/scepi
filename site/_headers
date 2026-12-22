@@ -1,6 +1,24 @@
+# Sécurité, sur toutes les pages. Les styles en ligne restent permis (Phaser et
+# les jeux en posent) ; les photos des actus sont des adresses data:. L'adresse
+# wss: est écrite en entier : « 'self' » ne la couvre pas sur les vieux Safari.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: wss://www.scepinvaders.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+# Stockfish compile du WebAssembly dans son propre Worker, qui suit les en-têtes
+# de son fichier : 'wasm-unsafe-eval' est inconnu des vieux téléphones.
+/src/echecs/*
+  ! Content-Security-Policy
+
 # Morceaux du jeu de coinche nommés par Vite d'après leur contenu
 # (session-CGGGkZ_X.js) : jamais modifiés, donc plus revérifiés à chaque visite.
 /assets/js/coinche/session-*
   Cache-Control: public, max-age=31536000, immutable
 /assets/js/coinche/assets/*
   Cache-Control: public, max-age=31536000, immutable
+/assets/fonts/*
+  Cache-Control: public, max-age=2592000
+/assets/images/*
+  Cache-Control: public, max-age=86400
