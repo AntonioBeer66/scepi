@@ -182,7 +182,7 @@ function seatMarkup(t, p, i, joinLabel = tr("Rejoindre", "Join")) {
   return `<li class="seat-row">${head}
     <form class="seat-join-form" data-action="join" data-match="${esc(t.matchID)}" data-seat="${i}">
       <label class="visually-hidden" for="${esc(id)}">${tr(`Pseudo pour la place ${label}`, `Nickname for the ${label} seat`)}</label>
-      <input id="${esc(id)}" type="text" name="pseudo" maxlength="${MAX_NAME}" placeholder="${tr("Ton pseudo", "Your nickname")}" value="${esc(lirePseudo())}" autocomplete="nickname" required>
+      <input id="${esc(id)}" type="text" name="pseudo" maxlength="${MAX_NAME}" placeholder="${tr("Ton pseudo", "Your nickname")}" autocomplete="nickname" required>
       <button type="submit" class="button primary seat-btn">${joinLabel}</button>
     </form>
   </li>`;
@@ -261,7 +261,7 @@ function render() {
         live
           ? `<form class="seat-join-form" data-action="watch" data-match="${esc(t.matchID)}">
         <label class="visually-hidden" for="watch-${esc(t.matchID)}">${tr("Pseudo pour regarder et discuter", "Nickname to watch and chat")}</label>
-        <input id="watch-${esc(t.matchID)}" type="text" name="pseudo" maxlength="${MAX_NAME}" placeholder="${tr("Ton pseudo", "Your nickname")}" value="${esc(lirePseudo())}" autocomplete="nickname" required>
+        <input id="watch-${esc(t.matchID)}" type="text" name="pseudo" maxlength="${MAX_NAME}" placeholder="${tr("Ton pseudo", "Your nickname")}" autocomplete="nickname" required>
         <button type="submit" class="button outline seat-btn">${tr("Regarder", "Watch")}</button>
       </form>`
           : ""
@@ -282,6 +282,7 @@ function render() {
     const again = focus?.id && document.getElementById(focus.id);
     if (again) {
       again.focus();
+      if (again.setSelectionRange) again.value = focus.value; // vidé exprès : pas rempli de nouveau
       if (again.setSelectionRange) again.setSelectionRange(focus.selectionStart, focus.selectionEnd);
     }
   }
@@ -538,6 +539,18 @@ function init() {
         });
         showPrivate = true;
       });
+  });
+
+  // Pseudo retenu : proposé dans le seul champ touché, jamais dans tous.
+  grid.addEventListener("focusin", (event) => {
+    const input = event.target;
+    const known = input.name === "pseudo" && lirePseudo();
+    if (!known) return;
+    for (const other of grid.querySelectorAll('input[name="pseudo"]'))
+      if (other !== input && other.value === known) other.value = "";
+    if (input.value) return;
+    input.value = known;
+    setTimeout(() => input.select()); // après le clic, qui pose le curseur : taper remplace
   });
 
   grid.addEventListener("submit", (event) => {

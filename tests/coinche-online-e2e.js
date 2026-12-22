@@ -241,6 +241,18 @@ try {
 
   // Dave arrive en cours de partie et prend la place d'un bot (Est).
   const dave = await visitor("Dave");
+  // Pseudo retenu d'une visite passée : dans le champ touché, pas partout.
+  await dave.evaluate(() => localStorage.setItem("scepi-coinche-pseudo", "Ancien"));
+  await dave.reload();
+  await dave.waitForSelector("#lobby-grid form");
+  const filled = () => dave.locator('#lobby-grid input[name="pseudo"]').evaluateAll((l) => l.map((i) => i.value).filter(Boolean));
+  const fields = dave.locator('#lobby-grid input[name="pseudo"]');
+  assert.deepStrictEqual(await filled(), [], "pseudo recopié partout");
+  await fields.nth(0).focus();
+  assert.deepStrictEqual(await filled(), ["Ancien"], "pseudo proposé dans le champ touché");
+  await fields.nth(1).focus();
+  assert.deepStrictEqual(await filled(), ["Ancien"], "pseudo resté dans l'ancien champ");
+  assert.strictEqual(await fields.nth(1).inputValue(), "Ancien");
   const daveForm = dave.locator(`form[data-match="${matchID}"][data-seat="1"]`);
   // Pseudo de la spectatrice : refusé aussi pour s'asseoir.
   await daveForm.locator("input").fill("ZOÉ");
