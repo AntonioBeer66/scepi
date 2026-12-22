@@ -13,11 +13,12 @@
   ! Content-Security-Policy
 
 # Morceaux du jeu de coinche nommés par Vite d'après leur contenu
-# (session-CGGGkZ_X.js) : jamais modifiés, donc plus revérifiés à chaque visite.
+# (session-CGGGkZ_X.js) : pas revérifiés à chaque visite. Un jour seulement :
+# l'en-tête vaut aussi pour une 404 reçue pendant une mise en ligne.
 /assets/js/coinche/session-*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
 /assets/js/coinche/assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
 /assets/fonts/*
   Cache-Control: public, max-age=2592000
 /assets/images/*

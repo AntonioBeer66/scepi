@@ -449,6 +449,25 @@ function soloID(fresh, regles) {
   }
 }
 
+// Jeu introuvable : page ouverte avant une mise en ligne, ou 404 gardée par le
+// navigateur. Le fichier du jour est repris du réseau, puis la page se
+// recharge ; une fois par minute au plus, pour ne jamais tourner en rond.
+async function reparer() {
+  try {
+    const KEY = "scepi-coinche-reparation";
+    if (Date.now() - Number(sessionStorage.getItem(KEY)) < 60000) return false;
+    const dossier = import.meta.url.replace(/[^/]*$/, "");
+    const liste = await (await fetch(dossier + "fichiers.json", { cache: "reload" })).json();
+    for (const m of Object.values(liste))
+      for (const f of [m.file, ...(m.assets || [])])
+        if (!(await fetch(dossier + f, { cache: "reload" })).ok) return false;
+    sessionStorage.setItem(KEY, Date.now());
+    return true;
+  } catch {
+    return false; // hors ligne ou stockage indisponible
+  }
+}
+
 async function enterGame({ online, launch = false, fresh = false, watch = null, watchName = null, regles = null }) {
   // Réservé avant l'import : un rafraîchissement du salon qui aboutit
   // pendant le chargement lancerait sinon une seconde session.
@@ -459,7 +478,12 @@ async function enterGame({ online, launch = false, fresh = false, watch = null, 
   try {
     ({ startSession } = await import("./session.js"));
   } catch {
+    if (await reparer()) {
+      if (!online) soloID(fresh, regles); // partie notée : elle démarre au rechargement
+      return location.reload();
+    }
     playing = null; // réseau coupé : le salon reste utilisable
+    showError(tr("Le jeu n'a pas pu se charger. Vérifie ta connexion, puis recharge la page.", "The game could not load. Check your connection, then reload the page."));
     return poll();
   }
   $("#lobby-section").hidden = true;

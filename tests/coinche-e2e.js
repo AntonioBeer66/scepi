@@ -23,7 +23,12 @@ const TYPES = {
   ".json": "application/json",
 };
 
+let absent = 0; // nombre de fois où le jeu est introuvable (404 gardée un an)
 const server = http.createServer((req, res) => {
+  if (absent > 0 && req.url.includes("/session-")) {
+    absent--;
+    return res.writeHead(404, { "cache-control": "public, max-age=31536000, immutable" }).end();
+  }
   // Pas de serveur de jeu ici : le salon le trouve indisponible (503).
   if (req.url.startsWith("/api/")) return res.writeHead(503).end();
   let file = path.join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname));
@@ -151,6 +156,23 @@ try {
   assert.match(await phase(), /Donne 1 · Enchères/);
 
   assert.deepStrictEqual(errors, [], "aucune erreur dans la page");
+
+  // Page ouverte avant une mise en ligne : le fichier du jeu répond 404 (et le
+  // navigateur la garde). Un clic suffit, la page se répare et la partie démarre.
+  const visite = async (n) => {
+    const p = await (await browser.newContext({ serviceWorkers: "block" })).newPage();
+    await p.goto(url);
+    await p.waitForSelector("#solo-btn:enabled");
+    absent = n;
+    await p.click("#solo-btn");
+    return p;
+  };
+  await (await visite(1)).waitForSelector(".cg-phase", { timeout: 20000 });
+  // Toujours introuvable : le salon le dit, sans recharger en boucle.
+  const perdu = await visite(Infinity);
+  await perdu.waitForFunction(() => /pas pu se charger/.test(document.querySelector("#lobby-error").textContent), null, { timeout: 20000 });
+  assert.ok(await perdu.locator("#lobby-section").isVisible(), "salon toujours là");
+  absent = 0;
   console.log("Navigateur : solo joué, repris après rechargement, quitté proprement.");
 } catch (e) {
   // Diagnostic : ce que montrait la page au moment de l'échec.
