@@ -41,7 +41,7 @@
       "sous-fournir": (q) => t(`L’atout est demandé et tu n’as rien de plus fort que ${maitre(q)} : tu fournis un atout quand même.`, `Trumps were led and you have nothing stronger than ${maitre(q)}: you still have to play a trump.`),
       couper: (q) => t(`Tu n’as pas de ${demandee(q)} et un adversaire est maître : tu dois couper.`, `You have no ${demandee(q)} and an opponent is winning: you must trump.`),
       surcouper: (q) => t(`Tu n’as pas de ${demandee(q)} et un adversaire a coupé : tu dois surcouper, donc battre ${maitre(q)}.`, `You have no ${demandee(q)} and an opponent has trumped: you must overtrump, so beat ${maitre(q)}.`),
-      "sous-couper": (q) => t(`Tu n’as pas de ${demandee(q)} et aucun atout ne bat ${maitre(q)} : tu dois quand même poser un atout.`, `You have no ${demandee(q)} and no trump that beats ${maitre(q)}: you must still play a trump.`),
+      "sous-couper": (q) => t(`Tu n’as pas de ${demandee(q)} et aucun de tes atouts ne bat ${maitre(q)} : tu dois quand même poser un atout.`, `You have no ${demandee(q)} and no trump that beats ${maitre(q)}: you must still play a trump.`),
       partenaire: (q) => t(`Tu n’as pas de ${demandee(q)}, mais ton partenaire est maître : tu joues ce que tu veux.`, `You have no ${demandee(q)}, but your partner is winning: play whatever you like.`),
       defausse: (q) => t(`Tu n’as ni ${demandee(q)} ni atout : tu joues ce que tu veux.`, `You have neither ${demandee(q)} nor trumps: play whatever you like.`),
     },
@@ -159,7 +159,7 @@
 
   /* Affichage des questions ------------------------------------------ */
   const TITRE = {
-    carte: [t("Quelles cartes peux-tu jouer ?", "Which cards can you play?"), t("Touche toutes les cartes permises, puis valide.", "Tap every legal card, then check.")],
+    carte: [t("Quelles cartes peux-tu jouer ?", "Which cards can you play?"), t("Il y en a souvent plusieurs : touche-les toutes, puis valide.", "There are often several: tap them all, then check.")],
     pli: [t("Qui remporte le pli ?", "Who wins the trick?"), t("Touche la carte gagnante.", "Tap the winning card.")],
     points: [t("Combien vaut ce pli ?", "How much is this trick worth?"), t("Additionne les quatre cartes.", "Add up the four cards.")],
     score: [t("Combien ça rapporte ?", "What does it score?"), t("Ton équipe a pris. La donne est finie.", "Your team took the contract. The deal is over.")],
@@ -269,6 +269,12 @@
       return;
     }
     const permises = q.o.split(" ");
+    const prises = cartes.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.id);
+    // Que des cartes permises, mais pas toutes : ce n'est pas faux, on laisse compléter.
+    if (prises.length < permises.length && prises.every((id) => permises.indexOf(id) >= 0)) {
+      avis.innerHTML = `<strong class="est-juste">${t("✓ Permis,", "✓ Legal,")}</strong> ${t("mais tu peux aussi jouer autre chose. Ajoute les cartes qui manquent.", "but you could play something else too. Add the missing cards.")}`;
+      return;
+    }
     const oubliees = [];
     const interdites = [];
     cartes.forEach((b) => {
@@ -284,7 +290,7 @@
     });
     const detail =
       (interdites.length ? `<span class="ec-detail">✕ ${t("Interdit :", "Not legal:")} ${interdites.join(", ")}.</span>` : "") +
-      (oubliees.length ? `<span class="ec-detail">! ${t("Oublié :", "Missed:")} ${oubliees.join(", ")}.</span>` : "");
+      (oubliees.length ? `<span class="ec-detail">! ${t("Permis aussi :", "Also legal:")} ${oubliees.join(", ")}.</span>` : "");
     corriger(!detail, raison("carte", q) + detail);
   }
 
