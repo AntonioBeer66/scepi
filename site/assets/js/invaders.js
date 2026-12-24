@@ -399,13 +399,23 @@
 
   /* Dessins ------------------------------------------------------------ */
 
-  var GOLD = "#f4c600";
-  var LILAC = "#a98bff";
-  var WHITE = "#f7f4fc";
-  var RED = "#ff6b6b";
-  var DARK = "#181127";
+  var GOLD = "#f6c62c";
+  var ORANGE = "#da7a2c";
+  var BRICK = "#e2614a"; // la brique du site, éclaircie pour ressortir sur le violet
+  var WHITE = "#fff8e8";
+  var DARK = "#180a2e";
+  var DUSK = "#8f78bd"; // étoiles : le crème est réservé aux tirs ennemis, aux cartes et au vaisseau
+  // La borne de 1978 avait un écran noir et blanc, coloré par des bandes de
+  // cellophane : envahisseurs, boucliers et tirs prennent la teinte de leur hauteur.
+  // Mêmes limites (57, 109, 265 sur 448) pour le fond de la page, dans invaders.css.
+  var FILM = [GOLD, "#e59a2e", ORANGE, BRICK];
+  function band(y) {
+    return y < 57 ? 0 : y < 109 ? 1 : y < 265 ? 2 : 3;
+  }
   var SUIT_CHARS = { h: "♥", s: "♠", d: "♦", c: "♣" };
-  var INK = { g: GOLD, l: LILAC, w: WHITE, r: RED, d: DARK };
+  var INK = { g: GOLD, l: ORANGE, w: WHITE, r: BRICK, d: DARK };
+  // Hors cellophane : le vaisseau garde le blanc de l'écran.
+  var PLAIN = { g: WHITE, l: BRICK, w: WHITE, d: DARK };
 
   // Moitiés gauches : la colonne de droite est l'axe de symétrie.
   var HALVES = {
@@ -475,11 +485,15 @@
   function makeSprites() {
     var set = {};
     Object.keys(HALVES).forEach(function (k) {
-      set[k] = bitmap(mirror(HALVES[k]), INK);
+      set[k] = bitmap(mirror(HALVES[k]), k === "ship" ? PLAIN : INK);
       set[k + "!"] = bitmap(mirror(HALVES[k]), { g: WHITE, l: WHITE, w: WHITE, r: WHITE });
+      if (k.length === 2)
+        FILM.forEach(function (tint, n) {
+          set[k + n] = bitmap(mirror(HALVES[k]), { g: tint, l: tint, w: tint, d: DARK });
+        });
     });
     SUITS.forEach(function (k) {
-      var ink = { w: WHITE, p: k === "h" || k === "d" ? "#d93a4a" : "#281747" };
+      var ink = { w: WHITE, p: k === "h" || k === "d" ? "#b43c2e" : "#24123f" };
       set["card" + k + 0] = bitmap(cardRows(k, 0), ink);
       set["card" + k + 1] = bitmap(cardRows(k, 1), ink);
       set["drop" + k] = bitmap(
@@ -580,7 +594,7 @@
         x: starRandom() * W,
         y: starRandom() * H,
         depth: 0.3 + starRandom() * 0.7,
-        color: starRandom() < 0.12 ? GOLD : starRandom() < 0.3 ? LILAC : WHITE,
+        color: starRandom() < 0.12 ? GOLD : starRandom() < 0.3 ? ORANGE : DUSK,
       });
 
     ui.lives.innerHTML = "";
@@ -680,7 +694,7 @@
     }
 
     function label(text, x, y, size, color, weight) {
-      ctx.font = (weight || 700) + " " + Math.round(size * scale) + 'px "Oxanium", system-ui, sans-serif';
+      ctx.font = (weight || 700) + " " + Math.round(size * scale) + 'px "Anybody", "Arial Black", sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = color;
@@ -693,11 +707,7 @@
       var i, v;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = false;
-      var sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      sky.addColorStop(0, "#0c0914");
-      sky.addColorStop(0.7, "#150e26");
-      sky.addColorStop(1, "#281747");
-      ctx.fillStyle = sky;
+      ctx.fillStyle = DARK;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       if (shake > 0 && !calm)
@@ -710,14 +720,14 @@
         box(v.x, y, v.depth > 0.75 ? 2 : 1, v.depth > 0.75 ? 2 : 1, v.color);
       }
       ctx.globalAlpha = 1;
-      box(0, H - 14, W, 1, "#a98bff66");
+      box(0, H - 14, W, 1, BRICK);
 
-      for (i = 0; i < s.shields.length; i++) box(s.shields[i].x, s.shields[i].y, CELL, CELL, LILAC);
+      for (i = 0; i < s.shields.length; i++) box(s.shields[i].x, s.shields[i].y, CELL, CELL, BRICK);
 
       var f = s.frame % 2;
       for (i = 0; i < s.invaders.length; i++) {
         v = s.invaders[i];
-        sprite(v.suit ? "card" + v.suit + f : "abc".charAt(v.kind) + f, v.x, v.y, 2);
+        sprite(v.suit ? "card" + v.suit + f : "abc".charAt(v.kind) + f + band(v.y), v.x, v.y, 2);
       }
       if (s.saucer) sprite("saucer", s.saucer.x, s.saucer.y, 2);
       if (s.boss) {
@@ -732,15 +742,16 @@
       }
       for (i = 0; i < s.shots.length; i++) {
         v = s.shots[i];
-        box(v.x - 1.5, v.y - 6, 3, 9, s.coinche > 0 ? WHITE : GOLD);
-        box(v.x - 1.5, v.y + 3, 3, 7, "#f4c60055");
+        var tint = s.coinche > 0 ? WHITE : FILM[band(v.y)];
+        box(v.x - 1.5, v.y - 6, 3, 9, tint);
+        box(v.x - 1.5, v.y + 3, 3, 7, tint + "55");
       }
       for (i = 0; i < s.bombs.length; i++) {
         v = s.bombs[i];
         var zig = Math.floor(v.y / 7) % 2 ? 2 : -2;
-        box(v.x - 1.5 + zig, v.y - 6, 3, 4, RED);
+        box(v.x - 1.5 + zig, v.y - 6, 3, 4, WHITE);
         box(v.x - 1.5, v.y - 2, 3, 4, WHITE);
-        box(v.x - 1.5 - zig, v.y + 2, 3, 4, RED);
+        box(v.x - 1.5 - zig, v.y + 2, 3, 4, WHITE);
       }
 
       var p = s.player;
@@ -749,8 +760,8 @@
         sprite("ship", p.x, SHIP_Y, 2);
         if (!calm && mode === "play") {
           var flame = 4 + (Math.floor(clock * 20) % 3) * 2;
-          box(p.x - 8, SHIP_Y + 9, 3, flame, LILAC);
-          box(p.x + 5, SHIP_Y + 9, 3, flame, LILAC);
+          box(p.x - 8, SHIP_Y + 9, 3, flame, GOLD);
+          box(p.x + 5, SHIP_Y + 9, 3, flame, GOLD);
         }
         ctx.globalAlpha = 1;
       }
@@ -768,7 +779,7 @@
       ctx.globalAlpha = 1;
 
       if (s.coinche > 0 && mode !== "over") {
-        box(0, 0, W, 3, "#f4c60044");
+        box(0, 0, W, 3, "#f6c62c44");
         box(0, 0, (W * s.coinche) / COINCHE_TIME, 3, GOLD);
         label("×2", W - 22, 22, 20, GOLD, 800);
       }
@@ -800,8 +811,8 @@
 
     function react(e) {
       if (SOUNDS[e.type]) SOUNDS[e.type](e.value);
-      if (e.type === "kill") burst(e.x, e.y, [LILAC, GOLD, WHITE, WHITE][e.value], 12, 120);
-      else if (e.type === "crumble") burst(e.x, e.y, LILAC, 4, 60);
+      if (e.type === "kill") burst(e.x, e.y, e.value === 3 ? WHITE : FILM[band(e.y)], 12, 120);
+      else if (e.type === "crumble") burst(e.x, e.y, BRICK, 4, 60);
       else if (e.type === "chip") {
         chip = 0.06;
         burst(e.x, e.y, GOLD, 5, 90);
@@ -810,10 +821,10 @@
         floats.push({ x: e.x, y: e.y, text: "+" + number(e.value), life: 0.7, color: state.coinche > 0 ? GOLD : WHITE });
       else if (e.type === "hurt") {
         shake = 0.4;
-        burst(e.x, e.y, GOLD, 30, 170);
+        burst(e.x, e.y, WHITE, 30, 170);
       } else if (e.type === "bossdown") {
         shake = 0.5;
-        burst(e.x, e.y, LILAC, 40, 220);
+        burst(e.x, e.y, ORANGE, 40, 220);
         burst(e.x, e.y, GOLD, 24, 180);
       } else if (e.type === "coinche") {
         say(t("Coinche !", "Coinche!"), t("Points doublés pendant 8 secondes", "Double points for 8 seconds"), GOLD, 46, 1.6);

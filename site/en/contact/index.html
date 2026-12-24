@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="vitrine">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0c0914" />
+    <meta name="theme-color" content="#180a2e" />
     <meta
       name="description"
       content="Contact SCEP Invaders, the ESCP gaming society: join the team, suggest a game night or a tournament, or set up a partnership."
@@ -42,6 +42,7 @@
     <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="../../assets/css/styles.css" />
+    <link rel="stylesheet" href="../../assets/css/contact.css" />
     <script src="../../assets/js/main.js" defer></script>
   </head>
   <body>
@@ -78,33 +79,31 @@
 
       </div>
     </header>
-    <main id="contenu" class="container">
-      <section class="page-intro">
-        <h1>Shall we<br /><span>team up?</span></h1>
-        <p>
-          Student, alum or company: tell us what you have in mind and we’ll get back to you.
-        </p>
-      </section>
-
-      <!-- Deux portes d'entrée -->
-      <section class="ct-doors reveal-stagger">
-        <article class="ct-door">
+    <main id="contenu">
+      <!-- Deux portes, deux bandes debout ; le titre enjambe la couture et un
+           envahisseur vient de chaque côté jusqu'à toucher l'autre. -->
+      <section class="ct-portes panneau fonce">
+        <h1>Shall we <span>team up?</span></h1>
+        <article class="ct-porte is-gold">
           <h2>Join the team.</h2>
           <p>
-            Want to come and play, or suggest a game night or a tournament? The fastest way is a message on Instagram.
+            Want to come and play, or suggest a game night or a tournament? The
+            fastest way is a message on Instagram.
           </p>
           <a
-            class="button outline"
+            class="button primary"
             href="https://www.instagram.com/scepinvaders/?hl=fr"
             target="_blank"
             rel="noopener"
             >Message us on Instagram <span aria-hidden="true">↗</span></a
           >
+          <svg class="inv" viewBox="0 0 11 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z" /></svg>
         </article>
-        <article class="ct-door is-pro">
+        <article class="ct-porte is-pro">
           <h2>Let’s build a project.</h2>
           <p>
-            A tournament, a booth, a talk or a game night with ESCP students: write to us at the society’s address.
+            A tournament, a booth, a talk or a game night with ESCP students:
+            write to us at the society’s address.
           </p>
           <div class="ct-mail">
             <a
@@ -112,61 +111,73 @@
               >scep.invaders.escp@gmail.com</a
             ><button
               type="button"
-              class="ct-copy"
+              class="button outline ct-copy"
               data-copy="scep.invaders.escp@gmail.com"
             >
               Copy
             </button>
           </div>
+          <svg class="inv" viewBox="0 0 11 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z" /></svg>
         </article>
+        <p class="ct-promesse">
+          Student, alum or company: tell us what you have in mind and we’ll get
+          back to you.
+        </p>
       </section>
 
-      <!-- Partenariats -->
-      <section class="section ct-partners" id="partenariats">
-        <div class="home-heading">
+      <!-- Partenariats : les preuves, en chiffres et en photos -->
+      <section id="partenariats">
+        <div class="ct-pourquoi">
           <h2>Why partner with SCEP Invaders.</h2>
           <p>
-            Since 2015, the society has kept video games, board games and new technology alive at ESCP. Our events are open to the whole school: a concrete way to meet students around a moment they chose to share.
+            Since 2015, the society has kept video games, board games and new
+            technology alive at ESCP. Our events are open to the whole school: a
+            concrete way to meet students around a moment they chose to share.
           </p>
         </div>
-        <div class="ct-grid reveal-stagger">
+        <div class="ct-preuves">
           <article>
-            <b>50+</b>
             <h3>An engaged community</h3>
             <p>
-              More than 50 members, and a society named Essential Society three years running.
+              More than 50 members, and a society named Essential Society three
+              years running.
             </p>
           </article>
           <article>
-            <b>100+</b>
             <h3>Events that bring people together</h3>
             <p>
-              Tournaments, laser tag, game nights: over 100 participants at our biggest events.
+              Tournaments, laser tag, game nights: over 100 participants at our
+              biggest events.
             </p>
           </article>
           <article>
-            <b>✦</b>
             <h3>Already in the field</h3>
             <p>
-              A booth at the ESCP Career Fair, a responsible gaming talk with the Autorité Nationale des Jeux (France’s gambling regulator), events supported by the CVEC (the student life and campus contribution).
+              A booth at the ESCP Career Fair, a responsible gaming talk with the
+              Autorité Nationale des Jeux (France’s gambling regulator), events
+              supported by the CVEC (the student life and campus contribution).
             </p>
           </article>
         </div>
-        <div class="ct-formats reveal">
-          <h3>What we can build together</h3>
-          <ul>
-            <li>A tournament in your name</li>
-            <li>A booth or game demo</li>
-            <li>A talk or round table</li>
-            <li>A game night on campus</li>
-            <li>Prizes and visibility</li>
-          </ul>
+      </section>
+
+      <section class="band is-amber ct-formats">
+        <div>
+          <h2>What we can build together</h2>
           <a
-            class="button primary"
-            href="mailto:scep.invaders.escp@gmail.com?subject=Partnership%20with%20SCEP%20Invaders"
-            >Propose a partnership</a
-          >
+          class="button primary"
+          href="mailto:scep.invaders.escp@gmail.com?subject=Partnership%20with%20SCEP%20Invaders"
+          >Propose a partnership</a
+        >
         </div>
+        <ul>
+          <li>A tournament in your name</li>
+          <li>A booth or game demo</li>
+          <li>A talk or round table</li>
+          <li>A game night on campus</li>
+          <li>Prizes and visibility</li>
+        </ul>
+        
       </section>
     </main>
     <footer class="footer">
@@ -179,7 +190,7 @@
             height="144"
           /><span>SCEP<span class="brand-sub">INVADERS</span></span></a
         >
-        <p>W-What?! Y-you want to join us, baka? uwu</p>
+        <p>W-What?! Y-&#8288;you want to join us, baka? uwu</p>
         <div class="footer-social">
           <a
             href="https://www.instagram.com/scepinvaders/?hl=fr"

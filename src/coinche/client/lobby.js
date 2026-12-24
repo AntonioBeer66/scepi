@@ -174,7 +174,7 @@ function seatMarkup(t, p, i, joinLabel = tr("Rejoindre", "Join")) {
   if (session) {
     return `<li class="seat-row">${head}<span class="seat-empty-note">${tr("Libre", "Open")}${
       session.matchID === t.matchID
-        ? tr(" — jouée par l’ordinateur si personne ne la prend", " — played by the computer if nobody takes it")
+        ? tr(", jouée par l’ordinateur si personne ne la prend", ", played by the computer if nobody takes it")
         : ""
     }</span></li>`;
   }
@@ -254,7 +254,7 @@ function render() {
       <span class="eyebrow">${tr("SALON", "ROOM")} ${String(n).padStart(2, "0")}${tag}${live ? ` <span class="lobby-live-tag">${tr("EN JEU", "IN PLAY")}</span>` : ""}</span>
       <h3>${esc(tableLabel(t, ephemeral))}</h3>
       <ul class="seat-list">${seats}</ul>
-      <p class="caption">${live ? tr("Partie en cours", "Game in progress") : tr(`${filled}/4 places occupées`, `${filled}/4 seats taken`)} · ${tr("2 équipes", "2 teams")}</p>
+      <p class="caption">${live ? tr("Partie en cours", "Game in progress") : tr(`${filled}/4 places occupées`, `${filled}/4 seats taken`)}</p>
       ${mine && t.phase === "ATTENTE" ? `<button type="button" class="button primary seat-btn" data-action="start" data-match="${esc(t.matchID)}">${tr("Lancer la partie", "Start the game")}</button>` : ""}
       ${t.code ? `<button type="button" class="button outline seat-btn" data-action="invite" data-match="${esc(t.matchID)}">${tr("Inviter", "Invite")}</button>` : ""}
       ${

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0c0914" />
+    <meta name="theme-color" content="#180a2e" />
     <script src="/assets/js/lang.js"></script>
     <title>Compter les points à la coinche : feuille de marque gratuite – SCEP Invaders</title>
     <meta
@@ -70,21 +70,24 @@
 
       </div>
     </header>
-    <main id="contenu" class="container">
-      <section class="page-intro mq-intro">
-        <h1>La feuille <span class="green">de marque.</span></h1>
+    <main id="contenu">
+      <section class="page-intro band is-orange mq-intro">
+        <div class="container">
+        <h1>La feuille <span>de marque.</span></h1>
         <p>
           Tu joues avec de vraies cartes ? Pose ton téléphone au milieu de la
           table : il compte les points de la coinche et se souvient de tout.
         </p>
+        </div>
       </section>
+      <div class="mq-tapis">
       <noscript><p>Active JavaScript pour te servir de la feuille de marque.</p></noscript>
-      <div class="mq" id="mq-outil" hidden>
+      <div class="container mq" id="mq-outil" hidden>
         <section class="mq-feuille" id="mq-feuille" aria-label="Score de la partie">
           <div class="mq-colonnes">
             <div class="mq-equipe">
               <input class="mq-nom" id="mq-nom-0" type="text" maxlength="14" placeholder="Nous" aria-label="Nom de la première équipe" autocomplete="off" enterkeyhint="done" />
-              <b class="mq-total green" data-total="0">0</b>
+              <b class="mq-total" data-total="0">0</b>
               <small data-reste="0"></small>
             </div>
             <div class="mq-equipe">
@@ -172,7 +175,7 @@
         </form>
 
         <section class="mq-victoire" id="mq-victoire" aria-labelledby="mq-gagnant" hidden>
-          <div class="lx-fan" aria-hidden="true">
+          <div class="mq-eventail" aria-hidden="true">
             <img src="../../../assets/images/coinche/cards/JH.webp" alt="" loading="lazy" /><img src="../../../assets/images/coinche/cards/9H.webp" alt="" loading="lazy" /><img src="../../../assets/images/coinche/cards/AH.webp" alt="" loading="lazy" /><img src="../../../assets/images/coinche/cards/10H.webp" alt="" loading="lazy" /><img src="../../../assets/images/coinche/cards/KH.webp" alt="" loading="lazy" />
           </div>
           <p class="mq-victoire-titre">Victoire</p>
@@ -235,7 +238,10 @@
         </section>
       </div>
 
-      <section class="section mq-regles">
+      </div>
+
+      <section class="band is-amber mq-regles">
+        <div class="container">
         <h2>Compter les points à la coinche</h2>
         <p>
           Chaque donne partage 162 points : 152 dans les cartes et 10 pour le
@@ -277,6 +283,7 @@
           Ce sont les règles de la <a href="../index.html">coinche en ligne du
           site</a>, où tu joues avec tes amis ou contre des bots.
         </p>
+        </div>
       </section>
       <div class="mq-avis" id="mq-avis">
         <p id="mq-avis-texte" role="status"></p>
@@ -284,12 +291,12 @@
       </div>
       <div class="mq-grand" id="mq-grand" role="dialog" aria-modal="true" aria-label="Score en grand" hidden>
         <div class="mq-moitie is-retournee" aria-hidden="true">
-          <p><span data-nom="0"></span> <b class="green" data-total="0">0</b></p>
+          <p><span data-nom="0"></span> <b data-total="0">0</b></p>
           <p><span data-nom="1"></span> <b data-total="1">0</b></p>
         </div>
         <button type="button" id="mq-fermer">Fermer</button>
-        <div class="mq-moitie ">
-          <p><span data-nom="0"></span> <b class="green" data-total="0">0</b></p>
+        <div class="mq-moitie">
+          <p><span data-nom="0"></span> <b data-total="0">0</b></p>
           <p><span data-nom="1"></span> <b data-total="1">0</b></p>
         </div>
       </div>

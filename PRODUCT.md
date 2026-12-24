@@ -37,7 +37,7 @@ Une asso étudiante qui a codé ses propres jeux : la coinche en ligne suit exac
 
 - Nom : SCEP Invaders (« scepi » en familier). Ton tutoyant, détendu, humour étudiant.
 - Logos dans `Logos/` (copies web dans `site/assets/images/`) et mascotte Invadachan : jamais déformés, recadrés ni recolorés.
-- `DIRECTION_ARTISTIQUE.md` est la direction visuelle de travail (violet/or, vert réservé à la coinche).
+- `DIRECTION_ARTISTIQUE.md` est la direction visuelle de travail (les bandes de l’emblème, de l’or à la brique ; thème sombre partout ; vert réservé à la coinche).
 
 ## Evidence on Hand
 

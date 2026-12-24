@@ -1,7 +1,7 @@
 // Icônes du site et de l'appli Android, et image d'aperçu des liens (Open
 // Graph), générées depuis l'emblème original (Logos/) par un navigateur
 // Playwright. L'emblème reste entier, sans recadrage ni recoloration
-// (DIRECTION_ARTISTIQUE.md) : il est posé sur un fond violet sombre.
+// (DIRECTION_ARTISTIQUE.md) : il est posé sur le violet de son contour.
 //   node tools/gen-icons.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -12,11 +12,11 @@ const IMG = path.join(ROOT, "site/assets/images");
 const RES = path.join(ROOT, "android/src/main/res");
 const b64 = (f) => fs.readFileSync(path.join(ROOT, f)).toString("base64");
 const LOGO = `data:image/png;base64,${b64("Logos/0.logo_scepi_revisité_qualitatif.png")}`;
-const FONT = `data:font/woff2;base64,${b64("site/assets/fonts/oxanium-latin.woff2")}`;
-const BG = "linear-gradient(160deg, #2a1850 0%, #140c26 58%, #0c0914 100%)";
+const FONT = `data:font/woff2;base64,${b64("site/assets/fonts/anybody-latin.woff2")}`;
+const BG = "#24123f";
 
 const page = (body, css = "") => `<!doctype html><meta charset="utf-8"><style>
-@font-face { font-family: Oxanium; font-weight: 500 800; src: url(${FONT}) format("woff2"); }
+@font-face { font-family: Anybody; font-weight: 400 900; font-stretch: 50% 150%; src: url(${FONT}) format("woff2"); }
 html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
 body { display: grid; place-items: center; background: transparent; }
 ${css}</style>${body}`;
@@ -32,63 +32,37 @@ const icon = ({ radius = 0, logo = 0.82, bg = BG }) =>
 
 const og = page(
   `<div class="og">
-    <img src="${LOGO}">
-    <div class="copy">
-      <h1>SCEP Invaders</h1>
-      <p class="tag">L’asso de jeux de l’ESCP</p>
-      <p class="sub">Jeux vidéo · jeux de société · coinche en ligne</p>
-      <p class="url">www.scepinvaders.com</p>
-    </div>
+    <h1>SCEP<br>Invaders</h1>
+    <div class="bas"><p>L’asso de jeux<br>de l’ESCP</p><img src="${LOGO}"></div>
   </div>`,
-  `.og { width: 100%; height: 100%; display: flex; align-items: center; gap: 52px;
-     padding: 0 60px; box-sizing: border-box; background:
-       radial-gradient(1.5px 1.5px at 820px 90px, #fff6, transparent),
-       radial-gradient(1px 1px at 1010px 210px, #fff5, transparent),
-       radial-gradient(1.5px 1.5px at 1120px 520px, #f4c60088, transparent),
-       radial-gradient(1px 1px at 690px 560px, #fff4, transparent),
-       radial-gradient(1px 1px at 560px 70px, #fff4, transparent),
-       linear-gradient(135deg, #2a1850 0%, #140c26 55%, #0c0914 100%); }
-   img { height: 440px; flex: none; }
-   .copy { font-family: Oxanium, system-ui, sans-serif; color: #f7f4fc; white-space: nowrap; }
-   h1 { margin: 0; font-size: 96px; font-weight: 800; line-height: 1; letter-spacing: -0.01em; white-space: normal; }
-   .tag { margin: 22px 0 0; font-size: 37px; font-weight: 700; color: #f4c600; }
-   .sub { margin: 26px 0 0; font: 500 22px system-ui, "Segoe UI", sans-serif; color: #bdb5cd; }
-   .url { margin: 44px 0 0; font-size: 26px; font-weight: 600; color: #f7f4fc; opacity: 0.75; }`,
+  `.og { position: relative; width: 100%; height: 100%; padding: 44px 48px; box-sizing: border-box; color: #24123f;
+     font-family: Anybody, sans-serif; font-weight: 900;
+     background: linear-gradient(#f6c62c 15%, #f2bb2c 0 28%, #eeb02c 0 41%, #e59a2e 0 53%, #e08a2d 0 64%, #24123f 0); }
+   h1 { margin: 0; font-size: 140px; font-weight: 900; font-stretch: 150%; line-height: 0.86; letter-spacing: -0.03em; text-transform: uppercase; }
+   .bas p { position: absolute; left: 48px; bottom: 48px; margin: 0; color: #f6c62c; font-size: 60px; line-height: 1; }
+   .bas img { position: absolute; right: 48px; bottom: 20px; height: 250px; }`,
 );
 
 // Aperçu de la page coinche (le lien qu'on s'envoie pour jouer) : éventail
 // sur le tapis vert, accent vert réservé à la coinche.
 const CARD = (id) => `data:image/webp;base64,${b64(`site/assets/images/coinche/cards/${id}.webp`)}`;
-const GREEN_LOGO = `data:image/png;base64,${b64("site/assets/images/logo-green.png")}`;
 const ogCoinche = page(
   `<div class="og">
     <div class="felt"><div class="fan">${["JH", "9H", "AH", "10H", "KH"]
       .map((c, i) => `<img src="${CARD(c)}" style="transform: rotate(${(i - 2) * 13}deg)">`)
       .join("")}</div></div>
     <div class="copy">
-      <p class="eye"><img src="${GREEN_LOGO}">SCEP INVADERS</p>
-      <h1>Coinche<br><span>en ligne</span></h1>
-      <p class="sub">Gratuit, sans compte · entre amis ou en solo</p>
-      <p class="url">scepinvaders.com/jeux/coinche</p>
+      <h1>Coinche</h1>
+      <p>En ligne, gratuite,<br>entre amis ou en solo</p>
     </div>
   </div>`,
-  `.og { width: 100%; height: 100%; display: flex; align-items: center; gap: 56px;
-     padding: 0 64px 0 0; box-sizing: border-box;
-     background: linear-gradient(135deg, #1a1033 0%, #0c0914 70%); }
-   .felt { position: relative; flex: none; width: 560px; height: 100%;
-     background: radial-gradient(ellipse at 50% 62%, #2b6a26, #0f1e0f 72%);
-     box-shadow: inset -40px 0 60px -30px #0c0914; }
-   .fan { position: absolute; left: 50%; bottom: 175px; }
-   .fan img { position: absolute; left: -82px; bottom: 0; width: 164px; border-radius: 12px;
-     box-shadow: 0 18px 36px #000a; transform-origin: 50% 165%; }
-   .copy { font-family: Oxanium, system-ui, sans-serif; color: #f7f4fc; }
-   .eye { display: flex; align-items: center; gap: 12px; margin: 0; font: 700 20px Consolas, monospace;
-     letter-spacing: 0.14em; color: #39ff14; }
-   .eye img { width: 44px; }
-   h1 { margin: 22px 0 0; font-size: 104px; font-weight: 800; line-height: 0.98; letter-spacing: -0.02em; }
-   h1 span { color: #39ff14; }
-   .sub { margin: 28px 0 0; font: 500 23px system-ui, "Segoe UI", sans-serif; color: #bdb5cd; }
-   .url { margin: 36px 0 0; font-size: 24px; font-weight: 600; opacity: 0.75; }`,
+  `.og { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0f5a3e; color: #fff8e8;
+     font-family: Anybody, sans-serif; }
+   .copy { position: absolute; left: 48px; top: 36px; }
+   h1 { margin: 0; font-size: 196px; font-weight: 900; font-stretch: 122%; line-height: 0.9; letter-spacing: -0.03em; }
+   .copy p { margin: 16px 0 0; color: #f6c62c; font-size: 40px; font-weight: 800; line-height: 1.1; }
+   .fan { position: absolute; left: 850px; bottom: -40px; }
+   .fan img { position: absolute; left: -115px; bottom: 0; width: 230px; border-radius: 14px; transform-origin: 50% 150%; }`,
 );
 
 async function launch() {

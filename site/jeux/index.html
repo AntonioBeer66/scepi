@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="vitrine">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0c0914" />
+    <meta name="theme-color" content="#180a2e" />
     <script src="/assets/js/lang.js"></script>
     <meta
       name="description"
@@ -42,6 +42,7 @@
     <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="../assets/css/styles.css" />
+    <link rel="stylesheet" href="../assets/css/jeux.css" />
     <script src="../assets/js/main.js" defer></script>
   </head>
   <body>
@@ -78,181 +79,133 @@
 
       </div>
     </header>
-    <main id="contenu" class="container">
-      <section class="page-intro lx-intro">
-        <h1>La ludothèque<br /><span>de SCEP Invaders.</span></h1>
+    <main id="contenu">
+      <section class="band is-orange lx-enseigne">
+        <h1>La ludothèque <span>de SCEP Invaders.</span></h1>
         <p>
           Des jeux jouables tout de suite dans le navigateur, sans compte ni
-          installation. D’autres arriveront : souffle-nous les prochains.
+          installation. D’autres arriveront&nbsp;: souffle-nous les prochains.
         </p>
-        <p class="live-tables" data-live-tables hidden></p>
-        <div class="lx-actions lx-quick">
+      </section>
+
+      <div class="lx-tables">
+      <!-- Coinche&nbsp;: le jeu phare, une main entière posée au bord du tapis -->
+      <section class="lx-coinche fonce" aria-labelledby="titre-coinche">
+        <h2 id="titre-coinche">Coinche</h2>
+        <div class="lx-coinche-jouer">
+          <p>
+            Le jeu de cartes de l’asso, avec nos règles&nbsp;: enchères, coinche,
+            surcoinche, belote et Générale.
+          </p>
           <a class="button primary" href="./coinche/index.html"
             >Jouer à la coinche</a
-          ><a class="button outline" href="./echecs/index.html"
-            >Jouer aux échecs</a
           >
+          <p class="live-tables" data-live-tables hidden></p>
+        </div>
+        <ul class="lx-atouts">
+          <li>
+            Tables en ligne entre amis, les places libres jouées par
+            l’ordinateur
+          </li>
+          <li>Solo contre trois bots, repris là où tu l’avais laissé</li>
+          <li>Spectateurs, émotes et historique des parties</li>
+        </ul>
+        <!-- Dans l'ordre de l'atout&nbsp;: valet, 9, as, 10, roi, dame, 8, 7. -->
+        <div class="lx-main" aria-hidden="true">
+          <img src="../assets/images/coinche/cards/JH.webp" alt="" width="320" height="493" /><img src="../assets/images/coinche/cards/9H.webp" alt="" width="320" height="493" /><img src="../assets/images/coinche/cards/AH.webp" alt="" width="320" height="493" /><img src="../assets/images/coinche/cards/10H.webp" alt="" width="320" height="493" /><img src="../assets/images/coinche/cards/KH.webp" alt="" width="320" height="493" /><img src="../assets/images/coinche/cards/QH.webp" alt="" width="320" height="493" /><img src="../assets/images/coinche/cards/8H.webp" alt="" width="320" height="493" /><img src="../assets/images/coinche/cards/7H.webp" alt="" width="320" height="493" />
         </div>
       </section>
 
-      <!-- Coinche : le jeu phare -->
-      <article class="lx-game lx-coinche">
-        <div class="lx-art" aria-hidden="true">
-          <div class="lx-fan">
-            <img src="../assets/images/coinche/cards/JH.webp" alt="" /><img
-              src="../assets/images/coinche/cards/9H.webp"
-              alt=""
-            /><img src="../assets/images/coinche/cards/AH.webp" alt="" /><img
-              src="../assets/images/coinche/cards/10H.webp"
-              alt=""
-            /><img src="../assets/images/coinche/cards/KH.webp" alt="" />
-          </div>
-          <span class="lx-chip">Générale ?</span>
-        </div>
-        <div class="lx-copy">
-          <span class="eyebrow green">JEU DE CARTES · 1 À 4 JOUEURS</span>
-          <h2>Coinche</h2>
-          <p>
-            Le jeu de cartes de l’asso, avec nos règles : enchères, coinche,
-            surcoinche, belote et Générale.
-          </p>
-          <ul class="lx-features">
-            <li>
-              Tables en ligne entre amis, les places libres jouées par
-              l’ordinateur
-            </li>
-            <li>Solo contre trois bots, repris là où tu l’avais laissé</li>
-            <li>Spectateurs, émotes et historique des parties</li>
-          </ul>
-          <div class="lx-actions">
-            <a class="button primary" href="./coinche/index.html"
-              >Jouer à la coinche</a
-            ><a class="lx-link" href="#en-ligne">Comment jouer en ligne ↓</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- Échecs -->
-      <article class="lx-game lx-echecs">
-        <div class="lx-copy">
-          <span class="eyebrow">JEU DE PLATEAU · 1 JOUEUR</span>
-          <h2>Échecs</h2>
+      
+      <!-- Échecs&nbsp;: les bots tiennent la rangée d'en face -->
+      <section class="lx-echecs" aria-labelledby="titre-echecs">
+        <div class="lx-echecs-copy">
+          <h2 id="titre-echecs">Échecs</h2>
           <p>
             Choisis ton adversaire parmi les profils disponibles, du plus
             calme au plus coriace. Ils commentent la partie pendant que tu
             joues.
           </p>
+          <a class="button primary" href="./echecs/index.html"
+            >Jouer aux échecs</a
+          >
+        </div>
+        <div class="lx-echiquier">
           <div class="lx-bot-grid" id="lx-chess-bots" role="group" aria-label="Profils de bots">
             <p class="lx-bot-grid-status">Chargement des profils…</p>
           </div>
-          <div class="lx-actions">
-            <a class="button primary" href="./echecs/index.html"
-              >Jouer aux échecs</a
-            >
+          <div class="lx-pieces" aria-hidden="true">
+            <img src="../assets/images/echecs/cburnett/wP.svg" alt="" /><img src="../assets/images/echecs/cburnett/bP.svg" alt="" /><img src="../assets/images/echecs/cburnett/wR.svg" alt="" /><img src="../assets/images/echecs/cburnett/wN.svg" alt="" /><img src="../assets/images/echecs/cburnett/wQ.svg" alt="" /><img src="../assets/images/echecs/cburnett/wK.svg" alt="" />
           </div>
         </div>
-        <div class="lx-art" aria-hidden="true">
-          <div class="lx-board">
-            <img class="p1" src="../assets/images/echecs/cburnett/bK.svg" alt="" /><img
-              class="p2"
-              src="../assets/images/echecs/cburnett/wQ.svg"
-              alt=""
-            /><img class="p3" src="../assets/images/echecs/cburnett/wN.svg" alt="" /><img
-              class="p4"
-              src="../assets/images/echecs/cburnett/bP.svg"
-              alt=""
-            />
-          </div>
-        </div>
-      </article>
+      </section>
+      </div>
 
-      <!-- Autour de la table : arcade, tirage au sort, outils de coinche -->
-      <section class="section" id="autour">
-        <div class="home-heading">
+      <!-- Jouer en ligne&nbsp;: les trois étapes en une phrase -->
+      <section class="lx-etapes" id="en-ligne">
+        <h2>Une table en trois étapes.</h2>
+        <ol>
+          <li>Choisis une table</li>
+          <li>Entre un pseudo</li>
+          <li>Lance la partie</li>
+        </ol>
+        <p>
+          Pas de compte, pas d’inscription. L’ordinateur complète les places
+          vides&nbsp;; un ami qui arrive peut reprendre la place d’un bot en cours
+          de partie.
+        </p>
+      </section>
+
+      <!-- Autour de la table&nbsp;: arcade, tirage au sort, outils de coinche -->
+      <section class="lx-autour" id="autour">
+        <div class="lx-autour-tete">
           <h2>Autour de la table.</h2>
           <p>De quoi patienter, départager tout le monde et compter les points.</p>
         </div>
-        <div class="lx-around">
-          <a class="lx-arcade" href="./invaders/index.html">
-            <svg viewBox="0 0 160 84" shape-rendering="crispEdges" aria-hidden="true">
-              <symbol id="lx-inv" viewBox="0 0 11 8" width="11" height="8"><path d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/></symbol>
-              <path fill="#f7f4fc" opacity=".5" d="M9 9h1v1h-1zM150 20h1v1h-1zM14 52h1v1h-1zM139 60h1v1h-1zM37 66h1v1h-1zM118 5h1v1h-1zM61 5h1v1h-1z"/>
-              <g class="lx-wave">
-                <g fill="#a98bff"><use href="#lx-inv" x="22" y="12"/><use href="#lx-inv" x="39" y="12"/><use href="#lx-inv" x="56" y="12"/><use href="#lx-inv" x="73" y="12"/><use href="#lx-inv" x="90" y="12"/><use href="#lx-inv" x="107" y="12"/><use href="#lx-inv" x="124" y="12"/></g>
-                <g fill="#a98bff"><use href="#lx-inv" x="22" y="25"/><use href="#lx-inv" x="39" y="25"/><use href="#lx-inv" x="56" y="25"/><use href="#lx-inv" x="73" y="25"/><use href="#lx-inv" x="90" y="25"/><use href="#lx-inv" x="107" y="25"/><use href="#lx-inv" x="124" y="25"/></g>
-                <g fill="#f4c600"><use href="#lx-inv" x="22" y="38"/><use href="#lx-inv" x="39" y="38"/><use href="#lx-inv" x="56" y="38"/><use href="#lx-inv" x="73" y="38"/><use href="#lx-inv" x="107" y="38"/><use href="#lx-inv" x="124" y="38"/></g>
-              </g>
-              <path fill="#f7f4fc" d="M95 55h1v4h-1zM95 40h1v1h-1zM92 41h1v1h-1zM98 41h1v1h-1zM94 43h3v1h-3zM91 44h1v1h-1zM99 44h1v1h-1zM93 46h1v1h-1zM97 46h1v1h-1z"/>
-              <path fill="#f4c600" d="M95 69h1v2h-1zM94 71h3v1h-3zM90 72h11v4h-11z"/>
-            </svg>
-            <div class="lx-arcade-copy">
-              <h3>SCEP Invaders, le jeu</h3>
-              <p>Un vaisseau, des vagues d’envahisseurs. Tire avant qu’ils ne se posent.</p>
-              <span class="lx-link">Défendre l’asso</span>
-            </div>
-          </a>
-          <ul class="lx-tools">
-            <li>
-              <a href="./qui-commence/index.html">
-                <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="13" cy="14" r="5"/><circle cx="33" cy="12" r="5"/><circle cx="24" cy="31" r="5" fill="#f4c600"/><circle cx="24" cy="31" r="10"/></svg>
-                <div><b>Qui commence&nbsp;?</b><span>Chacun pose un doigt sur le téléphone, il choisit. Fin du débat.</span></div>
-              </a>
-            </li>
-            <li class="is-coinche">
-              <a href="./coinche/apprendre/index.html">
-                <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M14 8 6 11l8 25 5-2"/><rect x="17" y="6" width="20" height="30" rx="3"/><path d="M27 15c-2 3-5 4.5-5 7a2.8 2.8 0 0 0 4.5 2L26 28h2l-.5-4a2.8 2.8 0 0 0 4.5-2c0-2.5-3-4-5-7z"/></svg>
-                <div><b>Apprendre la coinche</b><span>Les règles pas à pas, puis un quiz pour vérifier que c’est rentré.</span></div>
-              </a>
-            </li>
-            <li class="is-coinche">
-              <a href="./coinche/marque/index.html">
-                <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 6v32M5 13h34M9 20v7M13 20v7M17 20v7M27 20v7M31 20v7M35 20v7M25 26l12-5"/></svg>
-                <div><b>La feuille de marque</b><span>Tu joues avec de vraies cartes ? Compte les points ici.</span></div>
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- Jouer en ligne en trois étapes -->
-      <section class="section" id="en-ligne">
-        <div class="home-heading">
-          <h2>Une table en trois étapes.</h2>
-        </div>
-        <ol class="lx-steps reveal-stagger">
-          <li>
-            <span>01</span>
-            <h3>Choisis une table</h3>
-            <p>
-              Dans le salon de la coinche, prends une place libre avec tes amis.
-            </p>
+        <a class="lx-arcade panneau fonce" href="./invaders/index.html">
+          <div>
+            <h3>SCEP Invaders, le jeu</h3>
+            <p>Un vaisseau, des vagues d’envahisseurs. Tire avant qu’ils ne se posent.</p>
+            <span class="lx-link">Défendre l’asso</span>
+          </div>
+          <div class="lx-ecran" aria-hidden="true">
+            <i class="lx-vague"></i>
+            <svg viewBox="0 -1 17 31" shape-rendering="crispEdges"><path d="M8 1h1v1h-1zM5 2h1v1h-1zM11 2h1v1h-1zM7 4h3v1h-3zM4 5h1v1h-1zM12 5h1v1h-1zM6 7h1v1h-1zM10 7h1v1h-1zM8 12h1v5h-1z" /><path class="lx-vaisseau" d="M8 23h1v2h-1zM7 25h3v1h-3zM3 26h11v4h-11z" /></svg>
+          </div>
+        </a>
+        <ul class="lx-outils">
+          <li class="is-doigts">
+            <a href="./qui-commence/index.html">
+              <h3>Qui commence&nbsp;?</h3>
+              <p>Chacun pose un doigt sur le téléphone, il choisit. Fin du débat.</p>
+              <svg viewBox="0 0 400 200" aria-hidden="true"><circle cx="40" cy="56" r="30" /><circle cx="122" cy="140" r="30" /><circle cx="392" cy="26" r="30" /><circle class="est-choisi" cx="270" cy="124" r="42" /><circle cx="270" cy="124" r="68" /><circle cx="270" cy="124" r="96" /></svg>
+            </a>
           </li>
-          <li>
-            <span>02</span>
-            <h3>Entre un pseudo</h3>
-            <p>Pas de compte, pas d’inscription : un pseudo suffit.</p>
+          <li class="is-ecole">
+            <a href="./coinche/apprendre/index.html">
+              <h3>Apprendre la coinche</h3>
+              <p>Les règles pas à pas, puis un quiz pour vérifier que c’est rentré.</p>
+              <div aria-hidden="true"><img src="../assets/images/coinche/cards/JS.webp" alt="" width="320" height="493" loading="lazy" /><img src="../assets/images/coinche/cards/9S.webp" alt="" width="320" height="493" loading="lazy" /></div>
+            </a>
           </li>
-          <li>
-            <span>03</span>
-            <h3>Lance la partie</h3>
-            <p>
-              L’ordinateur complète les places vides ; un ami qui arrive peut
-              reprendre la place d’un bot en cours de partie.
-            </p>
+          <li class="is-marque">
+            <a href="./coinche/marque/index.html">
+              <h3>La feuille de marque</h3>
+              <p>Tu joues avec de vraies cartes&nbsp;? Compte les points ici.</p>
+              <svg viewBox="0 0 400 200" aria-hidden="true"><path d="M200 10v190M20 40h360M48 70v90M78 66v92M108 72v88M138 68v92M30 138l128-52M238 70v90M268 66v94M298 72v86" /></svg>
+            </a>
           </li>
-        </ol>
+        </ul>
       </section>
 
       <!-- La suite -->
-      <section class="lx-next reveal">
-        <div>
-          <h2>Quel jeu ensuite&nbsp;?</h2>
-          <p>
-            Belote, tarot, poker, jeu de plateau… Dis-nous ce que tu
-            aimerais retrouver dans la ludothèque.
-          </p>
-        </div>
-        <a class="button outline" href="../contact/index.html"
+      <section class="band is-amber lx-suite">
+        <h2>Quel jeu ensuite&nbsp;?</h2>
+        <p>
+          Belote, tarot, poker, jeu de plateau… Dis-nous ce que tu
+          aimerais retrouver dans la ludothèque.
+        </p>
+        <a class="button primary" href="../contact/index.html"
           >Proposer un jeu</a
         >
       </section>

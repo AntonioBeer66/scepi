@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0c0914" />
+    <meta name="theme-color" content="#180a2e" />
     <script src="/assets/js/lang.js"></script>
     <meta
       name="description"
@@ -42,6 +42,7 @@
     />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="../../assets/css/styles.css" />
+    <link rel="stylesheet" href="../../assets/css/coinche-salon.css" />
     <link rel="stylesheet" href="../../assets/css/coinche-plus.css" />
     <script src="../../assets/js/main.js" defer></script>
     <script src="../../assets/js/coinche-rules.js" defer></script>
@@ -52,314 +53,6 @@
   </head>
   <body class="coinche-page">
     <a class="skip-link" href="#contenu">Aller au contenu</a>
-    <button
-      type="button"
-      class="rules-btn"
-      id="rules-btn"
-      aria-expanded="false"
-      aria-controls="rules-panel"
-    >
-      Règles <span aria-hidden="true">?</span>
-    </button>
-    <div
-      class="rules-panel"
-      id="rules-panel"
-      role="region"
-      aria-labelledby="rules-panel-title"
-      hidden
-    >
-      <div class="rules-panel-head">
-        <h2 id="rules-panel-title">La coinche, en clair</h2>
-        <button
-          type="button"
-          class="rules-panel-close"
-          id="rules-panel-close"
-          aria-label="Fermer les règles"
-        >
-          ✕
-        </button>
-      </div>
-      <p>
-        Un jeu de cartes à quatre, en deux équipes de deux (les joueurs assis
-        face à face sont partenaires), avec un paquet de 32 cartes (du 7 à
-        l’As).
-      </p>
-      <!-- Nouvel onglet : le panneau s'ouvre aussi en pleine partie. -->
-      <p class="lx-actions cq-learn">
-        <a class="lx-link" href="./apprendre/index.html" target="_blank" rel="noopener">Apprendre la coinche</a>
-        <a class="lx-link" href="./marque/index.html" target="_blank" rel="noopener">Feuille de marque</a>
-      </p>
-      <h3>Le but</h3>
-      <p>
-        Une équipe annonce un contrat (« on va faire au moins 100 points ») puis
-        essaie de le remplir. Si elle réussit, elle marque les points annoncés ;
-        si elle chute, l’équipe adverse marque 160 points. Coinche et surcoinche
-        multiplient ces gains. La première équipe à 1 010 points gagne.
-      </p>
-      <h3>La force et la valeur des cartes</h3>
-      <p>
-        À l’atout : Valet (20 points), 9 (14), As (11), 10 (10), Roi (4),
-        Dame (3), 8 et 7 (0), du plus fort au plus faible.<br />Dans les autres
-        couleurs : As (11), 10 (10), Roi (4), Dame (3), Valet (2), 9, 8 et 7 (0).
-      </p>
-      <h3>Les enchères</h3>
-      <p>
-        Chacun son tour, on annonce un nombre de points (de 80 à 160, par pas de
-        10) et une couleur d’atout, ou on passe. Au-dessus, dans cet ordre : le
-        capot (250, l’équipe fait les huit plis), le capot beloté (270, huit
-        plis et la belote), la Générale (250 : le preneur fait les huit plis
-        à lui seul, sans pli pour son partenaire) et la Générale belotée (270 :
-        la même, avec la belote). À la Générale, le preneur prend la main au
-        premier pli.
-        Chaque annonce doit dépasser la précédente ; on peut surenchérir sur
-        son partenaire. Trois passes après une annonce ferment les enchères :
-        la dernière équipe à avoir parlé doit atteindre son contrat. Quatre
-        passes sans annonce : on redistribue.
-      </p>
-      <h3>Coincher et surcoincher</h3>
-      <p>
-        Pendant les enchères, un adversaire du preneur peut « coincher », même
-        hors de son tour : les points en jeu doublent et les enchères se
-        ferment. L’équipe qui a annoncé a alors 10 secondes pour
-        « surcoincher » : les points quadruplent.
-      </p>
-      <h3>Jouer les cartes</h3>
-      <p>
-        Le joueur qui suit le donneur entame (à la Générale, le preneur). Il faut fournir
-        la couleur demandée si on le peut. À l’atout, il faut monter (jouer
-        plus fort) si possible, même sur son partenaire. Sans la couleur
-        demandée, il faut couper avec un atout, et surcouper si un atout est
-        déjà posé (sinon, mettre un atout plus faible), sauf si son partenaire
-        est maître du pli : on joue alors ce qu’on veut. Sans couleur ni atout,
-        n’importe quelle carte.
-      </p>
-      <h3>La belote</h3>
-      <p>
-        Le Roi et la Dame d’atout dans la main du preneur ou de son partenaire
-        s’annoncent tout seuls quand il les joue (« Belote » sur la première,
-        « Rebelote » sur la seconde). Si l’équipe qui a pris fait au moins 81
-        points de plis, la belote ajoute 20 points à son décompte de la donne,
-        ce qui l’aide à atteindre son contrat ; elle n’ajoute rien au score de
-        la partie. En défense, la belote ne compte pas.
-      </p>
-      <h3>Le score</h3>
-      <p>
-        162 points sont à partager à chaque donne (152 dans les cartes + 10 pour
-        le dernier pli). Pour réussir un contrat de 80, il faut au moins 82
-        points de plis. Le capot demande les huit plis à l’équipe, la Générale
-        les huit plis au preneur seul ; leurs versions belotées demandent en
-        plus la belote, sans repli à 250 en cas d’échec.
-      </p>
-      <h3>Le temps</h3>
-      <p>
-        20 secondes pour annoncer ou jouer une carte : passé ce délai,
-        l’ordinateur passe ou joue une carte autorisée au hasard à ta place.
-        Une place quittée en cours de partie est reprise par l’ordinateur, et
-        l’on peut revenir s’y asseoir.
-      </p>
-      <h3 id="regles-essec">Le salon des règles de l’ESSEC</h3>
-      <p>
-        La Table des affreux de Cergy-Pontoise (et les tables privées cochées
-        « Règles de l’ESSEC », ainsi que le bouton « Solo, règles ESSEC »)
-        joue avec ces différences :
-      </p>
-      <ul>
-        <li>
-          <b>Tout Atout (TA)</b> : chaque couleur se joue comme l’atout. Valet
-          14, 9 9, As 6, 10 5, Roi 3, Dame 1, 8 et 7 0. Il faut fournir et
-          monter dans la couleur demandée.
-        </li>
-        <li>
-          <b>Sans Atout (SA)</b> : As 19, 10 10, Roi 4, Dame 3, Valet 2, 9, 8
-          et 7 0. On fournit, sans obligation de monter.
-        </li>
-        <li>Pas de belote en Tout Atout ni en Sans Atout.</li>
-        <li>La Générale vaut 500 ; la Générale belotée n’existe pas.</li>
-        <li>
-          <b>Parole</b> : le premier à parler peut dire « parole » (bon jeu
-          pour suivre). Si les trois autres passent, il doit annoncer.
-        </li>
-        <li>
-          <b>Misère</b> : une fois les enchères finies, un joueur qui a 11
-          points ou moins en main (au barème du contrat) peut annoncer
-          « misère » avant que la première carte de la donne soit jouée : la
-          donne est annulée.
-        </li>
-      </ul>
-      <div class="rules-bots">
-        <h3>Comment jouent les bots</h3>
-        <p>
-          Les bots jouent tous avec le même système d’annonces et de signaux.
-          Tes annonces, ils les lisent autrement : comme celles d’un joueur
-          humain, d’après les donnes jouées sur le site. Ils retiennent aussi
-          chaque carte tombée et se demandent quelle main l’aurait jouée. Ils ne
-          voient jamais ta main : tout ce qu’ils savent de toi vient de tes
-          annonces et des cartes jouées, comme pour n’importe quel joueur attentif.
-          Près de la fin de la partie, ils tiennent compte du score. Dans une
-          même situation, un bot prend toujours la même décision, quel que soit
-          l’appareil qui fait tourner la table.
-        </p>
-        <h3>Ouvrir : le chiffre est un code</h3>
-        <ul>
-          <li>
-            <b>80</b> : une tenue d’atout (le Valet troisième, le 9 et l’As
-            troisièmes, l’As et le 10 quatrièmes, ou le Valet avec la belote) et
-            un As à côté ; sans As, il faut quatre atouts avec le Valet ou le 9.
-            Ce n’est pas une promesse de 80 points. Il ouvre aussi 80 quand ses
-            calculs le donnent gagnant 7 fois sur 10, toujours avec un As à
-            côté. En 4e position, après trois passes, son 80 peut être plus
-            léger : au moins deux atouts dont le Valet ou le 9, et un As.
-          </li>
-          <li>
-            <b>90</b> : le Valet et le 9 d’atout, à trois atouts au moins, avec
-            quatre « fausses cartes » ou plus (voir 110).
-          </li>
-          <li>
-            <b>100</b> : une longueur. Quatre atouts avec le Valet ou le 9, plus
-            l’As ou le 10, et un As à côté (ou cinq atouts) ; ou cinq atouts avec
-            la belote et un As. Avec la belote, une main de 80 ou de 90
-            s’annonce aussi 100 : la belote abaisse le seuil de 20 points sans le
-            faire passer sous 81, si bien que 80, 90 et 100 demandent alors tous
-            81 points de plis. Sans la belote, un 100 n’a jamais le Valet et le 9
-            ensemble : il n’est pas « plus fort » que le 90.
-          </li>
-          <li>
-            <b>110, 120, 130</b> : le Valet et le 9 d’atout, avec 3, 2 ou 1
-            fausses cartes : les cartes hors atout qui ne feront pas de pli
-            d’elles-mêmes, tout ce qui n’est pas en tête d’une suite As, 10, Roi.
-          </li>
-          <li>
-            <b>160</b> : le Valet et le 9 sans aucune fausse carte.
-            <b>Capot</b> : la même main avec cinq atouts, si ses calculs le
-            réussissent au moins 7 fois sur 10.
-          </li>
-          <li>
-            Si ses calculs donnent à son palier moins de 6 chances sur 10, il
-            redescend les paliers, puis essaie une autre couleur, avant de
-            passer.
-          </li>
-        </ul>
-        <h3>Soutenir : la remontée</h3>
-        <p>
-          Quand son partenaire a ouvert, le bot compte ce que sa main ajoute et
-          annonce l’ouverture plus ce total (160 au plus), une seule fois par
-          donne.
-        </p>
-        <ul>
-          <li>
-            +10 par As hors atout, +20 le Valet d’atout, +10 le 9 d’atout (avec
-            au moins deux atouts, ou même sec sur un 80), +20 la belote ; sur un
-            80, le Valet et le 9 ensemble valent 10 de plus. Il ne remonte
-            qu’avec un honneur d’atout (Valet, 9 ou As) ou deux atouts.
-          </li>
-          <li>
-            Sa relance se lit à la lettre : « +20 » veut dire 20 points, qui
-            peuvent être le Valet, deux As ou la belote. Il lit les tiennes de la
-            même façon.
-          </li>
-          <li>
-            Capot : si ses As dépassent les fausses cartes de ton ouverture
-            (110 : 3, 120 : 2, 130 : 1) et que ses calculs le confirment, il
-            annonce le capot.
-          </li>
-          <li>Si sa propre couleur vaut plus que la remontée, il la propose.</li>
-          <li>
-            Il lit ton 90 ou ton 110 et plus comme « j’ai le Valet » ; une
-            simple relance ne le dit pas.
-          </li>
-        </ul>
-        <h3>Surenchérir sur l’adversaire</h3>
-        <ul>
-          <li>
-            Il compare, d’après ses calculs, ce que rapporte de laisser jouer
-            l’adversaire et de surenchérir, et ne surenchérit que si l’écart est
-            net. Il annonce alors le minimum, ou le palier de son barème s’il le
-            réussit 6 fois sur 10.
-          </li>
-          <li>
-            Dans la couleur de son partenaire, il lui faut un honneur (Valet, 9
-            ou As) ou deux atouts ; dans une autre couleur, trois cartes au
-            moins avec le Valet ou le 9.
-          </li>
-          <li>
-            Il peut aussi forcer : monter au minimum quand sa main vaut ce
-            minimum moins 10, avec le Valet ou l’As d’atout, deux fois par camp
-            et par donne au plus.
-          </li>
-        </ul>
-        <h3>Coincher et surcoincher</h3>
-        <p>
-          Un bot coinche à son tour de parole, à la place de passer, quand ses
-          calculs (des mains possibles compatibles avec les annonces) donnent au
-          contrat peu de chances de réussir : moins de 32 % à 80, 22 % à 120,
-          15 % à 160. Une coinche ne promet donc pas de tenue d’atout. Contre un
-          capot ou une Générale, il ne coinche qu’avec un pli d’atout sûr (le
-          Valet, ou le 9 second).
-        </p>
-        <p>
-          Il ne surcoinche qu’un contrat presque sûr : 95 % de réussite à 80 ou
-          100, 90 % à 130, 74 % pour un capot. En fin de partie, le score passe
-          avant : contre un contrat qui ferait gagner l’adversaire, il coinche
-          toujours ; si une chute coinchée de son camp faisait de toute façon
-          gagner l’adversaire, il surcoinche.
-        </p>
-        <h3>Appel et refus</h3>
-        <ul>
-          <li>
-            <b>Appel</b> : un 7 ou un 8 défaussé volontairement (quand il pouvait
-            jeter une autre couleur), pendant les trois premiers plis, dans une
-            couleur dont l’As n’est pas tombé. Il veut dire « j’ai l’As, rejoue
-            cette couleur ».
-          </li>
-          <li>
-            <b>Refus</b> : un Roi ou une Dame défaussé de la même façon : « ne
-            joue pas cette couleur ».
-          </li>
-          <li>
-            Le 9, le 10, le Valet et l’As ne disent rien, pas plus qu’une
-            défausse forcée (une seule couleur possible), une défausse après le
-            3e pli ou une carte jouée d’office. Sans l’As, un bot jette un 9
-            plutôt qu’un 7 qui ferait croire à un appel.
-          </li>
-          <li>
-            Le dernier signal remplace le précédent : un appel efface le refus
-            de la même couleur, et inversement.
-          </li>
-          <li>
-            Tes défausses à toi ne se lisent que sur un pli que ton partenaire
-            tient (ton Valet y vaut un refus) : ailleurs, une petite carte jetée
-            n’est pas un appel. Les bots n’en disent jamais rien, et rejouent ta
-            couleur appelée tant que leurs calculs ne voient pas mieux.
-          </li>
-        </ul>
-        <h3>Entamer</h3>
-        <ul>
-          <li>
-            Quand son camp a pris : il tire les atouts dès les deux premiers
-            plis, puis rejoue la couleur que son partenaire a appelée. Preneur à
-            110 ou plus avec le Valet, il entame toujours atout.
-          </li>
-          <li>
-            En défense : il n’entame pas à l’atout, encaisse ses As (sauf un As
-            dont le 10 est encore dehors, à la première entame), rejoue la
-            couleur appelée ou annoncée par son partenaire, entame un singleton
-            pour couper ensuite, et fait couper le preneur quand il garde
-            l’atout maître ou trois atouts.
-          </li>
-          <li>
-            Ce sont ses habitudes : il ne s’en écarte que si ses calculs y voient
-            un gain net, ce qui arrive surtout au preneur à 80 ou 90 qui n’a que
-            trois atouts.
-          </li>
-          <li>
-            Dans « Dernier pli », chaque carte d’un bot dit ce qu’elle fait
-            (charge, coupe, appel, calcul…) ; l’historique des enchères dit
-            pourquoi il a annoncé, coinché ou surcoinché. Il prend plus de temps
-            sur un vrai dilemme que sur un coup évident.
-          </li>
-        </ul>
-      </div>
-    </div>
     <header class="header">
       <div class="header-inner">
         <a
@@ -392,140 +85,7 @@
 
       </div>
     </header>
-    <main id="contenu" class="container">
-      <section class="page-intro coinche-intro">
-        <div>
-          <span class="eyebrow green">LA COINCHE</span>
-          <h1>
-            Les cartes changent.<br /><span class="green">L’esprit reste.</span>
-          </h1>
-          <p>
-            La coinche prend ses quartiers ici. Installe-toi à une table avec
-            tes amis, l’ordinateur complète les places libres, ou joue seul
-            contre trois bots.
-          </p>
-          <ul class="cq-facts">
-            <li><b>Gratuit</b> sans compte</li>
-            <li><b>1 à 4</b> joueurs</li>
-            <li><b>20 s</b> par coup</li>
-          </ul>
-          <p class="lx-actions cq-learn">
-            <a class="lx-link" href="./apprendre/index.html">Apprendre la coinche</a>
-            <a class="lx-link" href="./marque/index.html">Feuille de marque</a>
-          </p>
-        </div>
-        <div class="cq-art" aria-hidden="true">
-          <div class="lx-fan">
-            <img src="../../assets/images/coinche/cards/JH.webp" alt="" /><img
-              src="../../assets/images/coinche/cards/9H.webp"
-              alt=""
-            /><img src="../../assets/images/coinche/cards/AH.webp" alt="" /><img
-              src="../../assets/images/coinche/cards/10H.webp"
-              alt=""
-            /><img src="../../assets/images/coinche/cards/KH.webp" alt="" />
-          </div>
-          <span class="lx-chip">Coinchée ?</span>
-        </div>
-      </section>
-      <section class="section cq-lobby" id="lobby-section">
-        <div class="section-heading">
-          <div>
-            <h2>Choisis ta table.</h2>
-            <ol class="cq-steps">
-              <li>Un pseudo, une place</li>
-              <li>Lance la partie</li>
-              <li>L’ordinateur complète</li>
-            </ol>
-          </div>
-          <!-- Activé par le jeu une fois chargé (lobby.js). -->
-          <div class="cq-solo">
-            <button type="button" class="button primary" id="solo-btn" disabled>
-              Jouer seul contre l’ordinateur
-            </button>
-            <!-- Même partie solo, règles de l'ESSEC (Tout Atout, Sans Atout, parole, misère). -->
-            <button type="button" class="button outline" id="solo-essec-btn" disabled>
-              Solo, règles ESSEC
-            </button>
-          </div>
-        </div>
-        <p class="caption cq-status" id="lobby-status" role="status"></p>
-        <div class="lobby-grid" id="lobby-grid"></div>
-        <noscript
-          ><div class="lobby-grid">
-            <article class="lobby">
-              <span class="eyebrow">SALON 01</span>
-              <h3>Table 1</h3>
-              <div class="empty-seats" aria-hidden="true">○ ○ ○ ○</div>
-              <p>4 places · 2 équipes</p>
-              <button class="button unavailable" disabled>
-                Activer JavaScript pour rejoindre
-              </button>
-            </article>
-            <article class="lobby">
-              <span class="eyebrow">SALON 02</span>
-              <h3>Table 2</h3>
-              <div class="empty-seats" aria-hidden="true">○ ○ ○ ○</div>
-              <p>4 places · 2 équipes</p>
-              <button class="button unavailable" disabled>
-                Activer JavaScript pour rejoindre
-              </button>
-            </article>
-            <article class="lobby">
-              <span class="eyebrow">SALON 03</span>
-              <h3>Table 3</h3>
-              <div class="empty-seats" aria-hidden="true">○ ○ ○ ○</div>
-              <p>4 places · 2 équipes</p>
-              <button class="button unavailable" disabled>
-                Activer JavaScript pour rejoindre
-              </button>
-            </article>
-            <article class="lobby">
-              <span class="eyebrow">SALON 04</span>
-              <h3>Table 4</h3>
-              <div class="empty-seats" aria-hidden="true">○ ○ ○ ○</div>
-              <p>4 places · 2 équipes</p>
-              <button class="button unavailable" disabled>
-                Activer JavaScript pour rejoindre
-              </button>
-            </article>
-          </div></noscript
-        >
-        <div class="cq-tools">
-          <div class="cq-tool">
-            <h3>Une table de plus</h3>
-            <p class="caption">
-              Un salon temporaire, supprimé tout seul s’il reste vide ou
-              abandonné.
-            </p>
-            <button type="button" class="button outline" id="new-lobby-btn">
-              + Nouveau lobby
-            </button>
-          </div>
-          <form class="cq-tool private-form" id="private-form">
-            <h3><label for="private-code">Table privée</label></h3>
-            <p class="caption">
-              Cachée du lobby : seuls ceux qui ont le code la voient.
-            </p>
-            <div class="cq-code">
-              <input id="private-code" name="code" type="text" minlength="4" maxlength="20" placeholder="Code, ex. JEUDI" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
-              <button type="submit" class="button outline">Rejoindre</button>
-              <button type="button" class="button outline" id="private-create-btn">Créer</button>
-            </div>
-            <label class="cq-check"><input type="checkbox" name="essec"> Règles de l’ESSEC</label>
-          </form>
-        </div>
-        <!-- Rempli par coinche-stats.js (GET /api/stats) ; reste caché sans chiffres. -->
-        <div class="cq-stats" id="coinche-stats" hidden>
-          <h3>La coinche en chiffres</h3>
-          <p class="caption" data-stats-intro></p>
-          <dl class="cq-stats-grid" data-stats-grid></dl>
-          <p class="caption">
-            Totaux du journal anonyme des donnes jouées sur le site (voir la
-            <a href="../../confidentialite/index.html">confidentialité</a>),
-            recalculés quelques fois par jour.
-          </p>
-        </div>
-      </section>
+    <main id="contenu">
       <section
         class="game-view"
         id="game-view"
@@ -535,6 +95,399 @@
         <div id="game-hud"></div>
         <div class="coinche-stage" id="coinche-stage"></div>
         <p class="visually-hidden" id="game-announce" aria-live="polite"></p>
+      </section>
+      <section class="band cq-intro">
+        <div class="container">
+          <h1>Coinche <span>Les cartes changent. L’esprit reste.</span></h1>
+          <p>Installe-toi à une table avec tes amis, l’ordinateur complète les places libres, ou joue seul contre trois bots.</p>
+          <!-- Activés par le jeu une fois chargé (lobby.js). -->
+          <div class="cq-solo">
+            <button type="button" class="button primary" id="solo-btn" disabled>
+              Jouer seul contre l’ordinateur
+            </button>
+            <!-- Même partie solo, règles de l'ESSEC (Tout Atout, Sans Atout, parole, misère). -->
+            <button type="button" class="button outline" id="solo-essec-btn" disabled>
+              Solo, règles ESSEC
+            </button>
+            <button
+              type="button"
+              class="button outline rules-btn"
+              id="rules-btn"
+              aria-expanded="false"
+              aria-controls="rules-panel"
+            >
+              Règles
+            </button>
+          </div>
+          <div class="cq-main" aria-hidden="true">
+            <img src="../../assets/images/coinche/cards/JH.webp" alt="" width="320" height="491" />
+            <img src="../../assets/images/coinche/cards/9H.webp" alt="" width="320" height="491" />
+            <img src="../../assets/images/coinche/cards/AH.webp" alt="" width="320" height="491" />
+            <img src="../../assets/images/coinche/cards/KH.webp" alt="" width="320" height="491" />
+            <img src="../../assets/images/coinche/cards/AS.webp" alt="" width="320" height="491" />
+            <img src="../../assets/images/coinche/cards/KS.webp" alt="" width="320" height="491" />
+            <img src="../../assets/images/coinche/cards/JD.webp" alt="" width="320" height="491" />
+            <img src="../../assets/images/coinche/cards/7H.webp" alt="" width="320" height="491" />
+          </div>
+        </div>
+        <div
+          class="rules-panel"
+          id="rules-panel"
+          role="region"
+          aria-labelledby="rules-panel-title"
+          hidden
+        >
+          <div class="rules-panel-head">
+            <h2 id="rules-panel-title">La coinche, en clair</h2>
+            <button
+              type="button"
+              class="rules-panel-close"
+              id="rules-panel-close"
+              aria-label="Fermer les règles"
+            >
+              ✕
+            </button>
+          </div>
+          <p>
+            Un jeu de cartes à quatre, en deux équipes de deux (les joueurs assis
+            face à face sont partenaires), avec un paquet de 32 cartes (du 7 à
+            l’As).
+          </p>
+          <!-- Nouvel onglet : le panneau s'ouvre aussi en pleine partie. -->
+          <p class="lx-actions cq-learn">
+            <a class="lx-link" href="./apprendre/index.html" target="_blank" rel="noopener">Apprendre la coinche</a>
+            <a class="lx-link" href="./marque/index.html" target="_blank" rel="noopener">Feuille de marque</a>
+          </p>
+          <h3>Le but</h3>
+          <p>
+            Une équipe annonce un contrat (« on va faire au moins 100 points ») puis
+            essaie de le remplir. Si elle réussit, elle marque les points annoncés ;
+            si elle chute, l’équipe adverse marque 160 points. Coinche et surcoinche
+            multiplient ces gains. La première équipe à 1 010 points gagne.
+          </p>
+          <h3>La force et la valeur des cartes</h3>
+          <p>
+            À l’atout : Valet (20 points), 9 (14), As (11), 10 (10), Roi (4),
+            Dame (3), 8 et 7 (0), du plus fort au plus faible.<br />Dans les autres
+            couleurs : As (11), 10 (10), Roi (4), Dame (3), Valet (2), 9, 8 et 7 (0).
+          </p>
+          <h3>Les enchères</h3>
+          <p>
+            Chacun son tour, on annonce un nombre de points (de 80 à 160, par pas de
+            10) et une couleur d’atout, ou on passe. Au-dessus, dans cet ordre : le
+            capot (250, l’équipe fait les huit plis), le capot beloté (270, huit
+            plis et la belote), la Générale (250 : le preneur fait les huit plis
+            à lui seul, sans pli pour son partenaire) et la Générale belotée (270 :
+            la même, avec la belote). À la Générale, le preneur prend la main au
+            premier pli.
+            Chaque annonce doit dépasser la précédente ; on peut surenchérir sur
+            son partenaire. Trois passes après une annonce ferment les enchères :
+            la dernière équipe à avoir parlé doit atteindre son contrat. Quatre
+            passes sans annonce : on redistribue.
+          </p>
+          <h3>Coincher et surcoincher</h3>
+          <p>
+            Pendant les enchères, un adversaire du preneur peut « coincher », même
+            hors de son tour : les points en jeu doublent et les enchères se
+            ferment. L’équipe qui a annoncé a alors 10 secondes pour
+            « surcoincher » : les points quadruplent.
+          </p>
+          <h3>Jouer les cartes</h3>
+          <p>
+            Le joueur qui suit le donneur entame (à la Générale, le preneur). Il faut fournir
+            la couleur demandée si on le peut. À l’atout, il faut monter (jouer
+            plus fort) si possible, même sur son partenaire. Sans la couleur
+            demandée, il faut couper avec un atout, et surcouper si un atout est
+            déjà posé (sinon, mettre un atout plus faible), sauf si son partenaire
+            est maître du pli : on joue alors ce qu’on veut. Sans couleur ni atout,
+            n’importe quelle carte.
+          </p>
+          <h3>La belote</h3>
+          <p>
+            Le Roi et la Dame d’atout dans la main du preneur ou de son partenaire
+            s’annoncent tout seuls quand il les joue (« Belote » sur la première,
+            « Rebelote » sur la seconde). Si l’équipe qui a pris fait au moins 81
+            points de plis, la belote ajoute 20 points à son décompte de la donne,
+            ce qui l’aide à atteindre son contrat ; elle n’ajoute rien au score de
+            la partie. En défense, la belote ne compte pas.
+          </p>
+          <h3>Le score</h3>
+          <p>
+            162 points sont à partager à chaque donne (152 dans les cartes + 10 pour
+            le dernier pli). Pour réussir un contrat de 80, il faut au moins 82
+            points de plis. Le capot demande les huit plis à l’équipe, la Générale
+            les huit plis au preneur seul ; leurs versions belotées demandent en
+            plus la belote, sans repli à 250 en cas d’échec.
+          </p>
+          <h3>Le temps</h3>
+          <p>
+            20 secondes pour annoncer ou jouer une carte : passé ce délai,
+            l’ordinateur passe ou joue une carte autorisée au hasard à ta place.
+            Une place quittée en cours de partie est reprise par l’ordinateur, et
+            l’on peut revenir s’y asseoir.
+          </p>
+          <h3 id="regles-essec">Le salon des règles de l’ESSEC</h3>
+          <p>
+            La Table des affreux de Cergy-Pontoise (et les tables privées cochées
+            « Règles de l’ESSEC », ainsi que le bouton « Solo, règles ESSEC »)
+            joue avec ces différences :
+          </p>
+          <ul>
+            <li>
+              <b>Tout Atout (TA)</b> : chaque couleur se joue comme l’atout. Valet
+              14, 9 9, As 6, 10 5, Roi 3, Dame 1, 8 et 7 0. Il faut fournir et
+              monter dans la couleur demandée.
+            </li>
+            <li>
+              <b>Sans Atout (SA)</b> : As 19, 10 10, Roi 4, Dame 3, Valet 2, 9, 8
+              et 7 0. On fournit, sans obligation de monter.
+            </li>
+            <li>Pas de belote en Tout Atout ni en Sans Atout.</li>
+            <li>La Générale vaut 500 ; la Générale belotée n’existe pas.</li>
+            <li>
+              <b>Parole</b> : le premier à parler peut dire « parole » (bon jeu
+              pour suivre). Si les trois autres passent, il doit annoncer.
+            </li>
+            <li>
+              <b>Misère</b> : une fois les enchères finies, un joueur qui a 11
+              points ou moins en main (au barème du contrat) peut annoncer
+              « misère » avant que la première carte de la donne soit jouée : la
+              donne est annulée.
+            </li>
+          </ul>
+          <div class="rules-bots">
+            <h3>Comment jouent les bots</h3>
+            <p>
+              Les bots jouent tous avec le même système d’annonces et de signaux.
+              Tes annonces, ils les lisent autrement : comme celles d’un joueur
+              humain, d’après les donnes jouées sur le site. Ils retiennent aussi
+              chaque carte tombée et se demandent quelle main l’aurait jouée. Ils ne
+              voient jamais ta main : tout ce qu’ils savent de toi vient de tes
+              annonces et des cartes jouées, comme pour n’importe quel joueur attentif.
+              Près de la fin de la partie, ils tiennent compte du score. Dans une
+              même situation, un bot prend toujours la même décision, quel que soit
+              l’appareil qui fait tourner la table.
+            </p>
+            <h3>Ouvrir : le chiffre est un code</h3>
+            <ul>
+              <li>
+                <b>80</b> : une tenue d’atout (le Valet troisième, le 9 et l’As
+                troisièmes, l’As et le 10 quatrièmes, ou le Valet avec la belote) et
+                un As à côté ; sans As, il faut quatre atouts avec le Valet ou le 9.
+                Ce n’est pas une promesse de 80 points. Il ouvre aussi 80 quand ses
+                calculs le donnent gagnant 7 fois sur 10, toujours avec un As à
+                côté. En 4e position, après trois passes, son 80 peut être plus
+                léger : au moins deux atouts dont le Valet ou le 9, et un As.
+              </li>
+              <li>
+                <b>90</b> : le Valet et le 9 d’atout, à trois atouts au moins, avec
+                quatre « fausses cartes » ou plus (voir 110).
+              </li>
+              <li>
+                <b>100</b> : une longueur. Quatre atouts avec le Valet ou le 9, plus
+                l’As ou le 10, et un As à côté (ou cinq atouts) ; ou cinq atouts avec
+                la belote et un As. Avec la belote, une main de 80 ou de 90
+                s’annonce aussi 100 : la belote abaisse le seuil de 20 points sans le
+                faire passer sous 81, si bien que 80, 90 et 100 demandent alors tous
+                81 points de plis. Sans la belote, un 100 n’a jamais le Valet et le 9
+                ensemble : il n’est pas « plus fort » que le 90.
+              </li>
+              <li>
+                <b>110, 120, 130</b> : le Valet et le 9 d’atout, avec 3, 2 ou 1
+                fausses cartes : les cartes hors atout qui ne feront pas de pli
+                d’elles-mêmes, tout ce qui n’est pas en tête d’une suite As, 10, Roi.
+              </li>
+              <li>
+                <b>160</b> : le Valet et le 9 sans aucune fausse carte.
+                <b>Capot</b> : la même main avec cinq atouts, si ses calculs le
+                réussissent au moins 7 fois sur 10.
+              </li>
+              <li>
+                Si ses calculs donnent à son palier moins de 6 chances sur 10, il
+                redescend les paliers, puis essaie une autre couleur, avant de
+                passer.
+              </li>
+            </ul>
+            <h3>Soutenir : la remontée</h3>
+            <p>
+              Quand son partenaire a ouvert, le bot compte ce que sa main ajoute et
+              annonce l’ouverture plus ce total (160 au plus), une seule fois par
+              donne.
+            </p>
+            <ul>
+              <li>
+                +10 par As hors atout, +20 le Valet d’atout, +10 le 9 d’atout (avec
+                au moins deux atouts, ou même sec sur un 80), +20 la belote ; sur un
+                80, le Valet et le 9 ensemble valent 10 de plus. Il ne remonte
+                qu’avec un honneur d’atout (Valet, 9 ou As) ou deux atouts.
+              </li>
+              <li>
+                Sa relance se lit à la lettre : « +20 » veut dire 20 points, qui
+                peuvent être le Valet, deux As ou la belote. Il lit les tiennes de la
+                même façon.
+              </li>
+              <li>
+                Capot : si ses As dépassent les fausses cartes de ton ouverture
+                (110 : 3, 120 : 2, 130 : 1) et que ses calculs le confirment, il
+                annonce le capot.
+              </li>
+              <li>Si sa propre couleur vaut plus que la remontée, il la propose.</li>
+              <li>
+                Il lit ton 90 ou ton 110 et plus comme « j’ai le Valet » ; une
+                simple relance ne le dit pas.
+              </li>
+            </ul>
+            <h3>Surenchérir sur l’adversaire</h3>
+            <ul>
+              <li>
+                Il compare, d’après ses calculs, ce que rapporte de laisser jouer
+                l’adversaire et de surenchérir, et ne surenchérit que si l’écart est
+                net. Il annonce alors le minimum, ou le palier de son barème s’il le
+                réussit 6 fois sur 10.
+              </li>
+              <li>
+                Dans la couleur de son partenaire, il lui faut un honneur (Valet, 9
+                ou As) ou deux atouts ; dans une autre couleur, trois cartes au
+                moins avec le Valet ou le 9.
+              </li>
+              <li>
+                Il peut aussi forcer : monter au minimum quand sa main vaut ce
+                minimum moins 10, avec le Valet ou l’As d’atout, deux fois par camp
+                et par donne au plus.
+              </li>
+            </ul>
+            <h3>Coincher et surcoincher</h3>
+            <p>
+              Un bot coinche à son tour de parole, à la place de passer, quand ses
+              calculs (des mains possibles compatibles avec les annonces) donnent au
+              contrat peu de chances de réussir : moins de 32 % à 80, 22 % à 120,
+              15 % à 160. Une coinche ne promet donc pas de tenue d’atout. Contre un
+              capot ou une Générale, il ne coinche qu’avec un pli d’atout sûr (le
+              Valet, ou le 9 second).
+            </p>
+            <p>
+              Il ne surcoinche qu’un contrat presque sûr : 95 % de réussite à 80 ou
+              100, 90 % à 130, 74 % pour un capot. En fin de partie, le score passe
+              avant : contre un contrat qui ferait gagner l’adversaire, il coinche
+              toujours ; si une chute coinchée de son camp faisait de toute façon
+              gagner l’adversaire, il surcoinche.
+            </p>
+            <h3>Appel et refus</h3>
+            <ul>
+              <li>
+                <b>Appel</b> : un 7 ou un 8 défaussé volontairement (quand il pouvait
+                jeter une autre couleur), pendant les trois premiers plis, dans une
+                couleur dont l’As n’est pas tombé. Il veut dire « j’ai l’As, rejoue
+                cette couleur ».
+              </li>
+              <li>
+                <b>Refus</b> : un Roi ou une Dame défaussé de la même façon : « ne
+                joue pas cette couleur ».
+              </li>
+              <li>
+                Le 9, le 10, le Valet et l’As ne disent rien, pas plus qu’une
+                défausse forcée (une seule couleur possible), une défausse après le
+                3e pli ou une carte jouée d’office. Sans l’As, un bot jette un 9
+                plutôt qu’un 7 qui ferait croire à un appel.
+              </li>
+              <li>
+                Le dernier signal remplace le précédent : un appel efface le refus
+                de la même couleur, et inversement.
+              </li>
+              <li>
+                Tes défausses à toi ne se lisent que sur un pli que ton partenaire
+                tient (ton Valet y vaut un refus) : ailleurs, une petite carte jetée
+                n’est pas un appel. Les bots n’en disent jamais rien, et rejouent ta
+                couleur appelée tant que leurs calculs ne voient pas mieux.
+              </li>
+            </ul>
+            <h3>Entamer</h3>
+            <ul>
+              <li>
+                Quand son camp a pris : il tire les atouts dès les deux premiers
+                plis, puis rejoue la couleur que son partenaire a appelée. Preneur à
+                110 ou plus avec le Valet, il entame toujours atout.
+              </li>
+              <li>
+                En défense : il n’entame pas à l’atout, encaisse ses As (sauf un As
+                dont le 10 est encore dehors, à la première entame), rejoue la
+                couleur appelée ou annoncée par son partenaire, entame un singleton
+                pour couper ensuite, et fait couper le preneur quand il garde
+                l’atout maître ou trois atouts.
+              </li>
+              <li>
+                Ce sont ses habitudes : il ne s’en écarte que si ses calculs y voient
+                un gain net, ce qui arrive surtout au preneur à 80 ou 90 qui n’a que
+                trois atouts.
+              </li>
+              <li>
+                Dans « Dernier pli », chaque carte d’un bot dit ce qu’elle fait
+                (charge, coupe, appel, calcul…) ; l’historique des enchères dit
+                pourquoi il a annoncé, coinché ou surcoinché. Il prend plus de temps
+                sur un vrai dilemme que sur un coup évident.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section id="lobby-section">
+        <div class="band cq-tables">
+          <div class="container">
+            <div class="cq-heading">
+              <h2>Choisis ta table.</h2>
+              <ol class="cq-steps">
+                <li>Un pseudo, une place</li>
+                <li>Lance la partie</li>
+                <li>L’ordinateur complète</li>
+              </ol>
+            </div>
+            <p class="cq-status" id="lobby-status" role="status"></p>
+            <div class="lobby-grid" id="lobby-grid"></div>
+            <noscript><p class="cq-status">Active JavaScript pour jouer.</p></noscript>
+          </div>
+        </div>
+        <div class="cq-tools">
+          <div class="cq-tool">
+            <h3>Une table de plus</h3>
+            <p>Un salon temporaire, supprimé tout seul s’il reste vide ou abandonné.</p>
+            <button type="button" class="button outline" id="new-lobby-btn">
+              Nouveau lobby
+            </button>
+          </div>
+          <form class="cq-tool band is-gold private-form" id="private-form">
+            <h3><label for="private-code">Table privée</label></h3>
+            <p>Cachée du lobby : seuls ceux qui ont le code la voient.</p>
+            <div class="cq-code">
+              <input id="private-code" name="code" type="text" minlength="4" maxlength="20" placeholder="Code, ex. JEUDI" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
+              <button type="submit" class="button primary">Rejoindre</button>
+              <button type="button" class="button outline" id="private-create-btn">Créer</button>
+            </div>
+            <label class="cq-check"><input type="checkbox" name="essec"> Règles de l’ESSEC</label>
+          </form>
+        </div>
+        <!-- Rempli par coinche-stats.js (GET /api/stats) ; reste caché sans chiffres. -->
+        <div class="band is-orange cq-stats" id="coinche-stats" hidden>
+          <div class="container">
+            <h2>La coinche en chiffres</h2>
+            <p data-stats-intro></p>
+            <dl class="cq-stats-grid" data-stats-grid></dl>
+            <p class="cq-source">
+              Totaux du journal anonyme des donnes jouées sur le site (voir la
+              <a href="../../confidentialite/index.html">confidentialité</a>), recalculés quelques fois par jour.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="band cq-apprendre">
+        <div class="container">
+          <a href="./apprendre/index.html">Apprendre la coinche</a>
+          <a href="./marque/index.html">Feuille de marque</a>
+          <ul class="cq-facts">
+            <li><b>Gratuit</b> sans compte</li>
+            <li><b>1 à 4</b> joueurs</li>
+            <li><b>20 s</b> par coup</li>
+          </ul>
+        </div>
       </section>
     </main>
     <footer class="footer">

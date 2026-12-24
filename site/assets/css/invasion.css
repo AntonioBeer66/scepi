@@ -48,7 +48,6 @@
   display: block;
   width: 100%;
   fill: currentColor;
-  filter: drop-shadow(0 0 14px currentColor);
 }
 
 .invasion-toast {

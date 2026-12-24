@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="vitrine">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0c0914" />
+    <meta name="theme-color" content="#180a2e" />
     <meta name="description" content="Les actus de SCEP Invaders : découvertes, critiques et histoires de la culture gaming et geek, par les membres de l’asso de l’ESCP." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="SCEP Invaders" />
@@ -17,6 +17,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" sizes="48x48" href="../assets/images/favicon-48.png" /><link rel="icon" type="image/png" sizes="96x96" href="../assets/images/favicon-96.png" /><link rel="icon" type="image/png" sizes="192x192" href="../assets/images/favicon-192.png" /><link rel="icon" href="../assets/images/favicon.ico" sizes="any" /><link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" /><link rel="manifest" href="/manifest.webmanifest" /><link rel="canonical" href="https://www.scepinvaders.com/actus/" /><title>Actus — SCEP Invaders</title><link rel="alternate" hreflang="fr" href="https://www.scepinvaders.com/actus/" /><link rel="alternate" hreflang="en" href="https://www.scepinvaders.com/en/actus/" /><link rel="alternate" hreflang="x-default" href="https://www.scepinvaders.com/actus/" /><script src="/assets/js/lang.js"></script>
     <link rel="stylesheet" href="../assets/css/styles.css" />
+    <link rel="stylesheet" href="../assets/css/actus.css" />
     <script src="../assets/js/main.js" defer></script>
     <script src="../assets/js/actus.js" defer></script>
   </head>
@@ -28,11 +29,21 @@
       <nav id="navigation" aria-label="Navigation principale"><a href="../index.html">Accueil</a><a href="../asso/index.html">L’asso</a><a href="../jeux/index.html">Jeux</a><a href="../evenements/index.html">Nos événements</a><a href="./index.html" aria-current="page">Actus</a><a href="../contact/index.html">Contact</a><a class="lang-switch" data-lang="en" lang="en" hreflang="en" href="/en/actus/" aria-label="English version">EN</a></nav>
 
     </div></header>
-    <main id="contenu" class="section container">
-      <div class="actus-toolbar"><div><h1>Les actus de la galaxie.</h1><p>Partage tes idées, tes projets ou tes jeux du moment.</p></div><a class="button primary" href="./nouveau.html">Créer un post</a></div>
-      <div id="actus-list" class="actus-list" aria-live="polite"></div>
+    <main id="contenu">
+      <section class="band is-amber actus-ouverture">
+        <h1>Les actus <span>de la galaxie.</span></h1>
+        <!-- La soucoupe mystère, celle qui traverse le haut de l'écran. -->
+        <svg class="actus-soucoupe" viewBox="0 0 16 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h6v1H5zM3 1h10v1H3zM2 2h12v1H2zM1 3h2v1H1zM4 3h2v1H4zM7 3h2v1H7zM10 3h2v1h-2zM13 3h2v1h-2zM0 4h16v1H0zM2 5h3v1H2zM7 5h2v1H7zM11 5h3v1h-3zM3 6h1v1H3zM12 6h1v1h-1z" /></svg>
+        <p>
+          Partage tes idées, tes projets ou tes jeux du moment.
+          <a class="home-link" href="./nouveau.html">Créer un post</a>
+        </p>
+      </section>
+      <div id="actus-list" class="actus-list" aria-live="polite">
+        <p class="actus-empty is-chargement">Chargement des actus…</p>
+      </div>
     </main>
-    <footer class="footer"><div class="container footer-inner"><a class="brand" href="../index.html"><img src="../assets/images/logo-header.png" alt="" width="161" height="144" /><span>SCEP<span class="brand-sub">INVADERS</span></span></a><p>« Quoi ? On a abandonné le guide de l'Invader ?! » - Boudoul probably</p><div class="footer-social"><a href="https://www.instagram.com/scepinvaders/?hl=fr" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/company/scep-invaders" target="_blank" rel="noopener">LinkedIn</a></div></div><div class="container footer-bottom"><span>SCEP Invaders · Association étudiante ESCP</span><span><a href="../mentions-legales/index.html">Mentions légales</a></span>
+    <footer class="footer"><div class="container footer-inner"><a class="brand" href="../index.html"><img src="../assets/images/logo-header.png" alt="" width="161" height="144" /><span>SCEP<span class="brand-sub">INVADERS</span></span></a><p>«&nbsp;Quoi&nbsp;? On a abandonné le guide de l’Invader&nbsp;?!&nbsp;» - Boudoul probably</p><div class="footer-social"><a href="https://www.instagram.com/scepinvaders/?hl=fr" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/company/scep-invaders" target="_blank" rel="noopener">LinkedIn</a></div></div><div class="container footer-bottom"><span>SCEP Invaders · Association étudiante ESCP</span><span><a href="../mentions-legales/index.html">Mentions légales</a></span>
         <a class="footer-lang" data-lang="en" lang="en" hreflang="en" href="/en/actus/" aria-label="English version" title="English version"><svg viewBox="0 0 60 30" aria-hidden="true"><path fill="#012169" d="M0 0h60v30H0z"/><path stroke="#fff" stroke-width="6" d="M0 0l60 30M60 0L0 30"/><path stroke="#c8102e" stroke-width="3" d="M0 0l60 30M60 0L0 30"/><path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/><path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/></svg><span>EN</span></a></div></footer>
   </body>
 </html>

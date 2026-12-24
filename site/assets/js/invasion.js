@@ -177,7 +177,7 @@
         const el = document.createElement("span");
         el.className = "invasion-letter";
         el.textContent = char;
-        el.style.cssText = `left:${r.left - origin.left}px;top:${r.top - origin.top}px;line-height:${r.height}px;color:${style.color};font-family:${style.fontFamily};font-size:${style.fontSize};font-weight:${style.fontWeight};letter-spacing:${style.letterSpacing}`;
+        el.style.cssText = `left:${r.left - origin.left}px;top:${r.top - origin.top}px;line-height:${r.height}px;color:${style.color};font-family:${style.fontFamily};font-size:${style.fontSize};font-weight:${style.fontWeight};font-stretch:${style.fontStretch};text-transform:${style.textTransform};letter-spacing:${style.letterSpacing}`;
         stage.append(el);
         list.push({
           el,

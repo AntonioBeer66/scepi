@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0c0914" />
+    <meta name="theme-color" content="#180a2e" />
     <script src="/assets/js/lang.js"></script>
     <title>Coinche score sheet: free online score keeper – SCEP Invaders</title>
     <meta
@@ -70,21 +70,24 @@
 
       </div>
     </header>
-    <main id="contenu" class="container">
-      <section class="page-intro mq-intro">
-        <h1>The coinche <span class="green">score sheet.</span></h1>
+    <main id="contenu">
+      <section class="page-intro band is-orange mq-intro">
+        <div class="container">
+        <h1>The coinche <span>score sheet.</span></h1>
         <p>
           Playing with real cards? Put your phone in the middle of the table: it
           keeps the coinche score and remembers everything.
         </p>
+        </div>
       </section>
+      <div class="mq-tapis">
       <noscript><p>Turn on JavaScript to use the score sheet.</p></noscript>
-      <div class="mq" id="mq-outil" hidden>
+      <div class="container mq" id="mq-outil" hidden>
         <section class="mq-feuille" id="mq-feuille" aria-label="Game score">
           <div class="mq-colonnes">
             <div class="mq-equipe">
               <input class="mq-nom" id="mq-nom-0" type="text" maxlength="14" placeholder="Us" aria-label="First team’s name" autocomplete="off" enterkeyhint="done" />
-              <b class="mq-total green" data-total="0">0</b>
+              <b class="mq-total" data-total="0">0</b>
               <small data-reste="0"></small>
             </div>
             <div class="mq-equipe">
@@ -172,7 +175,7 @@
         </form>
 
         <section class="mq-victoire" id="mq-victoire" aria-labelledby="mq-gagnant" hidden>
-          <div class="lx-fan" aria-hidden="true">
+          <div class="mq-eventail" aria-hidden="true">
             <img src="../../../../assets/images/coinche/cards/JH.webp" alt="" loading="lazy" /><img src="../../../../assets/images/coinche/cards/9H.webp" alt="" loading="lazy" /><img src="../../../../assets/images/coinche/cards/AH.webp" alt="" loading="lazy" /><img src="../../../../assets/images/coinche/cards/10H.webp" alt="" loading="lazy" /><img src="../../../../assets/images/coinche/cards/KH.webp" alt="" loading="lazy" />
           </div>
           <p class="mq-victoire-titre">Winner</p>
@@ -235,7 +238,10 @@
         </section>
       </div>
 
-      <section class="section mq-regles">
+      </div>
+
+      <section class="band is-amber mq-regles">
+        <div class="container">
         <h2>How to score coinche</h2>
         <p>
           Each deal shares out 162 points: 152 in the cards and 10 for the last
@@ -277,6 +283,7 @@
           These are the rules of the site’s <a href="../index.html">online
           coinche</a>, where you play with friends or against bots.
         </p>
+        </div>
       </section>
       <div class="mq-avis" id="mq-avis">
         <p id="mq-avis-texte" role="status"></p>
@@ -284,12 +291,12 @@
       </div>
       <div class="mq-grand" id="mq-grand" role="dialog" aria-modal="true" aria-label="Big score" hidden>
         <div class="mq-moitie is-retournee" aria-hidden="true">
-          <p><span data-nom="0"></span> <b class="green" data-total="0">0</b></p>
+          <p><span data-nom="0"></span> <b data-total="0">0</b></p>
           <p><span data-nom="1"></span> <b data-total="1">0</b></p>
         </div>
         <button type="button" id="mq-fermer">Close</button>
-        <div class="mq-moitie ">
-          <p><span data-nom="0"></span> <b class="green" data-total="0">0</b></p>
+        <div class="mq-moitie">
+          <p><span data-nom="0"></span> <b data-total="0">0</b></p>
           <p><span data-nom="1"></span> <b data-total="1">0</b></p>
         </div>
       </div>

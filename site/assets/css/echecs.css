@@ -1,0 +1,934 @@
+/* Échecs : l'arène. Le panneau des adversaires, les joueurs autour du
+   plateau, la navigation et la fenêtre de fin sont construits par echecs.js. */
+
+/* Le lilas des échecs, en trois bandes franches. */
+.chess-band {
+  --text: #24123f;
+  --muted: #3d2660;
+  --focus: #24123f;
+  --line: #24123f40;
+  /* Côté du plateau : tout tient sous l'en-tête, joueurs et lettres compris. */
+  --plateau: calc(100vh - var(--header-h) - 176px);
+  /* Passe sous l'en-tête, qui se retire pendant la partie. */
+  margin-top: calc(-1 * var(--header-h));
+  padding-block: calc(var(--header-h) + 20px) 24px;
+  background: linear-gradient(#b9a2f3 46%, #a88fe9 0 78%, #9780dc 0);
+}
+.chess-arena {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 20px 56px;
+}
+.chess-board-panel {
+  position: relative;
+  grid-row: 1 / 3;
+  align-self: start; /* echecs.js mesure sa hauteur pour le panneau voisin */
+  width: calc(max(400px, min(680px, var(--plateau))) + 24px);
+}
+.chess-intro h1 {
+  margin-bottom: 12px;
+  font-size: clamp(1.52rem, 1.367rem + 0.63vw, 1.933rem);
+  line-height: 1;
+}
+.chess-intro h1 > span {
+  display: block;
+  color: inherit;
+}
+.chess-intro p {
+  max-width: 56ch;
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* Joueurs, au-dessus et au-dessous du plateau -------------------------------- */
+.chess-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding-left: 24px;
+}
+.chess-player-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background-color: var(--gold);
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-size: 28px;
+  line-height: 1;
+}
+.chess-player-bottom .chess-player-avatar {
+  background-color: var(--ink);
+  color: #fff8e8;
+}
+.chess-player-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  min-width: 0;
+}
+.chess-player-info > strong {
+  font-family: var(--font-display);
+  font-size: 1.063rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+.chess-capture-line {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 9px;
+  min-height: 18px;
+}
+.chess-captures {
+  min-height: 18px;
+  line-height: 1;
+}
+.chess-captures .chess-piece-svg {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: -4px;
+  vertical-align: middle;
+}
+.chess-material {
+  font-weight: 700;
+}
+
+/* Le plateau ------------------------------------------------------------------
+   Les cases et les pièces sont placées en % par echecs.js. */
+.chess-board-shell {
+  position: relative;
+  padding: 0 0 24px 24px;
+}
+.chess-board {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 7px solid var(--ink);
+  /* Damier en SVG : un dégradé laissait des dents entre les cases. a8 et h1
+     sont claires, comme les classes light et dark. */
+  background: #fff8e8
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpattern id='d' width='2' height='2' patternUnits='userSpaceOnUse'%3E%3Cpath fill='%236b4cbd' d='M1 0h1v1H1zM0 1h1v1H0z'/%3E%3C/pattern%3E%3Cpath fill='url(%23d)' d='M0 0h8v8H0z'/%3E%3C/svg%3E")
+    0 0 / 100% 100%;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.chess-board.is-flipped,
+.chess-board.is-flipped .chess-piece,
+.chess-board.is-flipped .chess-promotion-chooser {
+  transform: rotate(180deg);
+}
+.chess-square,
+.chess-piece {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+}
+.chess-square {
+  z-index: 1;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+/* Un demi-pixel de plus : pas de liseré entre la case colorée et le damier. */
+.chess-square.is-last-move,
+.chess-square.is-premove {
+  width: calc(12.5% + 0.5px);
+  height: calc(12.5% + 0.5px);
+  margin: -0.5px 0 0 -0.5px;
+}
+.chess-square.is-last-move.light {
+  background: #ffd85c;
+}
+.chess-square.is-last-move.dark {
+  background: #d9a51c;
+}
+.chess-square.is-premove {
+  box-shadow: inset 0 0 0 4px #6e1a14;
+}
+.chess-square.is-premove.light {
+  background: #d8705a;
+}
+.chess-square.is-premove.dark {
+  background: #a93a2c;
+}
+.chess-square.is-check {
+  z-index: 2;
+  background: #e2614a;
+  transition: none;
+}
+.chess-square.is-selected {
+  box-shadow:
+    inset 0 0 0 4px var(--gold),
+    inset 0 0 0 7px var(--ink);
+}
+.chess-square:focus-visible {
+  z-index: 4;
+  outline: 4px solid var(--orange);
+  outline-offset: -4px;
+}
+/* Coups possibles : encre sur case claire, or sur case sombre. */
+.chess-square.is-target::after,
+.chess-square.is-capture::after {
+  --marque: #24123fb8;
+  content: "";
+  position: absolute;
+  top: 38%;
+  left: 38%;
+  width: 24%;
+  height: 24%;
+  background: var(--marque);
+}
+.chess-square.dark.is-target::after,
+.chess-square.dark.is-capture::after {
+  --marque: #f6c62c;
+}
+.chess-square.is-capture::after {
+  inset: 5%;
+  width: auto;
+  height: auto;
+  border: 5px solid var(--marque);
+  background: none;
+}
+.chess-piece {
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  transition:
+    left 0.16s var(--ease-out),
+    top 0.16s var(--ease-out);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.chess-piece.is-dragging {
+  z-index: 8;
+  cursor: grabbing;
+  transition: none;
+}
+.chess-piece.is-timeline-animating {
+  z-index: 6;
+  will-change: left, top;
+  transition:
+    left 0.32s var(--ease-in-out),
+    top 0.32s var(--ease-in-out) !important;
+}
+.chess-piece-svg {
+  display: block;
+  width: 88%;
+  height: 88%;
+  pointer-events: none;
+}
+/* Coup anticipé : la pièce suit le doigt, hors du plateau. */
+.chess-drag-ghost {
+  position: fixed !important;
+  z-index: 9999 !important;
+  pointer-events: none;
+  transition: none !important;
+}
+#chess-arrows {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.chess-arrow {
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+.chess-circle {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1;
+}
+/* Repères calés sur les cases : marge des chiffres + cadre de 7 px. */
+.chess-files,
+.chess-ranks {
+  position: absolute;
+  display: grid;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 750;
+  line-height: 1;
+}
+.chess-files {
+  right: 7px;
+  bottom: 4px;
+  left: 31px;
+  grid-template-columns: repeat(8, 1fr);
+  text-align: center;
+}
+.chess-ranks {
+  top: 7px;
+  bottom: 31px;
+  left: 4px;
+  grid-template-rows: repeat(8, 1fr);
+  align-items: center;
+}
+.chess-board-shell.is-flipped .chess-ranks,
+.chess-board-shell.is-flipped .chess-ranks span {
+  transform: scaleY(-1);
+}
+.chess-promotion-chooser {
+  position: absolute;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  width: 12.5%;
+  outline: 4px solid var(--ink);
+}
+.chess-promotion-chooser button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  padding: 0;
+  background: var(--gold);
+  color: var(--ink);
+}
+.chess-promotion-chooser button:nth-child(even) {
+  background: var(--ochre);
+}
+.chess-promotion-chooser .chess-promotion-cancel {
+  background: var(--ink);
+  color: #fff8e8;
+  font-size: clamp(1.14rem, 0.932rem + 0.85vw, 1.699rem);
+  font-weight: 700;
+  line-height: 1;
+}
+@media (hover: hover) {
+  .chess-promotion-chooser button:not(.chess-promotion-cancel):hover {
+    background: #fff8e8;
+  }
+}
+
+/* Avant la partie : choisir son adversaire ----------------------------------- */
+.chess-side-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* echecs.js lui donne la hauteur du plateau, utile seulement pendant la partie. */
+.chess-side-panel:not(.is-game-started) {
+  height: auto !important;
+}
+/* La réplique du bot, posée sur la rangée des portraits. */
+.chess-bot-message {
+  display: flex;
+  align-items: center;
+  min-height: 76px;
+  padding: 12px 18px;
+  background: #fff8e8;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.chess-bot-message.is-updating {
+  animation: chess-replique 0.24s steps(3);
+}
+@keyframes chess-replique {
+  from {
+    transform: translateY(-6px);
+  }
+}
+.chess-side-panel:not(.is-game-started) .chess-bot-portrait,
+.chess-side-panel:not(.is-game-started) .chess-move-list,
+.chess-side-panel.is-game-started .chess-bot-selection,
+.chess-page:not(.is-game-started) .chess-board-footer,
+.chess-bot-header,
+.chess-bot-portrait-label,
+.chess-bot-selection .chess-select-label,
+.chess-bot-selection .chess-profile,
+.chess-bot-selection .chess-profile-copy {
+  display: none;
+}
+.chess-bot-selection {
+  display: flex;
+  flex-direction: column;
+}
+/* Du plus tranquille au plus coriace, de l'or à la brique. Le bot choisi
+   s'élargit et touche sa réplique. */
+.chess-bot-grid {
+  display: flex;
+  gap: 8px;
+  height: 200px;
+}
+.chess-bot-option {
+  --bande: var(--gold);
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-content: flex-end;
+  align-items: baseline;
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  margin-top: 20px;
+  padding: 0;
+  border: 0;
+  background: var(--bande);
+  color: var(--ink);
+  text-align: left;
+  transition: flex-grow 0.3s var(--ease-out);
+}
+.chess-bot-option:nth-child(2) {
+  --bande: var(--ochre);
+}
+.chess-bot-option:nth-child(3) {
+  --bande: var(--orange);
+}
+.chess-bot-option:nth-child(4) {
+  --bande: #e2614a;
+}
+.chess-bot-option.is-selected {
+  flex-grow: 1.7;
+  margin-top: 0;
+}
+.chess-option-avatar {
+  position: absolute;
+  inset: 8px 0 44px;
+  display: grid;
+  place-items: end center;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-size: contain;
+  font-size: 64px;
+  line-height: 1;
+}
+.chess-bot-option strong,
+.chess-bot-option small {
+  z-index: 1;
+  height: 44px;
+  background: var(--ink);
+  color: #fff8e8;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 44px;
+}
+.chess-bot-option strong {
+  flex: 1 1 0;
+  overflow: hidden;
+  padding-left: 10px;
+  font-weight: 750;
+  font-stretch: 84%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chess-bot-option small {
+  padding-right: 10px;
+  font-stretch: 84%;
+}
+.chess-bot-option.is-selected strong,
+.chess-bot-option.is-selected small {
+  background: #fff8e8;
+  color: var(--ink);
+}
+.chess-bot-option.is-selected strong {
+  font-stretch: 84%;
+}
+@media (hover: hover) {
+  .chess-bot-option:not(.is-selected):hover {
+    margin-top: 10px;
+  }
+}
+/* Couleur, bouton, puis la description : le bouton ne bouge pas quand on
+   change d'adversaire. */
+.chess-color-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+.chess-color-mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 8px;
+  border: 0;
+  background: #24123f1f;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.235rem;
+  line-height: 1;
+}
+/* Les boutons sont créés par echecs.js : le nom de la couleur vient d'ici. */
+.chess-color-mode::after {
+  font-size: 1rem;
+  font-weight: 700;
+  font-stretch: 84%;
+}
+.chess-color-mode[data-color="w"]::after {
+  content: "Blancs";
+}
+.chess-color-mode[data-color="random"]::after {
+  content: "Hasard";
+}
+.chess-color-mode[data-color="b"]::after {
+  content: "Noirs";
+}
+:lang(en) .chess-color-mode[data-color="w"]::after {
+  content: "White";
+}
+:lang(en) .chess-color-mode[data-color="random"]::after {
+  content: "Random";
+}
+:lang(en) .chess-color-mode[data-color="b"]::after {
+  content: "Black";
+}
+.chess-color-mode.is-selected {
+  background: #fff8e8;
+}
+@media (hover: hover) {
+  .chess-color-mode:not(.is-selected):hover {
+    background: #24123f38;
+  }
+}
+.chess-start-button {
+  --fill: var(--ink);
+  min-height: 60px;
+  color: #fff8e8;
+  font-size: 1.063rem;
+}
+@media (hover: hover) {
+  .chess-start-button:hover {
+    --fill: var(--deep);
+  }
+}
+.chess-selection-description {
+  order: 1;
+  margin: 20px 0 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* Pendant la partie ---------------------------------------------------------- */
+.chess-page.is-game-started .chess-intro {
+  display: none;
+}
+.chess-side-panel.is-game-started {
+  grid-row: 1 / 3;
+}
+.is-game-started .chess-bot-conversation {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+}
+.chess-bot-portrait {
+  display: grid;
+  place-items: center;
+  height: 132px;
+  background: var(--gold) center bottom / contain no-repeat;
+  color: var(--ink);
+  font-size: 52px;
+}
+.chess-move-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 12px;
+}
+.chess-list-heading {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 8px;
+  border-bottom: 4px solid var(--ink);
+  font-weight: 700;
+}
+/* « PARTIE EN COURS » : le compte des coups suffit. */
+.chess-list-heading .eyebrow {
+  display: none;
+}
+.chess-moves-list {
+  flex: 1 1 auto;
+  overflow: auto;
+  min-height: 0;
+}
+.chess-move-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 1fr;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.chess-move-row:nth-child(even) {
+  background: #24123f12;
+}
+.chess-move-row > span {
+  padding-left: 8px;
+  color: var(--muted);
+}
+.chess-move-button {
+  min-width: 0;
+  min-height: 36px;
+  border: 0;
+  padding: 2px 10px;
+  background: none;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: left;
+}
+.chess-move-button.is-current {
+  background: var(--ink);
+  color: #fff8e8;
+}
+@media (hover: hover) {
+  .chess-move-button:not(.is-current):hover {
+    background: var(--gold);
+  }
+}
+.chess-empty {
+  margin: 12px 0;
+}
+.chess-board-footer {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+}
+#chess-status {
+  grid-row: 1;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.063rem;
+  line-height: 1.2;
+}
+#chess-status strong {
+  font-weight: 750;
+}
+.chess-board-footer .button {
+  min-height: 48px;
+  padding: 8px 16px;
+}
+.chess-board-footer .button.outline {
+  --fill: #24123f1f;
+}
+.chess-navigation {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.chess-board-footer .chess-nav-button {
+  font-size: 1.063rem;
+  line-height: 1;
+}
+#chess-give-up,
+#chess-reset {
+  grid-column: 2;
+  grid-row: 1;
+}
+.chess-board-footer #chess-reset {
+  --fill: var(--ink);
+  color: #fff8e8;
+}
+@media (hover: hover) {
+  .chess-board-footer .button.outline:hover {
+    --fill: #24123f38;
+  }
+  .chess-board-footer #chess-give-up:hover {
+    --fill: var(--brick);
+    color: #fff8e8;
+  }
+  .chess-board-footer #chess-reset:hover {
+    --fill: var(--deep);
+  }
+}
+.chess-page.is-game-started:not(.is-game-ended) #chess-reset,
+.chess-page.is-game-started.is-game-ended #chess-give-up {
+  display: none;
+}
+
+/* Fin de partie : une fenêtre d'encre sur le plateau -------------------------- */
+.chess-game-end-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  place-items: center;
+  padding: 20px;
+  pointer-events: none;
+}
+.chess-game-end-modal.is-visible {
+  display: grid;
+}
+.chess-game-end-dialog {
+  --focus: var(--gold);
+  position: relative;
+  overflow: auto;
+  width: min(500px, 100%);
+  /* Écran court : la fenêtre défile plutôt que de déborder (vh d'abord
+     pour les vieux navigateurs sans dvh). */
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  padding: 28px 24px 20px;
+  background: var(--ink);
+  color: #fff8e8;
+  pointer-events: auto;
+  animation: chess-fin 0.3s var(--ease-out);
+}
+@keyframes chess-fin {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.chess-game-end-dialog h2 {
+  margin: 0 48px 6px 0;
+  color: var(--gold);
+  font-size: clamp(1.33rem, 1.193rem + 0.56vw, 1.699rem);
+  font-weight: 750;
+}
+.chess-game-end-dialog p {
+  margin: 0 0 20px;
+  color: inherit;
+  font-size: 1.063rem;
+}
+.chess-game-end-bot {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 20px;
+}
+.chess-game-end-portrait {
+  flex: 0 0 112px;
+  min-height: 112px;
+  background: var(--gold) center bottom / contain no-repeat;
+}
+.chess-game-end-message {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding: 12px 16px;
+  background: #fff8e8;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.chess-game-end-dialog button {
+  min-height: 48px;
+  border: 0;
+  padding: 8px 16px;
+  background: #482a80;
+  color: #fff8e8;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.chess-game-end-dialog .chess-game-end-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  background: none;
+  font-family: var(--font-text);
+  font-size: 32px;
+  line-height: 1;
+}
+.chess-game-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chess-game-end-actions button {
+  flex: 1 1 45%;
+  min-height: 56px;
+}
+.chess-game-end-actions [data-end-action="revenge"] {
+  background: var(--gold);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .chess-game-end-dialog button:hover {
+    background: #50328c;
+  }
+  .chess-game-end-actions [data-end-action="revenge"]:hover {
+    background: #ffd85c;
+  }
+}
+.chess-game-end-analysis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.chess-game-end-analysis span {
+  flex: 1 1 100%;
+}
+.chess-game-end-analysis button {
+  flex: 1;
+}
+
+/* Écran d'ordinateur bas : « Nouvelle partie » reste visible. */
+@media (min-width: 901px) and (max-height: 760px) {
+  .chess-intro p {
+    display: none;
+  }
+  .chess-bot-grid {
+    height: 164px;
+  }
+}
+/* Panneaux empilés : on choisit l'adversaire avant de voir l'échiquier. ------- */
+@media (max-width: 900px), (max-height: 500px) {
+  .chess-arena {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 16px;
+  }
+  .chess-board-panel,
+  .chess-side-panel.is-game-started {
+    grid-row: auto;
+    width: 100%;
+    max-width: 704px;
+    margin-inline: auto;
+  }
+  .chess-side-panel:not(.is-game-started) {
+    order: 0;
+    min-height: 400px; /* place gardée le temps que echecs.js le remplisse */
+  }
+  .chess-board-panel {
+    order: 1;
+  }
+  .chess-side-panel.is-game-started {
+    order: 2;
+  }
+  .chess-moves-list {
+    max-height: 260px;
+  }
+}
+@media (max-width: 560px) {
+  .chess-band {
+    padding-top: calc(var(--header-h) + 16px);
+  }
+  .chess-intro h1 {
+    margin-bottom: 8px;
+    font-size: clamp(1.553rem, 0.799rem + 3.10vw, 1.882rem);
+  }
+  .chess-intro p {
+    font-size: 1rem;
+  }
+  .chess-bot-message {
+    padding: 10px 14px;
+    font-size: 1rem;
+  }
+  .chess-bot-grid {
+    gap: 4px;
+    height: 164px;
+  }
+  /* La force sous le nom. */
+  .chess-option-avatar {
+    bottom: 48px;
+  }
+  .chess-bot-option strong,
+  .chess-bot-option small {
+    flex: 1 1 100%;
+    height: 24px;
+    padding: 0 6px;
+    line-height: 26px;
+  }
+  .chess-bot-option small {
+    font-size: 0.875rem;
+    font-stretch: 84%;
+    line-height: 20px;
+  }
+  .chess-bot-option.is-selected strong {
+    font-stretch: 84%;
+  }
+  .chess-board-shell {
+    padding-left: 18px;
+  }
+  .chess-player {
+    padding-left: 18px;
+  }
+  .chess-files {
+    left: 25px;
+  }
+  .chess-ranks {
+    left: 2px;
+  }
+  /* Partie en cours ou finie : l'échiquier prend presque toute la largeur. */
+  .chess-page.is-game-started .chess-arena {
+    width: calc(100% - 16px);
+  }
+}
+/* Téléphone couché : échiquier à gauche, à la hauteur de l'écran ; joueurs
+   et commandes à droite. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .chess-page.is-game-started .chess-band {
+    padding-block: calc(var(--header-h) + 8px) 8px;
+  }
+  .chess-board-panel {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 18px;
+    max-width: none;
+  }
+  /* Largeur = hauteur (bandeau des lettres compris) : écran moins 40 px. */
+  .chess-board-shell {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    width: calc(100vh - 40px);
+    width: calc(100dvh - 40px);
+  }
+  .chess-player {
+    grid-column: 2;
+    padding-left: 0;
+  }
+  .chess-player-top {
+    grid-row: 1;
+  }
+  .chess-board-footer {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+  }
+  .chess-player-bottom {
+    grid-row: 3;
+  }
+  /* Fin de partie centrée sur l'écran, sans le portrait décoratif. */
+  .chess-game-end-modal {
+    position: fixed;
+    padding: 8px;
+  }
+  .chess-game-end-portrait {
+    display: none;
+  }
+  .chess-game-end-dialog {
+    padding: 14px 18px;
+  }
+  .chess-game-end-dialog h2 {
+    font-size: 1.14rem;
+  }
+  .chess-game-end-dialog p,
+  .chess-game-end-bot {
+    margin-bottom: 10px;
+  }
+  .chess-game-end-analysis {
+    margin-top: 8px;
+  }
+  .chess-game-end-analysis span {
+    flex-basis: auto;
+  }
+}

@@ -1,12 +1,3 @@
-// Ce qui est déjà à l'écran au chargement s'affiche sans fondu : mesuré
-// avant d'ajouter .js (qui masque le reste), sinon la transition se joue.
-// Tout devient de toute façon visible au bout de 2,5 s (vieux téléphones où
-// l'observateur se déclenche mal) : jamais de bouton caché.
-const revealTargets = document.querySelectorAll(".reveal, .reveal-stagger");
-revealTargets.forEach((el) => {
-  if (el.getBoundingClientRect().top < window.innerHeight)
-    el.classList.add("is-visible");
-});
 document.documentElement.classList.add("js");
 
 const toggle = document.querySelector(".menu-toggle");
@@ -93,44 +84,6 @@ document.addEventListener("click", (event) => {
 const wideMenu = matchMedia("(min-width: 761px)");
 if (wideMenu.addEventListener) wideMenu.addEventListener("change", () => closeMenu());
 else wideMenu.addListener(() => closeMenu());
-
-// Révélation au scroll : les sections apparaissent en douceur à leur entrée
-// dans le champ de vision plutôt que d'être toutes visibles d'un bloc au
-// chargement. Le CSS ne cache ces éléments (opacity:0) que sous .js — sans
-// JavaScript ou sans IntersectionObserver, tout reste visible d'emblée.
-// Le marquage de ce qui est déjà à l'écran se fait tout en haut, avant .js.
-setTimeout(() => {
-  revealTargets.forEach((el) => el.classList.add("is-visible"));
-}, 2500);
-if (revealTargets.length && "IntersectionObserver" in window) {
-  const revealObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add("is-visible");
-        revealObserver.unobserve(entry.target);
-      }
-    },
-    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
-  );
-  revealTargets.forEach((el) => revealObserver.observe(el));
-}
-
-// Cartes « projecteur » : un halo suit le pointeur (voir .spot dans le CSS).
-// Souris seulement ; sur écran tactile, rien ne change.
-if (matchMedia("(hover: hover)").matches) {
-  const cards = document.querySelectorAll(
-    ".home-pillar, .home-play, .home-event, .pillar, .crew-card, .board-grid li, .asso-wei, .lx-game, .lx-steps li",
-  );
-  for (const card of cards) {
-    card.classList.add("spot");
-    card.addEventListener("pointermove", (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      card.style.setProperty("--my", `${e.clientY - r.top}px`);
-    });
-  }
-}
 
 // Parties de coinche en cours (accueil, ludothèque), lues sur le serveur de
 // jeu ; rien ne s'affiche s'il ne répond pas (fichiers ouverts en local).
@@ -295,6 +248,47 @@ for (const btn of document.querySelectorAll("[data-copy]")) {
       btn.classList.remove("is-done");
     }, 2000);
   });
+}
+
+// Mouvement des pages vitrines (styles.css), jamais autour d'un jeu.
+if (
+  window.IntersectionObserver &&
+  Element.prototype.animate &&
+  matchMedia("(prefers-reduced-motion: no-preference)").matches &&
+  !document.querySelector("#game-view, [data-invaders], .chess-band, .ec-page, .qc-page, .mq-regles, .legal")
+) {
+  // Titres : chacun sort de sa ligne à son arrivée à l'écran.
+  const entre = new IntersectionObserver(
+    (vus) => {
+      for (const vu of vus) {
+        if (!vu.isIntersecting && vu.boundingClientRect.top > 0) continue;
+        entre.unobserve(vu.target);
+        vu.target.classList.remove("rv");
+        if (!vu.isIntersecting) continue; // déjà dépassé : en place, sans geste
+        vu.target.animate(
+          [
+            { transform: "translateY(105%)", clipPath: "inset(-10% -5% 115% -5%)" },
+            { transform: "none", clipPath: "inset(-10% -5% -10% -5%)" },
+          ],
+          { duration: 750, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+        );
+      }
+    },
+    { rootMargin: "0px 0px -10% 0px" },
+  );
+  for (const titre of document.querySelectorAll("main h2, .footer-inner > p")) {
+    if (titre.getBoundingClientRect().top < innerHeight) continue;
+    titre.classList.add("rv");
+    entre.observe(titre);
+  }
+  // Molette adoucie. Au doigt, le défilement du téléphone reste le sien.
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const lenis = document.createElement("script");
+    lenis.src = "/assets/js/lenis.min.js";
+    lenis.onload = () =>
+      new Lenis({ autoRaf: true, anchors: true, prevent: (el) => el.matches("dialog, textarea") });
+    document.head.append(lenis);
+  }
 }
 
 // Hors ligne : la coinche contre l'ordinateur et les pages déjà vues (sw.js).

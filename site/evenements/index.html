@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="vitrine">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0c0914" />
+    <meta name="theme-color" content="#180a2e" />
     <script src="/assets/js/lang.js"></script>
     <meta
       name="description"
@@ -42,279 +42,8 @@
     <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="../assets/css/styles.css" />
+    <link rel="stylesheet" href="../assets/css/evenements.css" />
     <script src="../assets/js/main.js" defer></script>
-    <style>
-      .event-carousel {
-        position: relative;
-        overflow: hidden;
-        aspect-ratio: 3 / 2;
-        margin-bottom: 16px;
-        border-radius: 12px;
-        background: #181127;
-      }
-      .event-carousel img {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        opacity: 0;
-        transform: scale(1.04);
-        transition:
-          opacity 0.9s ease 0.9s,
-          transform 0.9s ease 0.9s;
-      }
-      .event-carousel img.is-active {
-        z-index: 2;
-        opacity: 1;
-        transform: scale(1);
-        transition:
-          opacity 0.9s ease,
-          transform 4.9s ease-out;
-      }
-      .event-carousel img.is-leaving {
-        z-index: 1;
-      }
-      .event-carousel-dots {
-        position: absolute;
-        z-index: 3; /* au-dessus de la photo active (z-index 2) */
-        bottom: 0;
-        left: 0;
-        right: 0;
-        display: flex;
-        justify-content: center;
-        padding-top: 28px;
-        background: linear-gradient(transparent, #0c0914cc);
-        pointer-events: none; /* le voile laisse passer le toucher vers la photo */
-      }
-      .event-carousel-dots button {
-        /* point de 8px, zone tactile de 40px */
-        width: 40px;
-        height: 40px;
-        min-height: 40px;
-        padding: 16px;
-        border: 0;
-        border-radius: 50%;
-        background: #f7f4fc content-box;
-        opacity: 0.8;
-        cursor: pointer;
-        pointer-events: auto;
-      }
-      .event-carousel-dots button.is-active {
-        background-color: #f4c600;
-        opacity: 1;
-      }
-      .event-carousel-arrow {
-        position: absolute;
-        top: 0;
-        z-index: 2;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 14%;
-        height: 100%;
-        min-height: 0;
-        padding: 0;
-        border: 0;
-        border-radius: 0;
-        color: #fff;
-        font-size: 32px;
-        line-height: 1;
-        opacity: 0;
-        cursor: pointer;
-        transition:
-          opacity 0.35s ease,
-          background 0.2s ease;
-      }
-      .event-carousel-arrow--previous,
-      .event-carousel-arrow--next {
-        background: transparent;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-      }
-      .event-carousel-arrow--previous {
-        justify-content: flex-start;
-        padding-left: 12px;
-      }
-      .event-carousel-arrow--next {
-        justify-content: flex-end;
-        padding-right: 12px;
-      }
-      .event-carousel:hover .event-carousel-arrow,
-      .event-carousel-arrow:focus-visible {
-        opacity: 0.65;
-      }
-      .event-carousel-arrow--previous:hover,
-      .event-carousel-arrow--next:hover {
-        background: transparent;
-        opacity: 1;
-      }
-      .event-carousel-arrow--previous {
-        left: 0;
-      }
-      .event-carousel-arrow--next {
-        right: 0;
-      }
-      /* Au doigt : on glisse la photo ; les flèches invisibles prenaient
-         les bords de l'image et changeaient de photo au lieu de l'ouvrir. */
-      .event-carousel {
-        touch-action: pan-y;
-      }
-      @media (hover: none) {
-        .event-carousel-arrow {
-          display: none;
-        }
-      }
-      .highlight-grid .is-wide {
-        grid-column: 1 / -1;
-      }
-      .extra-card {
-        display: grid;
-        grid-template-columns: 1fr 2fr;
-        gap: 32px;
-        align-items: center;
-      }
-      .extra-mosaic {
-        display: grid;
-        grid-template-columns: 2fr 1fr 1fr;
-        grid-template-rows: repeat(2, 150px);
-        gap: 10px;
-      }
-      .extra-mosaic img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        border-radius: 8px;
-      }
-      .extra-mosaic img:first-child {
-        grid-row: span 2;
-      }
-      /* Frise : un rail vertical, un point par événement. */
-      .year-list {
-        position: relative;
-        list-style: none;
-        margin: 0;
-        padding: 0;
-      }
-      .year-list::before {
-        content: "";
-        position: absolute;
-        left: 178px;
-        top: 8px;
-        bottom: 8px;
-        width: 2px;
-        background: linear-gradient(var(--gold), #7f5cff 60%, transparent);
-      }
-      .year-list li {
-        position: relative;
-        display: grid;
-        grid-template-columns: 170px 1fr;
-        gap: 44px;
-        align-items: center;
-        padding: 16px 0;
-      }
-      .year-list li::before {
-        content: "";
-        position: absolute;
-        left: 173px;
-        top: 50%;
-        width: 12px;
-        height: 12px;
-        margin-top: -6px;
-        border-radius: 50%;
-        background: var(--bg);
-        border: 2px solid var(--gold);
-        box-shadow: 0 0 0 4px #f4c60026;
-      }
-      .year-list li > div,
-      .year-list li > p {
-        padding: 14px 18px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        background: #120d1d;
-      }
-      .year-list time {
-        color: var(--gold);
-        font-family: Consolas, "Courier New", monospace;
-        font-size: 12px;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-      }
-      .year-list b {
-        display: block;
-        font-size: 17px;
-        margin-bottom: 4px;
-      }
-      .year-list span {
-        color: var(--muted);
-        font-size: 0.9375rem;
-      }
-      @media (max-width: 760px) {
-        .year-list::before {
-          left: 5px;
-        }
-        .year-list li {
-          grid-template-columns: 1fr;
-          gap: 8px;
-          padding-left: 26px;
-        }
-        .year-list li::before {
-          left: 0;
-          top: 22px;
-        }
-        .year-list time {
-          grid-column: 1 / -1;
-        }
-        .year-list li > div,
-        .year-list li > p {
-          padding: 0;
-          border: 0;
-          background: none;
-        }
-        .extra-card {
-          grid-template-columns: 1fr;
-          gap: 18px;
-        }
-        .extra-mosaic {
-          grid-template-columns: 1fr 1fr;
-          grid-template-rows: 180px repeat(2, 110px);
-        }
-        .extra-mosaic img:first-child {
-          grid-row: auto;
-          grid-column: span 2;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .event-carousel img {
-          transition: none;
-        }
-      }
-      /* Appel final vers Instagram */
-      .ev-next {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 24px 40px;
-        margin-top: 76px;
-        padding: 40px 44px;
-        border: 1px solid #f4c60033;
-        border-radius: 18px;
-        background: #120d1d;
-      }
-      .ev-next h2 {
-        margin-bottom: 10px;
-      }
-      .ev-next p {
-        max-width: 520px;
-        margin: 0;
-      }
-      @media (max-width: 760px) {
-        .ev-next {
-          padding: 28px 22px;
-        }
-      }
-    </style>
   </head>
   <body>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -350,318 +79,140 @@
 
       </div>
     </header>
-    <main id="contenu" class="container">
-      <section class="page-intro">
-        <h1>
-          Au-delà des jeux…<br /><span>des moments merveilleux.</span>
-        </h1>
-        <p>Retrouve tous les événements organisés par SCEPI.</p>
+    <main id="contenu">
+      <section class="band is-orange ev-hero">
+        <div class="container">
+          <h1>Au-delà des jeux… <span>des moments merveilleux.</span></h1>
+          <p>Retrouve tous les événements organisés par SCEPI.</p>
+        </div>
       </section>
-      <article class="event-banner reveal">
-        <div>
-          <h2>L’ESCP Poker<br />Championship.</h2>
+
+      <!-- À la une : le tournoi de poker -->
+      <article class="ev-une panneau">
+        <img src="../assets/images/events/poker_baniere.JPG" alt="Piles de jetons jaunes, noirs, verts et rouges sur un tapis de poker violet" width="1920" height="1278" />
+        <div class="band is-gold">
+          <h2>L’ESCP Poker Championship.</h2>
           <p>
-            Un tournoi de Texas Hold’em en 3 phases (qualifications,
-            demi-finale, finale), gratuit, plus de 1000€ de lots, financé par la
-            CVEC et encadré par une charte de jeu responsable coécrite avec
-            l’Autorité Nationale des Jeux.
+            Un tournoi de Texas Hold’em en 3 phases (qualifications, demi-finale, finale), gratuit, plus de 1000€ de lots, financé par la CVEC et encadré par une charte de jeu responsable coécrite avec l’Autorité Nationale des Jeux.
           </p>
-          <span class="pill">Prochaine édition à venir</span>
+          <strong>Prochaine édition à venir</strong>
         </div>
       </article>
-      <section class="section">
-        <div class="section-heading">
-          <div>
-            <h2>Ce qui a déjà fait vivre l’asso.</h2>
+
+      <!-- Les histoires : une photo d'abord, jamais deux fois à la même taille -->
+      <section class="ev-histoires" aria-labelledby="titre-histoires">
+        <h2 class="container" id="titre-histoires">Ce qui a déjà fait vivre l’asso.</h2>
+
+        <article class="ev-poker">
+          <div class="event-carousel" data-carousel aria-label="Photos de l’ESCP Poker Championship">
+            <img class="is-active" src="../assets/images/events/Poker%20Championship/poker_2.jpg" alt="Participants autour d’une table de poker" loading="lazy" />
+            <img src="../assets/images/events/Poker%20Championship/poker_1.jpg" alt="Un joueur range ses jetons pendant l’ESCP Poker Championship" loading="lazy" />
+            <img src="../assets/images/events/Poker%20Championship/poker_3.jpg" alt="Deux joueurs réfléchissent devant les cartes du tableau" loading="lazy" />
+            <img src="../assets/images/events/Poker%20Championship/poker_4.jpg" alt="Table de poker vue de haut pendant le tournoi" loading="lazy" />
+            <div class="event-carousel-dots" aria-label="Choisir une photo"></div>
           </div>
-        </div>
-        <div class="crew-grid highlight-grid reveal-stagger">
-          <article class="crew-card">
-            <div
-              class="event-carousel"
-              data-carousel
-              aria-label="Photos de l’ESCP Poker Championship"
-            >
-              <img
-                class="is-active"
-                src="../assets/images/events/Poker%20Championship/poker_1.jpg"
-                alt="Table de poker pendant l’ESCP Poker Championship"
-              /><img
-                src="../assets/images/events/Poker%20Championship/poker_2.jpg"
-                alt="Participants autour d’une table de poker"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/Poker%20Championship/poker_3.jpg"
-                alt="Ambiance du tournoi de poker"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/Poker%20Championship/poker_4.jpg"
-                alt="Table de poker pendant le tournoi"
-                loading="lazy"
-              />
-              <div
-                class="event-carousel-dots"
-                aria-label="Choisir une photo"
-              ></div>
-            </div>
+          <div>
             <h3>ESCP Poker Championship</h3>
             <p>
-              Notre tournoi phare en 3 phases — qualifications, demi-finale,
-              finale — plus de 100 participants.
+              Notre tournoi phare en 3 phases — qualifications, demi-finale, finale — plus de 100 participants.
             </p>
-          </article>
-          <article class="crew-card">
-            <div
-              class="event-carousel"
-              data-carousel
-              aria-label="Photos du Week-End Intergé Mai 2026"
-            >
-              <img
-                class="is-active"
-                src="../assets/images/events/WEI/wei_1.JPG"
-                alt="Week-End Intergé Mai 2026, photo 1"
-              /><img
-                src="../assets/images/events/WEI/wei_2.JPG"
-                alt="Week-End Intergé Mai 2026, photo 2"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/WEI/wei_3.JPG"
-                alt="Week-End Intergé Mai 2026, photo 3"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/WEI/wei_4.JPG"
-                alt="Week-End Intergé Mai 2026, photo 4"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/WEI/wei_5.JPG"
-                alt="Week-End Intergé Mai 2026, photo 5"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/WEI/wei_6.JPG"
-                alt="Week-End Intergé Mai 2026, photo 6"
-                loading="lazy"
-              />
-              <div
-                class="event-carousel-dots"
-                aria-label="Choisir une photo"
-              ></div>
-            </div>
-            <h3>Week-End Intergé Mai 2026</h3>
+          </div>
+        </article>
+
+        <article class="band is-amber ev-weekend" id="week-end">
+          <div>
+            <h3>Week-End Intergé <span>Mai 2026</span></h3>
             <p>Bons moments passés ensemble avec les anciens de SCEPI</p>
-          </article>
-          <article class="crew-card">
-            <div
-              class="event-carousel"
-              data-carousel
-              aria-label="Photos du Nintendo Career Fair"
-            >
-              <img
-                class="is-active"
-                src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_1.jpeg"
-                alt="Nintendo Career Fair, photo 1"
-              /><img
-                src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_2.jpeg"
-                alt="Nintendo Career Fair, photo 2"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_3.jpg"
-                alt="Nintendo Career Fair, photo 3"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_4.jpg"
-                alt="Nintendo Career Fair, photo 4"
-                loading="lazy"
-              />
-              <div
-                class="event-carousel-dots"
-                aria-label="Choisir une photo"
-              ></div>
-            </div>
+          </div>
+          <div class="event-carousel" data-carousel aria-label="Photos du Week-End Intergé Mai 2026">
+            <img class="is-active" src="../assets/images/events/WEI/wei_4.JPG" alt="Partie de poker en plein air, sous un abri en bois" loading="lazy" />
+            <img src="../assets/images/events/WEI/wei_1.JPG" alt="Deux membres forment une arche avec leurs bras dans une cuisine carrelée de jaune" loading="lazy" />
+            <img src="../assets/images/events/WEI/wei_2.JPG" alt="Partie de cartes assis par terre" loading="lazy" />
+            <img src="../assets/images/events/WEI/wei_5.JPG" alt="Partie de Monopoly autour d’une table fleurie" loading="lazy" />
+            <img src="../assets/images/events/WEI/wei_6.JPG" alt="Huit membres debout autour d’une table, gobelets à la main" loading="lazy" />
+            <div class="event-carousel-dots" aria-label="Choisir une photo"></div>
+          </div>
+        </article>
+
+        <div class="ev-duo">
+          <article>
+            <div class="event-carousel" data-carousel aria-label="Photos du Nintendo Career Fair">
+            <img class="is-active" src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_1.jpeg" alt="Deux personnes discutent sur le stand Nintendo, devant des affiches de jeux" loading="lazy" />
+            <img src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_2.jpeg" alt="Trois étudiants jouent à Mario Kart sur le stand" loading="lazy" />
+            <img src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_3.jpg" alt="Deux joueurs choisissent leur personnage et leur kart" loading="lazy" />
+            <img src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_4.jpg" alt="Joueurs assis face aux écrans du stand" loading="lazy" />
+            <div class="event-carousel-dots" aria-label="Choisir une photo"></div>
+          </div>
             <h3>Stand Nintendo</h3>
             <p>Bornes de jeu et rencontres sur le Career Fair de l’ESCP.</p>
           </article>
-          <article class="crew-card">
-            <div
-              class="event-carousel"
-              data-carousel
-              aria-label="Photos du laser tag d’octobre 2025"
-            >
-              <img
-                class="is-active"
-                src="../assets/images/events/Laser%20tag/lasertag_1.jpg"
-                alt="Photo de groupe des joueurs de laser tag"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/Laser%20tag/lasertag_2.jpg"
-                alt="Joueur à l’affût derrière un mur gonflable"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/Laser%20tag/lasertag_3.jpg"
-                alt="Joueur visant à travers une fenêtre du décor"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/Laser%20tag/lasertag_4.jpg"
-                alt="Partie de laser tag dans un couloir du campus"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/Laser%20tag/lasertag_5.jpg"
-                alt="Partie de laser tag dans la pénombre"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/Laser%20tag/lasertag_6.jpg"
-                alt="Distribution de l’équipement de laser tag"
-                loading="lazy"
-              />
-              <div
-                class="event-carousel-dots"
-                aria-label="Choisir une photo"
-              ></div>
-            </div>
+          <article>
+            <div class="event-carousel" data-carousel aria-label="Photos du laser tag d’octobre 2025">
+            <img class="is-active" src="../assets/images/events/Laser%20tag/lasertag_1.jpg" alt="Photo de groupe des joueurs de laser tag" loading="lazy" />
+            <img src="../assets/images/events/Laser%20tag/lasertag_2.jpg" alt="Joueur à l’affût derrière un mur gonflable" loading="lazy" />
+            <img src="../assets/images/events/Laser%20tag/lasertag_3.jpg" alt="Joueur visant à travers une fenêtre du décor" loading="lazy" />
+            <img src="../assets/images/events/Laser%20tag/lasertag_4.jpg" alt="Partie de laser tag dans un couloir du campus" loading="lazy" />
+            <img src="../assets/images/events/Laser%20tag/lasertag_5.jpg" alt="Partie de laser tag dans la pénombre" loading="lazy" />
+            <img src="../assets/images/events/Laser%20tag/lasertag_6.jpg" alt="Distribution de l’équipement de laser tag" loading="lazy" />
+            <div class="event-carousel-dots" aria-label="Choisir une photo"></div>
+          </div>
             <h3>Laser tag à Champerret</h3>
-            <p>
-              Le campus transformé en arène, en octobre 2025, avec la CVEC et
-              l’ESCP.
-            </p>
-          </article>
-          <article class="crew-card is-wide extra-card">
-            <div>
-              <h3>Et bien d’autres activités ensemble</h3>
-              <p>
-                Des soirées jeux sur les quais, des randonnées, des restos à
-                volonté…
-              </p>
-            </div>
-            <div class="extra-mosaic">
-              <img
-                src="../assets/images/events/Extra/extra_1.jpg"
-                alt="Soirée jeux entre membres"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/Extra/extra_2.jpg"
-                alt="Partie de jeu de société"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/Extra/extra_3.jpg"
-                alt="Moment partagé entre membres"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/Extra/extra_4.JPG"
-                alt="Sortie entre membres"
-                loading="lazy"
-              /><img
-                src="../assets/images/events/Extra/extra_5.JPEG"
-                alt="Activité entre membres"
-                loading="lazy"
-              />
-            </div>
+            <p>Le campus transformé en arène, en octobre 2025, avec la CVEC et l’ESCP.</p>
           </article>
         </div>
+
+        <article class="ev-extra">
+          <div class="container">
+            <h3>Et bien d’autres activités ensemble</h3>
+            <p>Des soirées jeux sur les quais, des randonnées, des restos à volonté…</p>
+          </div>
+          <div class="extra-mosaic">
+            <img src="../assets/images/events/Extra/extra_2.jpg" alt="Partie de jeu de société autour d’une grande table en bois" width="900" height="600" loading="lazy" />
+            <img src="../assets/images/events/Extra/extra_3.jpg" alt="Repas entre membres au fast-food" width="900" height="600" loading="lazy" />
+            <img src="../assets/images/events/Extra/extra_1.jpg" alt="Randonnée en forêt, en file sur un sentier" width="900" height="600" loading="lazy" />
+            <img src="../assets/images/events/Extra/extra_5.JPEG" alt="Groupes assis par terre en plein air, vus de haut" width="900" height="600" loading="lazy" />
+            <img src="../assets/images/events/Extra/extra_4.JPG" alt="Six personnes posent devant un mur de logos ESCP" width="900" height="600" loading="lazy" />
+          </div>
+        </article>
       </section>
-      <section class="section year reveal" aria-labelledby="year-title">
-        <div class="section-heading">
-          <div>
-            <h2 id="year-title">SCEPI, événement par événement.</h2>
+
+      <!-- La chronologie : une bande par année -->
+      <section class="ev-annees" aria-labelledby="year-title">
+        <h2 class="container" id="year-title">SCEPI, événement par événement.</h2>
+        <div class="band is-deep">
+          <div class="container">
+            <h3>2025</h3>
+            <ol class="year-list">
+            <li><time>Mars – avril 2025</time><b>Tournoi d’échecs inter-campus</b><span>Les campus de l’ESCP face à face sur l’échiquier.</span></li>
+            <li><time>Octobre 2025</time><b>Laser tag à Champerret</b><span>Une arène gonflable au cœur du campus, avec la CVEC et l’ESCP.</span></li>
+            <li><time>Fin novembre 2025</time><b>WEI de Noël</b><span>Un week-end entre membres avant les fêtes.</span></li>
+            <li><time>Fin 2025</time><b>Asso la plus indispensable de l’ESCP</b><span>Les étudiants nous élisent Essential Society.</span></li>
+            </ol>
           </div>
         </div>
-        <ol class="year-list">
-          <li>
-            <time>Mars – avril 2025</time>
-            <div>
-              <b>Tournoi d’échecs inter-campus</b
-              ><span>Les campus de l’ESCP face à face sur l’échiquier.</span>
-            </div>
-          </li>
-          <li>
-            <time>Octobre 2025</time>
-            <div>
-              <b>Laser tag à Champerret</b
-              ><span
-                >Une arène gonflable au cœur du campus, avec la CVEC et
-                l’ESCP.</span
-              >
-            </div>
-          </li>
-          <li>
-            <time>Fin novembre 2025</time>
-            <div>
-              <b>WEI de Noël</b
-              ><span>Un week-end entre membres avant les fêtes.</span>
-            </div>
-          </li>
-          <li>
-            <time>Fin 2025</time>
-            <div>
-              <b>Asso la plus indispensable de l’ESCP</b
-              ><span>Les étudiants nous élisent Essential Society.</span>
-            </div>
-          </li>
-          <li>
-            <time>Janvier 2026</time>
-            <div>
-              <b>Stand Nintendo au Career Fair</b
-              ><span
-                >Switch 2 en libre accès et mise en relation avec la start-up
-                BetterWorld.</span
-              >
-            </div>
-          </li>
-          <li>
-            <time>Mars 2026</time>
-            <div>
-              <b>Conférence jeu responsable</b
-              ><span>45 participants, avec l’Autorité Nationale des Jeux.</span>
-            </div>
-          </li>
-          <li>
-            <time>Mars – avril 2026</time>
-            <div>
-              <b>ESCP Poker Championship</b
-              ><span>Six soirées et 104 joueurs, jusqu’à la finale.</span>
-            </div>
-          </li>
-          <li>
-            <time>Mai 2026</time>
-            <div>
-              <b>Week-end intergé</b
-              ><span
-                >20 anciens et 15 nouveaux réunis le week-end du 1er mai.</span
-              >
-            </div>
-          </li>
-          <li>
-            <time>Juin 2026</time>
-            <div>
-              <b>La Switch aux oraux</b
-              ><span
-                >Prêtée au BDE pour détendre les admissibles pendant
-                l’ACA.</span
-              >
-            </div>
-          </li>
-          <li>
-            <time>Septembre 2026</time>
-            <div>
-              <b>Tente jeux au SMAQ</b
-              ><span>Au week-end d’intégration de tous les prémasters.</span>
-            </div>
-          </li>
-        </ol>
+        <div class="band is-orange">
+          <div class="container">
+            <h3>2026</h3>
+            <ol class="year-list">
+            <li><time>Janvier 2026</time><b>Stand Nintendo au Career Fair</b><span>Switch 2 en libre accès et mise en relation avec la start-up BetterWorld.</span></li>
+            <li><time>Mars 2026</time><b>Conférence jeu responsable</b><span>45 participants, avec l’Autorité Nationale des Jeux.</span></li>
+            <li><time>Mars – avril 2026</time><b>ESCP Poker Championship</b><span>Six soirées et 104 joueurs, jusqu’à la finale.</span></li>
+            <li><time>Mai 2026</time><b>Week-end intergé</b><span>20 anciens et 15 nouveaux réunis le week-end du 1er mai.</span></li>
+            <li><time>Juin 2026</time><b>La Switch aux oraux</b><span>Prêtée au BDE pour détendre les admissibles pendant l’ACA.</span></li>
+            <li><time>Septembre 2026</time><b>Tente jeux au SMAQ</b><span>Au week-end d’intégration de tous les prémasters.</span></li>
+            </ol>
+          </div>
+        </div>
       </section>
-      <section class="ev-next reveal">
-        <div>
+
+      <section class="band is-gold ev-suite">
+        <div class="container">
           <h2>Ne manque pas le prochain.</h2>
           <p>
-            Tournois, soirées jeux, sorties : chaque événement est annoncé en
-            premier sur Instagram.
+            Tournois, soirées jeux, sorties : chaque événement est annoncé en premier sur Instagram.
           </p>
+          <a class="button primary" href="https://www.instagram.com/scepinvaders/?hl=fr" target="_blank" rel="noopener">Suivre @scepinvaders</a>
         </div>
-        <a
-          class="button primary"
-          href="https://www.instagram.com/scepinvaders/?hl=fr"
-          target="_blank"
-          rel="noopener"
-          >Suivre @scepinvaders <span aria-hidden="true">↗</span></a
-        >
       </section>
     </main>
     <footer class="footer">

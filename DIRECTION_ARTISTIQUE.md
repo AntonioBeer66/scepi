@@ -1,4 +1,4 @@
-# SCEP Invaders — Direction artistique
+# SCEP Invaders : direction artistique
 
 Ce document décrit le site tel qu'il est et les règles pour le faire évoluer
 sans le dénaturer. Les valeurs viennent de `site/assets/css/styles.css` ; en
@@ -6,193 +6,138 @@ cas d'écart, c'est le CSS qui a raison et ce document qu'il faut corriger.
 
 ## L'idée en une phrase
 
-Le club de jeux de l'ESCP, vu comme une borne d'arcade dans l'espace : fond
-nuit violette, or des lauriers de l'emblème, envahisseurs en pixels — mais
-une interface d'aujourd'hui, aérée, qui se lit avant de se regarder.
+**Les bandes.** L'emblème est un envahisseur violet posé sur des bandes
+franches, de l'or à la brique. Le site est construit pareil : des aplats
+empilés, sans fondu ni halo, et **un seul grand aplat vif par écran**.
 
-Le jeu se voit dans les **emblèmes, les envahisseurs pixelisés, la lumière
-dorée et les cartes** ; jamais dans des effets qui gênent la lecture (texte
-en police pixel, néons partout, faux terminal).
+- **Pages vitrines et légales** (`<html class="vitrine">`) : fond violet nuit
+  (`#180A2E`). La couleur vit dans des panneaux arrondis, un cran plus clairs,
+  sur 1 240 px au plus. Le fond crème a été essayé et écarté : trop clair.
+- **Jeux et page 404** : fond violet, bandes bord à bord.
+
+C'est aussi l'histoire de la borne de 1978 : un écran en noir et blanc,
+coloré par des bandes de cellophane collées dessus. Un envahisseur prend la
+couleur de la bande qu'il traverse.
 
 ## Couleurs
 
-Fond sombre partout. L'or est la couleur de l'action ; le vert n'appartient
-qu'à la coinche ; le violet clair sert de troisième ton, avec parcimonie.
-
 | Jeton | Valeur | Rôle |
 | --- | --- | --- |
-| `--bg` | `#0C0914` | Fond de page, nuit violette presque noire |
-| `--surface` | `#181127` | Panneaux (règles, échecs, partie) |
-| carte | `#120D1D` | Cartes de contenu et blocs de l'accueil |
-| `--brand` | `#281747` | Grands aplats violets, rappel de l'emblème |
-| `--gold` | `#F4C600` | Bouton principal, page active, repères, dates |
-| `--text` | `#F7F4FC` | Titres et texte important |
-| `--muted` | `#BDB5CD` | Paragraphes, légendes |
-| `--line` | `#FFFFFF19` | Filets et bordures |
-| `--green` | `#39FF14` | Coinche uniquement (accent, « à toi », score de ton équipe) |
-| violet clair | `#A98BFF` | Troisième ton des pictogrammes, avec l'or et le vert |
+| `--gold` | `#F6C62C` | Première bande, action principale sur fond violet, rubrique active |
+| `--amber` | `#EEB02C` | Deuxième bande |
+| `--ochre` | `#E59A2E` | Troisième bande |
+| `--orange` | `#DA7A2C` | Quatrième bande |
+| `--rust` | `#CB5730` | Cinquième bande |
+| `--brick` | `#B43C2E` | Dernière bande |
+| `--bg` / `--ink` | `#24123f` | Fond des pages de jeu, panneaux des pages vitrines ; encre sur l'or, l'ocre et l'orange |
+| `--deep` | `#180a2e` | En-tête, pied, écran de borne ; fond des pages vitrines, où `--deep` vaut `#24123f` |
+| `--surface` | `#351C63` | Champs, boutons secondaires, panneaux |
+| `--text` | `#FFF8E8` | Texte sur violet et sur brique |
+| `--muted` | `#CABDE3` | Texte secondaire sur violet |
+| `--green` | `#74E39B` | Coinche seulement ; tapis `#0F5A3E` |
+| lilas | `#B9A2F3` | Échecs seulement, encre violette dessus |
 
-- **Une seule action en or par zone.** Les actions secondaires sont des
-  boutons à contour.
-- **Texte sombre sur l'or et sur le vert** (`#181127`, `#241A00`).
-- **Rouge** réservé aux couleurs des cartes (`#FF6B6B` sur fond sombre) et
-  aux actions risquées (abandonner, quitter).
-- L'ambre envisagé au départ n'est pas utilisé : ne pas l'introduire sans
-  raison.
+- Les couleurs des bandes viennent de l'emblème, un peu adoucies, dans son ordre.
+- `.is-amber`, `.is-ochre` et `.is-orange` posent un fond `--surface`.
+- Une bande se pose avec `.band` et `.is-gold`, `.is-amber`, `.is-ochre`,
+  `.is-orange`, `.is-brick` ou `.is-deep`. Elle redéfinit `--text`, `--muted`,
+  `--line` et `--focus` : ce qu'on met dedans reste lisible.
+- Encre violette de l'or à l'orange, crème sur la rouille et la brique.
+  Contraste d'au moins 4,5:1 (3:1 pour les grands titres).
+- Rouge des cartes et des actions risquées : inchangé dans les jeux.
 
 ## Typographie
 
-| Rôle | Police | Réglages |
-| --- | --- | --- |
-| Titres | **Oxanium** 500–800, hébergée dans `assets/fonts/` (SIL OFL) | approche `-0.02em`, interligne serré |
-| Texte | pile système (`system-ui`, `-apple-system`, `Segoe UI`, Roboto) | 16–18 px, interligne 1,6–1,75 |
-| Repères | Consolas / monospace | 11–12 px, capitales, approche `+0.1em` : eyebrows, dates, pied de page |
-
-Échelle :
-
-| Élément | Taille |
+| Rôle | Police |
 | --- | --- |
-| `h1` | `clamp(3rem, 5.4vw, 4.7rem)`, graisse 750, interligne 1,07 |
-| `h2` | `clamp(1.8rem, 3.2vw, 2.8rem)`, interligne 1,15 |
-| `h3` | 1,15 à 1,6 rem selon le bloc |
-| Texte d'introduction | 17–18 px |
+| Titres, boutons, chiffres | **Anybody**, variable en graisse (400-900) et en largeur (50-150 %) |
+| Texte | **Atkinson Hyperlegible Next** 400-800, 16 à 17 px, interligne 1,5 à 1,6 |
 
-- **Tailles en `rem`** sur les pages du site, pour qu'elles suivent le
-  réglage de taille de texte du téléphone. Exception : le HUD de la coinche
-  et l'échiquier restent en `px`, leur mise en page est trop serrée.
-- La deuxième ligne d'un grand titre peut passer en or (vert sur la
-  coinche) : c'est la signature des en-têtes de page. Une seule par page.
-- **Le monospace ne sert jamais à un paragraphe**, seulement à des repères
-  courts.
+Les deux sont hébergées dans `assets/fonts/` (SIL OFL).
+
+- **La largeur est l'outil expressif.** `font-stretch` met deux lignes à la
+  même longueur (SCEP large, INVADERS serré), étire un titre au survol,
+  marque la rubrique active du menu. On joue la largeur avant la taille.
+- **Tailles sages** : grand titre d'accueil 64 px au plus (38 px sur téléphone).
+  Accueil, Jeux et Coinche : titres de section 20 à 34 px, texte 15 px. Les champs
+  gardent 16 px, sinon l'iPhone zoome.
+- **Tables du lobby** : un tapis vert arrondi, une colonne par équipe, une pilule
+  par place. Le bouton ne passe en or que lorsqu'on écrit son pseudo.
+- Pas de monospace, pas de petites capitales espacées, pas de surtitre
+  au-dessus d'un titre.
+- Tailles en `rem` sur les pages ; le HUD de la coinche et l'échiquier
+  restent en `px`.
+
+## Formes
+
+- Pages vitrines : panneaux à coins de 28 px, photos 24 px, champs 12 px.
+  Pages de jeu : coins droits. Boutons en pilule partout.
+- Pas de filet autour d'un panneau, pas de flou, pas de halo.
+- Détails de pixel : les envahisseurs, les abris, les marches de l'aplat d'or.
+- `.stripes` : les cinq bandes en filet, sous l'en-tête et au-dessus du pied.
+  À utiliser rarement ailleurs.
+- La partie de coinche garde ses panneaux arrondis et ses ombres : ils
+  flottent au-dessus d'un tapis.
 
 ## Mise en page
 
-- Conteneur de 1 200 px au plus ; marges de 40 px par côté sur ordinateur,
-  20 px sur téléphone.
-- Espacements en multiples de 8 ; sections séparées de 76 px (48 px sur
-  téléphone).
-- En-tête collant sur fond flouté. Le décor spatial (étoiles, grille, halos)
-  n'existe que sur le premier écran de chaque page et s'efface en
-  descendant.
-- Rayons : 6 px pour les boutons, 12 à 20 px pour les cartes et panneaux,
-  999 px pour les pastilles.
-- **Sur téléphone, les cartes s'effacent** : filets horizontaux et contenu
-  à plat, pas de boîtes empilées (accueil, contact, ludothèque).
-- Points de rupture : 1100, 1000, 900, 760 (téléphone), 640, 560 px ; et
-  500 px de haut pour un téléphone en paysage.
+- `main` n'est pas un conteneur : chaque section porte
+  son `.container` (1 360 px au plus, marges de 40 px, 20 px sur téléphone).
+- Deux sections qui se suivent n'ont jamais la même composition.
+- Chaque page a son ouverture et son ordre de bandes.
+- Le pied de page finit sur une phrase courte, 32 px au plus.
+- Téléphone : le menu ouvert est une pile de bandes.
 
-## Logos et images
+## Images
 
-- L'emblème complet (lauriers, triangle, alien) apparaît dans l'en-tête de
-  chaque page (48–56 px de haut, avec le nom en texte) et en grand sur la
-  page L'asso. Jamais recadré, recoloré, étiré ni posé sur une photo
-  chargée.
-- **Invadachan**, la mascotte, porte l'accueil : en orbite au milieu des
-  envahisseurs, elle dit « asso de jeux » plus vite que l'emblème.
-- Le logo vert est réservé à la coinche (filigrane du tapis).
-- Photos : uniquement celles de l'asso. Pas de banque d'images, pas de
-  visuels de jeux tiers sans autorisation.
-- Icônes et images d'aperçu des liens (`og-scepi.jpg` pour le site,
-  `og-coinche.jpg` pour la coinche) se régénèrent avec
-  `node tools/gen-icons.mjs` ; ne pas les retoucher à la main.
-- Toute image décorative a `alt=""` ; toute photo de contenu a un `alt`
-  qui la décrit.
-
-## Composants
-
-- **Bouton** : 48 px de haut au moins (44 px dans la partie de coinche),
-  texte 13 px gras. Le bouton s'enfonce à l'appui (`scale(0.97)`, 80 ms).
-- **Survols** toujours sous `@media (hover: hover)` : au doigt, ils
-  restaient collés. Le retour tactile passe par `:active`.
-- **Cartes « projecteur »** (accueil, ludothèque) : un halo doré suit la
-  souris ; rien sur écran tactile.
-- **Panneaux** (règles, historique) : ils sortent de l'élément qui les
-  ouvre (`transform-origin` du côté du bouton), pas du centre.
-- **Focus clavier** : contour or de 2 à 3 px, toujours visible.
+- Emblème et **Invadachan** : jamais recadrés, recolorés ni déformés.
+  L'emblème se pose sur le violet, dont il porte le contour.
+- Peu de photos : aucune dans l'ouverture de l'accueil, jamais deux fois la même sur une page.
+- Photos de l'asso seulement, en grand, avec un `alt` qui dit
+  ce qu'on voit.
+- `node tools/gen-icons.mjs` régénère les icônes et les aperçus de liens.
 
 ## Mouvement
 
-Le mouvement explique (d'où vient ce panneau, où va ce pli) ou confirme
-(le bouton a entendu). S'il ne fait ni l'un ni l'autre, il n'existe pas.
+- Les envahisseurs avancent **par crans** (`steps()`), avec deux poses. C'est
+  le mouvement de la maison : un seul par page.
+- Un titre peut s'étirer au survol (`font-stretch`, 0,35 à 0,5 s, `--ease-out`).
+- Retour d'appui 80 ms ; panneaux 200 ms.
+- **Au défilement**, six gestes et pas un de plus : les titres sortent de leur
+  ligne une fois (`.rv`, `main.js`) ; les photos coulissent dans leur cadre
+  (`coulisse`) ; l'ouverture recule derrière la suite (`recule`) ; l'éventail de
+  cartes de l'accueil s'ouvre (`eventail`) ; la mascotte file le long des bandes
+  (`file`) ; une table de jeu recouverte recule et s'assombrit (`recouverte`).
+  Entre deux tables, 45 % d'écran de pause. Tous sauf les titres suivent la position
+  de la page (`view()`). Paragraphes, listes et boutons ne bougent pas.
+- À la souris, la page glisse avec Lenis (`assets/js/lenis.min.js`, MIT). Au
+  doigt, défilement natif. Rien de tout cela sur les pages de jeu.
+- D'une page à l'autre, un fondu court sous un en-tête fixe.
+- Survols sous `@media (hover: hover)`. `prefers-reduced-motion` arrête la
+  marche mais garde les temps de lecture du jeu.
+- Rien de flouté par-dessus le canevas de la coinche.
 
-| Jeton | Valeur | Usage |
-| --- | --- | --- |
-| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Ce qui apparaît : panneaux, bulles, visionneuse |
-| `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | Ce qui se déplace à l'écran : pièces d'échecs, cartes |
+## Feuilles de style
 
-- Retour d'appui : 80–160 ms. Panneaux et bulles : 200 ms. Fenêtre de fin
-  de partie : 300 ms. Révélation des sections au défilement : 700 ms
-  (contenu éditorial, vu une fois).
-- **Jamais de départ lent (`ease-in`) sur l'interface**, jamais
-  d'apparition depuis `scale(0)`.
-- Ce qui revient souvent (bulle du bot à chaque coup, barre d'enchères)
-  reste bref et ne rejoue pas son apparition quand seul son contenu change.
-- Le rebond est réservé aux moments de fête (Belote, coinche, émoticônes).
-- Gestes : la carte ou la photo suit le doigt depuis l'endroit saisi ; au
-  lâcher, la vitesse compte autant que la distance (un geste vif suffit).
-- **Moins d'animations** (`prefers-reduced-motion`) : les mouvements
-  deviennent instantanés, mais les temps de lecture restent (le pli posé,
-  le résultat de la donne).
-- **Moins de transparence / plus de contraste** : en-tête plein, filets et
-  textes secondaires plus clairs.
+`styles.css` porte le commun et la partie de coinche. Chaque page a la sienne :
+`home`, `asso`, `evenements`, `jeux`, `contact`, `actus`, `echecs`,
+`coinche-salon`, `coinche-plus`, `ecole`, `marque`, `invaders`,
+`qui-commence`. Une feuille utile hors ligne s'ajoute à `site/sw.js`.
 
 ## Téléphone
 
-Le site sert surtout sur téléphone (et dans l'appli Android).
+Le site sert surtout sur téléphone, parfois ancien, et dans l'appli Android.
 
-- Champs de saisie à 16 px au moins sur écran tactile (sinon iOS zoome).
-- `touch-action: manipulation` sur ce qui se touche : pas de délai.
-- Texte des boutons non sélectionnable ; texte de contenu toujours
-  sélectionnable.
-- Hauteurs plein écran en `svh` (premier écran) ou `dvh` (visionneuse,
-  partie), jamais `vh` seul.
-- Coinche en plein écran : `viewport-fit=cover` et marges
-  `env(safe-area-inset-*)` autour des encoches.
-- `theme-color` `#0C0914` sur chaque page.
-- Vérifier sur un vrai téléphone, de préférence un ancien : l'émulateur du
-  navigateur ne montre ni les survols collés, ni le zoom des champs, ni les
-  encoches.
-
-## Les pages
-
-| Page | Ce qu'elle doit faire comprendre |
-| --- | --- |
-| Accueil | Qui on est (l'asso de jeux de l'ESCP), ce qu'on fait (jeux vidéo, jeux de société, nouvelles technologies), qu'on peut jouer tout de suite, l'année en événements, comment nous rejoindre |
-| L'asso | L'emblème en grand, l'esprit, les générations, le bureau, comment entrer |
-| Jeux | La ludothèque : chaque jeu a sa grande carte (coinche sur tapis vert, échecs sur plateau violet) |
-| Coinche | Choisir une table en trois étapes ; jouer seul en un geste. Accent vert, carte sur tapis |
-| Échecs | L'échiquier d'abord, le bot et sa personnalité à côté |
-| Nos événements | Le prochain événement en grande affiche, puis les photos et la frise de l'année |
-| Actus | Les posts des membres ; un état vide qui invite à écrire |
-| Contact | Deux portes : rejoindre (Instagram) et monter un projet (adresse de l'asso) |
-
-Navigation : Accueil, L'asso, Jeux, Nos événements, Actus, Contact. La page
-courante est soulignée d'or.
+- Champs à 16 px au moins, cibles de 44 px, `touch-action: manipulation`.
+- `vh` avant `svh` ou `dvh` ; pas d'imbrication CSS ni de `color-mix`.
+- `theme-color` `#180a2e` sur chaque page.
+- Vérifier sur un vrai téléphone, de préférence un ancien.
 
 ## Le ton
 
-- **On tutoie**, partout : c'est une asso étudiante qui parle à des
-  étudiants. Seule exception, la page Contact, qui s'adresse aussi aux
-  entreprises et partenaires : là, on vouvoie.
-- Phrases courtes, verbes d'action sur les boutons (« Jouer à la coinche »,
-  « Rejoindre », « Créer »). Un bouton garde le même nom d'un bout à
-  l'autre du parcours.
-- Les erreurs disent ce qui se passe et quoi faire, sans s'excuser
-  (« Serveur de jeu injoignable : tu peux jouer seul contre
-  l'ordinateur. »).
-- Un peu d'humour dans les bulles des bots et le pied de page, jamais dans
-  les règles ni les erreurs.
-- Le site se suffit à lui-même : pas de lien vers GitHub ni vers des
-  fichiers `.md` ; les règles du jeu sont écrites dans la page.
-
-## Ne jamais
-
-- Recadrer, recolorer ou déformer l'emblème.
-- Mettre l'or et le vert au même niveau sur une page.
-- Écrire un paragraphe en monospace ou en capitales.
-- Laisser un survol hors de `@media (hover: hover)`.
-- Animer `left`/`top`/`width`/`height` quand `transform` suffit (dette
-  connue : les pièces d'échecs).
-- Ajouter une animation qui empêche de lire ou de jouer.
-- Flouter par-dessus le canevas de la partie de coinche (redessiné à chaque
-  image : le flou serait recalculé en continu).
+- **On tutoie**, sauf sur Contact, qui parle aussi aux entreprises.
+- Phrases courtes, verbes d'action sur les boutons.
+- Les erreurs disent ce qui se passe et quoi faire, sans s'excuser.
+- De l'humour dans les bulles des bots, la page 404 et le pied de page,
+  jamais dans les règles ni les erreurs.
+- Pas de lien vers GitHub ni vers des fichiers `.md` : le site se suffit.

@@ -1,154 +1,246 @@
-/* Page « Apprendre la coinche » : textes en lignes, barèmes, tapis d'entraînement.
+/* Page « Apprendre la coinche » : textes, barèmes, tapis d'entraînement.
    Lisible par Chrome 70 : ni gap en flex, ni inset, ni aspect-ratio. */
 
+.ec-page {
+  --feutre: #0f5a3e; /* le tapis de la coinche */
+  --feutre-nuit: #0c4731;
+}
+
+/* Ouverture : le tapis, et cinq piques qui débordent du bord. */
+.ec-hero {
+  position: relative;
+  overflow: hidden;
+  --muted: #d5e3da;
+  padding: 24px 0 min(74vw, 520px);
+  background: var(--feutre);
+}
+.ec-hero .container {
+  position: relative;
+  z-index: 1;
+}
 .ec-fil {
-  margin: 0 0 22px;
-  font-size: 0.875rem;
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 1rem;
 }
 .ec-fil a {
+  display: inline-block;
+  padding: 8px 0;
   color: var(--text);
   text-decoration: underline;
-  text-decoration-color: #ffffff40;
   text-underline-offset: 4px;
+}
+.ec-hero h1 {
+  margin-bottom: 20px;
+  font-size: clamp(1.958rem, 1.534rem + 1.74vw, 3.1rem);
+  font-stretch: 84%;
+  line-height: 1.05;
+}
+.ec-hero h1 > span {
+  color: var(--green);
+  font-stretch: 84%;
+}
+.ec-hero p {
+  max-width: 34em;
+  margin-bottom: 0;
+  font-size: 1rem;
+  line-height: 1.5;
 }
 .ec-actions {
   display: flex;
   flex-wrap: wrap;
-  margin: 22px -14px 0 0;
+  margin: 14px -14px 0 0;
 }
 .ec-actions .button {
-  margin: 12px 14px 0 0;
+  margin: 12px 18px 0 4px;
 }
+.ec-hero .button.outline {
+  --fill: var(--feutre-nuit);
+}
+.ec-fan img {
+  position: absolute;
+  left: 50%;
+  bottom: -14vw;
+  width: 40vw;
+  max-width: 280px;
+  border-radius: 5%;
+  box-shadow: 0 0 0 3px var(--feutre); /* détache chaque carte de sa voisine */
+  transform: translateX(-50%) rotate(0deg);
+  transform-origin: 50% 150%;
+}
+.ec-fan img:nth-child(1) { transform: translateX(-50%) rotate(-26deg); }
+.ec-fan img:nth-child(2) { transform: translateX(-50%) rotate(-13deg); }
+.ec-fan img:nth-child(4) { transform: translateX(-50%) rotate(13deg); }
+.ec-fan img:nth-child(5) { transform: translateX(-50%) rotate(26deg); }
+
 .ec-page h2 {
-  max-width: 30ch;
+  max-width: 22ch;
 }
 .ec-chapo {
   max-width: 62ch;
+  font-size: 1rem;
 }
 
-/* Lignes repère + texte, séparées par des filets */
-.ec-lignes {
+/* Repère au-dessus du texte, en colonnes */
+.ec-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-gap: 28px 40px;
+  margin: 36px 0 0;
+}
+.ec-notes dt {
+  margin-bottom: 8px;
+  font: 850 1.625rem/1.05 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.ec-notes dd {
   margin: 0;
-  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.ec-notes b {
+  color: var(--text);
+}
+/* Les annonces : le montant d'abord, en grand. */
+.ec-annonces dt {
+  font-size: 1.699rem;
+  font-weight: 750;
+  font-stretch: 84%;
+  line-height: 1.05;
+}
+
+/* Lignes repère + texte */
+.ec-lignes {
+  margin: 36px 0 0;
 }
 .ec-lignes > div {
-  display: grid;
-  grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
-  column-gap: 40px;
   padding: 20px 0;
-  border-bottom: 1px solid var(--line);
+  border-top: 3px solid var(--line);
 }
 .ec-lignes dt,
 .ec-lignes h3 {
-  margin: 0;
-  font: 700 1.15rem/1.35 var(--font-display);
+  margin: 0 0 6px;
+  font: 800 1.375rem/1.15 var(--font-display);
   letter-spacing: -0.01em;
 }
 .ec-lignes dd,
 .ec-lignes p {
   margin: 0;
-  max-width: 68ch;
+  max-width: 62ch;
   color: var(--muted);
-  line-height: 1.7;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 .ec-lignes b {
   color: var(--text);
 }
 
-/* Les règles en deux minutes : deux colonnes, repère au-dessus du texte */
-@media (min-width: 761px) {
-  .ec-lignes.ec-deux {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-column-gap: 56px;
-  }
-  .ec-lignes.ec-deux > div {
-    display: block;
-    padding: 18px 0 20px;
-  }
-  .ec-lignes.ec-deux > div:last-child {
-    grid-column: 1 / -1;
-  }
-  .ec-deux dd {
-    margin-top: 4px;
-  }
-}
-
 /* Barèmes */
 .ec-baremes {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  grid-gap: 24px 56px;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 40px 28px;
   align-items: start;
-  margin-top: 34px;
+  margin-top: 36px;
 }
-.ec-somme tfoot th,
-.ec-somme tfoot td {
-  border-bottom: 0;
-  color: var(--text);
-  font: 700 1.6rem/1.2 var(--font-display);
+.ec-somme {
+  grid-column: 1 / -1;
 }
 .ec-table {
   width: 100%;
   border-collapse: collapse;
 }
 .ec-table caption {
-  padding: 0 0 12px;
+  padding: 0 0 14px;
   text-align: left;
-  font: 700 1.3rem/1.2 var(--font-display);
+  font: 850 1.625rem/1.05 var(--font-display);
 }
 .ec-table th,
 .ec-table td {
-  padding: 11px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 9px 0;
+  border-bottom: 2px solid var(--line);
   text-align: left;
   font-weight: 400;
 }
 .ec-table thead th {
   padding-top: 0;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 1rem;
 }
 .ec-table .ec-nombre {
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 .ec-table tbody th {
-  font: 600 1.0625rem/1.3 var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 .ec-baremes tbody td.ec-nombre {
-  font: 700 1.25rem/1 var(--font-display);
+  font: 900 1.75rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums; /* après « font », qui l'efface */
 }
-.ec-atouts caption,
+/* Le Valet et le 9 montent à l'atout : lignes pleines, à l'encre. */
+.ec-atouts .est-monte,
+.ec-atouts .est-monte + td {
+  background: #24123f;
+  color: var(--gold);
+}
 .ec-atouts .est-monte {
-  color: var(--green);
+  box-shadow: -12px 0 #24123f;
 }
-.ec-table .est-nul {
-  color: var(--muted);
+.ec-atouts .est-monte + td {
+  box-shadow: 12px 0 #24123f;
+}
+.ec-table .est-nul td.ec-nombre {
+  font-weight: 500;
+}
+.ec-somme tfoot th,
+.ec-somme tfoot td {
+  padding-top: 16px;
+  border-bottom: 0;
+  color: var(--text);
+  font: 900 2.25rem/0.9 var(--font-display);
+  font-stretch: 84%;
 }
 .ec-exemples {
-  max-width: 860px;
+  max-width: 1000px;
   margin-top: 28px;
 }
+.ec-exemples td {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.ec-exemples tbody th {
+  font: 850 1.5rem/1.1 var(--font-display);
+}
+.ec-exemples td:last-child {
+  font-weight: 700;
+}
 
-/* Tapis d'entraînement */
-#entrainement,
-#regles,
-#valeurs,
-#jouer,
-#annonces,
-#score {
-  scroll-margin-top: 40px;
+.ec-table-vraie h2 {
+  font-size: clamp(1.699rem, 1.445rem + 1.04vw, 2.384rem);
+  font-weight: 750;
+  line-height: 1.05;
+}
+.ec-table-vraie .ec-chapo {
+  margin-bottom: 28px;
+}
+
+/* Tapis d'entraînement --------------------------------------------------- */
+.ec-tapis {
+  --muted: #d5e3da;
+  --rate: #f2a08f; /* le faux, lisible sur le tapis ; toujours avec un ✕ */
+  background: var(--feutre);
+}
+.ec-tapis .ec-chapo {
+  margin-bottom: 28px;
 }
 .ec {
-  --c: 104px; /* largeur d'une carte de la main */
-  --p: 84px; /* largeur d'une carte du pli */
+  --c: 112px; /* largeur d'une carte de la main */
+  --p: 88px; /* largeur d'une carte du pli */
   position: relative;
   scroll-margin-top: 8px; /* en plus de l’en-tête (scroll-padding de styles.css) */
-  border: 8px solid #17301a;
-  border-radius: 28px;
-  background: radial-gradient(ellipse at 50% 42%, #2f7329 0%, #1f4f1d 42%, #12280f 100%);
-  box-shadow: inset 0 0 0 1px #ffffff1f, inset 0 0 90px #0007;
 }
 .ec p {
   line-height: 1.5;
@@ -157,16 +249,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 24px 0;
-  font-size: 0.875rem;
-  color: #d5ead1;
+  padding: 14px 0;
+  border-top: 3px solid var(--feutre-nuit);
+  font-size: 1rem;
 }
 .ec-haut p {
   margin: 0;
-  color: inherit;
-}
-.ec-haut b {
-  color: #fff;
+  color: var(--text);
 }
 .ec-pions {
   display: flex;
@@ -175,35 +264,31 @@
   list-style: none;
 }
 .ec-pions li {
-  width: 20px;
-  height: 20px;
-  margin: 0 3px;
-  border: 1px solid #ffffff45;
-  border-radius: 50%;
-  font: 700 12px/18px system-ui, sans-serif;
+  width: 26px;
+  height: 26px;
+  margin: 0 2px;
+  background: var(--feutre-nuit);
+  font: 700 15px/26px system-ui, sans-serif;
   text-align: center;
 }
 .ec-pions .est-courant {
-  border: 2px solid #fff;
+  background: var(--text);
 }
 .ec-pions .est-juste {
-  border-color: transparent;
-  background: #dff5d8;
-  color: #12420c;
+  background: var(--green);
+  color: var(--ink);
 }
 .ec-pions .est-faux {
-  border-color: transparent;
-  background: #1a0d10;
-  color: #ff9c9c;
+  background: var(--brick);
+  color: var(--text);
 }
 .ec-jeu {
-  min-height: 548px;
-  padding: 14px 24px 8px;
+  min-height: 560px;
+  padding: 14px 0 8px;
 }
 .ec-attente {
   padding: 120px 0;
   text-align: center;
-  color: #d5ead1;
 }
 .ec-tete {
   display: flex;
@@ -211,33 +296,35 @@
   justify-content: space-between;
 }
 .ec-tete h3 {
-  margin: 0 0 4px;
-  font-size: 1.6rem;
+  margin: 0 0 6px;
+  font-size: 1.609rem;
+  font-weight: 750;
+  line-height: 1;
 }
 .ec h3:focus {
   outline: none;
 }
 .ec-tete p {
   margin: 0;
-  color: #d5ead1;
+  font-size: 1rem;
 }
 .ec .ec-atout {
   flex: none;
   margin-left: 16px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: #0c1a0b;
-  color: #fff;
-  font-weight: 600;
+  padding: 10px 16px;
+  background: var(--text);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.2;
   white-space: nowrap;
 }
 .ec-signe {
   margin: 0 2px;
-  font-size: 1.2em;
+  font-size: 1.3em;
   line-height: 1;
 }
 .ec-signe.est-rouge {
-  color: #ff6b6b;
+  color: var(--brick);
 }
 .ec ul,
 .ec dl {
@@ -246,7 +333,7 @@
   list-style: none;
 }
 
-/* Une carte */
+/* Une carte : un filet couleur tapis la détache de sa voisine. */
 .ec-carte {
   position: relative;
   display: block;
@@ -254,7 +341,7 @@
   border: 0;
   border-radius: 8px;
   background: none;
-  box-shadow: 0 6px 14px #0007;
+  box-shadow: 0 0 0 2px var(--feutre);
 }
 .ec-carte img {
   display: block;
@@ -267,50 +354,50 @@ button.ec-carte {
 }
 .ec button:focus-visible {
   outline: 3px solid var(--gold);
-  outline-offset: 3px;
+  outline-offset: 5px;
 }
+/* Corrigé : une couleur et un signe, jamais la couleur seule. */
 .ec-marque {
   display: none;
-  font: 800 15px/24px system-ui, sans-serif;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font: 800 20px/32px system-ui, sans-serif;
   text-align: center;
 }
 /* Au milieu du bord : la carte suivante de l'éventail couvre le coin droit. */
 .ec-carte .ec-marque {
   position: absolute;
-  top: -13px;
+  top: -20px;
   left: 50%;
-  margin-left: -12px;
+  margin-left: -16px;
 }
 .est-juste > .ec-marque {
   display: block;
-  background: #dff5d8;
-  color: #12420c;
+  background: var(--green);
+  color: var(--ink);
 }
 .est-faux > .ec-marque {
   display: block;
-  background: #3a0d14;
-  color: #ffb3b3;
+  background: var(--brick);
+  color: var(--text);
 }
 .est-oubliee > .ec-marque {
   display: block;
-  background: #fff;
-  color: #181127;
+  background: var(--text);
+  color: var(--ink);
 }
 .ec-carte.est-juste {
-  box-shadow: 0 0 0 4px #b9f0a8, 0 10px 20px #0009;
+  box-shadow: 0 0 0 5px var(--green);
 }
 .ec-carte.est-faux {
-  box-shadow: 0 0 0 4px #ff6b6b, 0 6px 14px #0007;
+  box-shadow: 0 0 0 5px var(--brick);
 }
 .ec-carte.est-oubliee {
-  outline: 3px dashed #fff;
+  outline: 4px dashed var(--text);
   outline-offset: 2px;
 }
 .est-corrige button.ec-carte:not(.est-juste):not(.est-faux):not(.est-oubliee) {
-  filter: brightness(0.5);
+  filter: brightness(0.55);
 }
 .est-corrige .ec-carte,
 .est-corrige .ec-choix button {
@@ -362,54 +449,57 @@ button.ec-carte {
 }
 .ec-place {
   position: absolute;
-  color: #e6f4e2;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.3;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
   white-space: nowrap;
 }
 .ec-place em {
   display: block;
-  color: #b9d6b3;
+  color: var(--muted);
   font-style: normal;
   font-weight: 400;
 }
 .ec-s2 .ec-place {
-  left: calc(100% + 10px);
+  left: calc(100% + 12px);
   top: 4px;
 }
 .ec-s0 .ec-place {
-  left: calc(100% + 10px);
+  left: calc(100% + 12px);
   bottom: 4px;
 }
 .ec-s3 .ec-place {
-  right: calc(100% + 10px);
+  right: calc(100% + 12px);
   top: 40%;
   text-align: right;
 }
 .ec-s1 .ec-place {
-  left: calc(100% + 10px);
+  left: calc(100% + 12px);
   top: 40%;
 }
 .ec-carte.est-vide {
   height: calc(var(--p) * 1.534);
-  border: 2px dashed #ffffff30;
-  background: none;
-  box-shadow: none;
-  color: #fff;
-  font: 700 1.6rem/calc(var(--p) * 1.48) var(--font-display);
+  background: var(--feutre-nuit);
+  color: var(--text);
+  font: 850 2.25rem/calc(var(--p) * 1.534) var(--font-display);
   text-align: center;
 }
 .ec-s0 .ec-carte.est-vide {
-  border-color: #ffffffa0;
-  background: #12280f;
+  background: var(--gold);
+  color: var(--ink);
 }
 .ec-pli button.est-juste {
   z-index: 2;
   transform: translateY(-8px) scale(1.06);
 }
+/* Ta carte touche celle du partenaire : son signe passe en bas. */
+.ec-pli .ec-s0 .ec-marque {
+  top: auto;
+  bottom: -16px;
+}
 .ec-jeu.est-pli {
-  --p: 112px;
+  --p: 124px;
 }
 .est-pli .ec-pli {
   margin-top: 34px !important;
@@ -419,7 +509,7 @@ button.ec-carte {
 .ec-main {
   display: flex;
   justify-content: center;
-  padding: 34px 0 18px !important;
+  padding: 40px 0 18px !important;
 }
 .ec-main li {
   width: var(--c);
@@ -442,7 +532,7 @@ button.ec-carte {
   --haut: 22px !important;
 }
 .ec-main .ec-carte[aria-pressed="true"]:not(.est-juste):not(.est-faux) {
-  box-shadow: 0 0 0 4px #fff, 0 16px 26px #0009;
+  box-shadow: 0 0 0 5px var(--gold);
 }
 
 /* Pli ramassé, réponses au choix, fiche de la donne */
@@ -451,105 +541,99 @@ button.ec-carte {
   justify-content: center;
   padding: 34px 0 20px !important;
 }
-@media (min-width: 761px) {
-  .ec-ramasse {
-    padding-top: 62px !important;
-  }
-  .est-score .ec-fiche {
-    margin-top: 48px !important;
-  }
-}
 .ec-ramasse li {
-  width: 116px;
+  width: 132px;
   margin: 0 -5px;
 }
 .ec-ramasse .ec-carte {
   transform: rotate(calc(var(--k) * 3deg)) translateY(calc(var(--k) * var(--k) * 4px));
 }
 .ec .ec-note {
-  margin: 4px 0 0;
+  margin: 8px 0 0;
   text-align: center;
-  color: #fff;
-  font-weight: 600;
+  color: var(--text);
+  font-weight: 700;
 }
 .ec-choix {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  grid-gap: 12px;
-  max-width: 860px;
+  grid-gap: 14px;
+  max-width: 920px;
   margin: 26px auto 14px;
 }
 .est-score .ec-choix {
   grid-template-columns: 1fr 1fr;
-  max-width: 560px;
+  max-width: 640px;
 }
 .ec-choix button {
   position: relative;
-  min-height: 60px;
+  min-height: 76px;
   padding: 10px 14px;
-  border: 1px solid #ffffff4d;
-  border-radius: 10px;
-  background: #0c1a0bcc;
-  color: #e6f4e2;
-  font-size: 0.9375rem;
+  border: 0;
+  background: var(--feutre-nuit);
+  color: var(--text);
+  font-size: 1rem;
 }
 .ec-choix button b {
   margin-right: 2px;
-  color: #fff;
-  font: 700 1.375rem/1 var(--font-display);
+  font: 900 2rem/1 var(--font-display);
 }
 .ec-choix button:active,
 .ec-main .ec-carte:active {
   opacity: 0.85;
 }
 @media (hover: hover) {
-  .ec-choix button:hover {
-    border-color: #fff;
+  .ec-jeu:not(.est-corrige) .ec-choix button:hover {
+    background: var(--gold);
+    color: var(--ink);
   }
 }
 .ec-choix .ec-marque {
   position: absolute;
-  top: -9px;
-  right: -7px;
+  top: -12px;
+  right: -8px;
 }
 .ec-choix .est-juste {
-  border-color: #b9f0a8;
-  background: #1d5a17;
+  background: var(--green);
+  color: var(--ink);
+}
+.ec-choix .est-juste > .ec-marque {
+  background: var(--ink);
+  color: var(--green);
 }
 .ec-choix .est-faux {
-  border-color: #ff6b6b;
-  background: #3a0d14;
+  background: var(--brick);
+}
+.ec-choix .est-faux > .ec-marque {
+  background: var(--text);
+  color: var(--brick);
 }
 .est-corrige .ec-choix button:not(.est-juste):not(.est-faux) {
   opacity: 0.55;
 }
+/* La donne à compter : une feuille de papier posée sur le tapis. */
 .ec-fiche {
-  max-width: 560px;
+  max-width: 640px;
   margin: 26px auto 0 !important;
-  border-radius: 12px;
-  background: #0c1a0b;
-  box-shadow: 0 10px 24px #0006;
+  background: #fff8e8;
+  color: #24123f;
 }
 .ec-fiche > div {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   padding: 11px 20px;
-  border-bottom: 1px solid #ffffff1c;
+  border-bottom: 2px solid #24123f26;
 }
 .ec-fiche > div:last-child {
   border-bottom: 0;
 }
-.ec-fiche dt {
-  color: #b9d6b3;
-}
 .ec-fiche dd {
   margin: 0;
-  color: #fff;
-  font-weight: 600;
+  font-weight: 700;
 }
-.ec-fiche dd b {
-  font: 700 1.375rem/1.2 var(--font-display);
+.ec-fiche dd b:not(.ec-signe) {
+  font: 850 1.625rem/1.1 var(--font-display);
 }
 
 /* Barre : correction et bouton. Pas collante : elle cacherait la main sur un
@@ -558,35 +642,41 @@ button.ec-carte {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 88px;
-  padding: 14px 24px;
-  border-radius: 0 0 20px 20px;
-  background: #0c1a0b;
+  min-height: 104px;
+  margin-top: 10px;
+  padding: 18px 24px;
+  background: var(--feutre-nuit);
 }
 .ec-barre.est-vide {
   background: none;
 }
 .ec .ec-avis {
   margin: 0;
-  max-width: 72ch;
-  color: #e6f4e2;
+  max-width: 66ch;
+  color: var(--text);
+  font-size: 1rem;
 }
 .ec-avis strong {
-  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.25em;
+  font-weight: 750;
 }
 .ec-avis strong.est-juste {
-  color: #b9f0a8;
+  color: var(--green);
 }
 .ec-avis strong.est-faux {
-  color: #ffb3b3;
+  color: var(--rate);
 }
 .ec-detail {
   display: block;
-  color: #fff;
+  font-weight: 700;
+}
+.ec-barre .ec-vraie {
+  --fill: var(--feutre);
 }
 .ec-barre .button {
   flex: none;
-  margin: 0 0 0 20px;
+  margin: 0 4px 0 24px;
 }
 .ec-barre .button[hidden],
 .ec:not(.est-fini) .ec-vraie {
@@ -599,7 +689,7 @@ button.ec-carte {
   display: none;
 }
 .est-fini .ec-barre .button {
-  margin: 0 7px;
+  margin: 0 12px;
 }
 
 /* Bilan */
@@ -610,109 +700,183 @@ button.ec-carte {
 }
 .est-bilan .ec-carte {
   flex: none;
-  width: 190px;
-  margin-right: 48px;
+  width: 240px;
+  margin-right: 64px;
   transform: rotate(-5deg);
   animation: ec-donne 0.4s var(--ease-out) backwards;
 }
 .est-bilan > div {
-  max-width: 420px;
+  max-width: 480px;
 }
 .est-bilan h3 {
-  margin: 0 0 8px;
-  font-size: 1.9rem;
+  margin: 0 0 10px;
+  font-size: 1.609rem;
 }
 .est-bilan p {
-  color: #e6f4e2;
+  font-size: 1rem;
 }
 .ec .ec-note10 {
-  margin: 0 0 6px;
-  font: 600 1.6rem/1 var(--font-display);
+  margin: 0 0 14px;
+  color: var(--text);
+  font: 850 2.5rem/0.85 var(--font-display);
 }
 .ec-note10 b {
-  color: #fff;
-  font-size: 4.2rem;
+  color: var(--green);
+  font-size: 4.039rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
 }
 .ec-note10 span {
   margin-left: 12px;
+  color: var(--gold);
   font-size: 1rem;
 }
 .ec-revoir a {
-  color: #fff;
+  color: var(--text);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-@media (max-width: 760px) {
-  .ec-baremes {
+@media (min-width: 761px) {
+  .ec-hero {
+    min-height: min(calc(100vh - var(--header-h)), 860px);
+    padding: 40px 0 64px;
+  }
+  .ec-hero .container > * {
+    max-width: 56%;
+  }
+  .ec-hero h1 {
+    max-width: none;
+    margin-bottom: 28px;
+    font-size: clamp(1.624rem, 0.799rem + 3.38vw, 3.844rem);
+    line-height: 1.05;
+  }
+  .ec-hero .container > p {
+    max-width: 46%;
+    font-size: 1rem;
+  }
+  .ec-fan img {
+    left: 78%;
+    bottom: 4vw;
+    width: 18vw;
+    max-width: 320px;
+    transform-origin: 50% 170%;
+  }
+  .ec-notes {
     grid-template-columns: 1fr 1fr;
-    grid-gap: 28px 24px;
-  }
-  .ec-somme {
-    grid-column: 1 / -1;
-  }
-  .ec-table caption {
-    font-size: 1.1rem;
+    grid-gap: 40px 48px;
   }
   .ec-lignes > div {
-    display: block;
-    padding: 16px 0;
+    display: grid;
+    grid-template-columns: minmax(200px, 5fr) minmax(0, 7fr);
+    column-gap: 40px;
   }
-  .ec-lignes dd,
-  .ec-lignes p {
-    margin-top: 4px;
+  .ec-lignes dt {
+    margin: 0;
+    font-size: 1.33rem;
+    line-height: 1.05;
+  }
+  .ec-ramasse {
+    padding-top: 62px !important;
+  }
+  .est-score .ec-fiche {
+    margin-top: 40px !important;
+  }
+}
+@media (min-width: 1101px) {
+  .ec-regles .ec-notes,
+  .ec-annonces .ec-notes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ec-baremes {
+    grid-template-columns: 1fr 1fr 1.2fr;
+    grid-gap: 40px 72px;
+  }
+  .ec-somme {
+    grid-column: auto;
+  }
+  /* Questions : le titre reste à gauche pendant la lecture. */
+  .ec-questions .container {
+    display: grid;
+    grid-template-columns: 4fr 8fr;
+    column-gap: 56px;
+    align-items: start;
+  }
+  .ec-questions h2 {
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+  }
+  .ec-questions .ec-lignes {
+    margin: 0;
+  }
+  .ec-questions .ec-lignes > div {
+    display: block;
+  }
+}
+
+@media (max-width: 760px) {
+  .ec-table caption {
+    font-size: 1rem;
+  }
+  .ec-table .ec-atouts .est-monte {
+    box-shadow: none;
+  }
+  .ec-annonces dt {
+    font-size: 1.609rem;
+  }
+  .ec-somme tfoot th,
+  .ec-somme tfoot td {
+    font-size: 1.879rem;
   }
   .ec-exemples th,
   .ec-exemples td {
     padding-right: 10px;
-    font-size: 0.9375rem;
+    font-size: 1rem;
+  }
+  .ec-exemples tbody th {
+    font-size: 1rem;
+    font-stretch: 84%;
   }
   .ec {
-    --c: 70px;
-    --p: 56px;
-    margin: 0 -14px;
-    border-width: 5px;
-    border-radius: 20px;
+    --c: 74px;
+    --p: 58px;
   }
   .ec-haut {
     flex-wrap: wrap;
-    padding: 10px 12px 0;
-    font-size: 0.8125rem;
   }
   .ec-haut .ec-pions {
     order: 3;
     width: 100%;
-    margin-top: 8px;
+    margin: 10px -2px 0;
   }
   .ec-pions li {
     flex: 1;
     width: auto;
-    height: 14px;
-    margin: 0 2px;
-    border-radius: 7px;
-    font-size: 10px;
-    line-height: 12px;
+    height: 22px;
+    font-size: 13px;
+    line-height: 22px;
   }
   .ec-jeu {
-    min-height: 408px;
-    padding: 10px 12px 4px;
+    min-height: 420px;
+    padding: 6px 0 4px;
   }
   .ec-tete h3 {
-    font-size: 1.2rem;
+    font-size: 1.14rem;
+    font-stretch: 84%;
   }
   .ec-tete p {
-    font-size: 0.875rem;
+    font-size: 1rem;
   }
   .ec .ec-atout {
-    margin-left: 8px;
-    padding: 5px 10px;
+    margin-left: 10px;
+    padding: 8px 10px;
   }
   .ec-pli {
-    margin-top: 8px !important;
+    margin-top: 12px !important;
   }
   /* Noms en moulinet autour du pli : rien ne dépasse du tapis. */
   .ec-place {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
   }
   .ec-s2 .ec-place {
     top: -3px;
@@ -736,10 +900,10 @@ button.ec-carte {
   }
   .ec-main {
     flex-wrap: wrap;
-    padding: 14px 0 0 !important;
+    padding: 22px 0 0 !important;
   }
   .ec-main li {
-    margin: 0 4px 8px;
+    margin: 0 5px 14px;
   }
   /* Deux rangées de quatre : à plat, l'éventail ferait chevaucher les cartes. */
   .ec-main .ec-carte {
@@ -748,26 +912,40 @@ button.ec-carte {
   .ec-main .ec-carte[aria-pressed="true"] {
     --haut: 7px !important;
   }
+  .ec-carte .ec-marque {
+    top: -12px;
+    width: 28px;
+    height: 28px;
+    margin-left: -14px;
+    font-size: 18px;
+    line-height: 28px;
+  }
+  .ec-pli .ec-s3 .ec-marque {
+    top: 40%;
+    left: -4px;
+  }
   .ec-ramasse li {
-    width: 78px;
+    width: 84px;
     margin: 0 -3px;
   }
   .ec-choix {
     grid-template-columns: 1fr 1fr;
-    grid-gap: 10px;
+    grid-gap: 12px;
     margin-top: 18px;
   }
   .ec-choix button {
-    min-height: 56px;
+    min-height: 68px;
     padding: 8px 6px;
-    font-size: 0.8125rem;
+  }
+  .ec-choix button b {
+    font-size: 1.33rem;
   }
   .est-score .ec-choix b,
   .ec-note10 span {
     display: block;
   }
   .ec-note10 span {
-    margin: 8px 0 0;
+    margin: 12px 0 0;
   }
   .ec-fiche {
     margin-top: 16px !important;
@@ -778,32 +956,38 @@ button.ec-carte {
   .ec-barre {
     display: block;
     min-height: 0;
-    padding: 10px 12px 12px;
-    border-radius: 0 0 15px 15px;
+    margin: 10px calc(-1 * var(--gutter)) 0;
+    padding: 16px var(--gutter);
   }
   .ec .ec-avis {
-    font-size: 0.9375rem;
+    font-size: 1rem;
     line-height: 1.4;
   }
   .ec-barre .button {
-    width: 100%;
-    margin: 0;
+    width: calc(100% - 8px);
+    margin: 0 4px;
   }
   .ec-avis:not(:empty) + .button {
-    margin-top: 10px;
+    margin-top: 14px;
   }
   .est-fini .ec-barre .button {
-    margin: 0 0 8px;
+    margin: 0 4px 12px;
   }
   .est-bilan .ec-carte {
-    width: 104px;
-    margin-right: 22px;
+    width: 112px;
+    margin-right: 24px;
   }
   .est-bilan h3 {
-    font-size: 1.4rem;
+    font-size: 1.14rem;
+  }
+  .est-bilan p {
+    font-size: 1rem;
+  }
+  .ec .ec-note10 {
+    font-size: 1.33rem;
   }
   .ec-note10 b {
-    font-size: 3rem;
+    font-size: 2.779rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -827,13 +1011,24 @@ button.ec-carte {
   }
   .ec-barre {
     display: flex;
-    padding: 8px 12px;
+    padding-block: 8px;
   }
   .ec-barre .button {
     width: auto;
-    margin: 0 0 0 12px;
+    margin: 0 4px 0 16px;
   }
   .ec-avis:not(:empty) + .button {
     margin-top: 0;
+  }
+}
+@media (max-width: 359px) {
+  .ec-exemples th,
+  .ec-exemples td {
+    padding-right: 6px;
+    font-size: 0.875rem;
+  }
+  .ec-exemples tbody th {
+    font-size: 0.9375rem;
+    font-stretch: 84%;
   }
 }

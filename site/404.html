@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0c0914" />
+    <meta name="theme-color" content="#180a2e" />
     <script src="/assets/js/lang.js"></script>
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png" /><link rel="icon" type="image/png" sizes="96x96" href="/assets/images/favicon-96.png" /><link rel="icon" type="image/png" sizes="192x192" href="/assets/images/favicon-192.png" /><link rel="icon" href="/assets/images/favicon.ico" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" /><link rel="manifest" href="/manifest.webmanifest" /><title>Page introuvable — SCEP Invaders</title>
@@ -45,18 +45,24 @@
 
       </div>
     </header>
-    <main id="contenu" class="container inv-lost">
-      <section class="page-intro inv-intro">
-        <h1>Page introuvable.<br /><span>Les envahisseurs l’ont eue.</span></h1>
-        <p>Venge ta page juste en dessous, ou va jouer à la coinche.</p>
+    <main id="contenu" class="inv-page inv-lost">
+      <div class="inv-borne">
+      <div class="container inv-plan">
+      <section class="inv-intro">
+        <h1><span>Page introuvable.</span> <span>Les envahisseurs l’ont eue.</span></h1>
+      </section>
+      <section class="inv-game" data-invaders aria-label="Jeu SCEP Invaders">
+        <noscript><p>Active JavaScript pour jouer.</p></noscript>
+      </section>
+      <section class="inv-suite">
+        <p>Venge ta page, ou va jouer à la coinche.</p>
         <div class="actions">
           <a class="button primary" href="/jeux/coinche/index.html">Jouer à la coinche</a>
           <a class="button outline" href="/index.html">Retour à l’accueil</a>
         </div>
       </section>
-      <section class="inv-game is-compact" data-invaders aria-label="Jeu SCEP Invaders">
-        <noscript><p>Active JavaScript pour jouer.</p></noscript>
-      </section>
+      </div>
+      </div>
     </main>
     <footer class="footer">
       <div class="container footer-inner">

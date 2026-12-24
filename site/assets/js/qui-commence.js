@@ -59,7 +59,7 @@
     [8, 0, 0.76, 58],
     [6, 0, 0.6, 60],
   ];
-  const COULEURS = ["#a98bff", "#ff6b6b", "#6bc5ff", "#ff9f5a", "#ff8bd1", "#f7f4fc", "#7d8cff", "#ffc2b0", "#8be9ff", "#d9c8ff"];
+  const COULEURS = ["#f6c62c", "#e2614a", "#fff8e8", "#b9a2f3", "#e08a30"];
   function trace(n) {
     const f = FORMES[n % FORMES.length];
     const pas = f[2] ? 2 : 1;

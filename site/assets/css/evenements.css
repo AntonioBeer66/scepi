@@ -1,0 +1,482 @@
+/* Nos événements */
+
+/* Ouverture */
+.band.ev-hero {
+  padding-block: 44px 40px;
+}
+.ev-hero h1 {
+  margin-bottom: 20px;
+  font-size: clamp(1.408rem, 1.003rem + 1.66vw, 2.499rem);
+  font-stretch: 84%;
+  line-height: 1.05;
+}
+.ev-hero h1 > span {
+  display: block;
+  margin-top: 0.06em;
+  font-size: 1.3em;
+  font-stretch: 84%;
+}
+.ev-hero p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+/* À la une : la photo sur toute la largeur, le texte sur un aplat d'or dont
+   le bord descend en marches de pixels. */
+.ev-une {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 46%);
+  min-height: min(44vw, 540px);
+}
+.ev-une img {
+  position: absolute;
+  width: calc(54% + 96px); /* jusque sous la première marche */
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 100%;
+}
+.vitrine .ev-une .band {
+  position: relative;
+  margin: 0;
+  border-radius: 0;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 56px max(var(--gutter), calc(100% - 600px)) 56px 136px;
+  clip-path: polygon(
+    96px 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 75%,
+    32px 75%,
+    32px 50%,
+    64px 50%,
+    64px 25%,
+    96px 25%
+  );
+}
+.ev-une h2 {
+  font-size: clamp(0.226rem, -0.47rem + 2.86vw, 2.1rem);
+  font-weight: 800;
+  font-stretch: 84%;
+  line-height: 1.05;
+}
+.ev-une p {
+  margin-bottom: 28px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.ev-une strong {
+  font-family: var(--font-display);
+  font-size: 1.14rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* Diaporamas (boutons créés par evenements.js) */
+.event-carousel {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  background: var(--deep);
+  touch-action: pan-y;
+  border-radius: 24px;
+}
+.event-carousel img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.5s ease 0.5s;
+}
+/* La nouvelle photo se pose sur l'ancienne, qui ne s'efface qu'ensuite. */
+.event-carousel img.is-active {
+  z-index: 2;
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+.event-carousel img.is-leaving {
+  z-index: 1;
+}
+.event-carousel img:focus-visible {
+  outline-offset: -8px;
+}
+.event-carousel-dots {
+  position: absolute;
+  z-index: 3; /* au-dessus de la photo active */
+  bottom: 0;
+  left: 0;
+  display: flex;
+  padding-inline: 8px;
+  background: var(--deep);
+}
+.event-carousel-dots button {
+  /* carré de 12px, zone tactile de 36 x 44px */
+  width: 36px;
+  height: 44px;
+  padding: 16px 12px;
+  border: 0;
+  background: #fff8e880 content-box;
+}
+/* evenements.js ne marque le premier carré qu'au premier changement. */
+.event-carousel img:first-child.is-active ~ .event-carousel-dots button:first-child,
+.event-carousel-dots button.is-active {
+  background-color: var(--gold);
+}
+.event-carousel-dots button:focus-visible,
+.event-carousel-arrow:focus-visible {
+  outline-color: #fff8e8;
+  outline-offset: -4px;
+}
+.event-carousel-arrow {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  width: 56px;
+  height: 56px;
+  padding: 0 0 6px;
+  border: 0;
+  background: var(--gold);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.609rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.event-carousel-arrow--previous {
+  right: 56px;
+}
+.event-carousel-arrow:focus-visible {
+  outline-color: var(--ink);
+}
+@media (hover: hover) {
+  .event-carousel-arrow:hover {
+    background: #ffd85c;
+  }
+}
+/* Au doigt, on glisse la photo : les flèches n'apportent rien. */
+@media (hover: none) {
+  .event-carousel-arrow {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .event-carousel img,
+  .event-carousel img.is-active {
+    transition: none;
+  }
+}
+
+/* Les histoires */
+.ev-histoires > h2 {
+  margin-block: 104px 56px;
+  font-size: clamp(1.699rem, 1.477rem + 0.91vw, 2.297rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+.ev-histoires h3 {
+  margin-bottom: 14px;
+  font-size: clamp(1.52rem, 1.355rem + 0.68vw, 1.965rem);
+  font-weight: 800;
+  font-stretch: 84%;
+  line-height: 1.05;
+}
+.ev-histoires p {
+  max-width: 46ch;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.ev-poker {
+  display: grid;
+  grid-template-columns: 2.1fr 1fr;
+  align-items: end;
+  gap: 24px 48px;
+  padding-inline: max(var(--gutter), calc(50% - 580px));
+}
+/* Le week-end : une bande entière, la photo sort à droite. */
+.vitrine .band.ev-weekend {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 32px 56px;
+  margin-top: 88px;
+  padding: 0 0 0 var(--gutter);
+}
+.ev-weekend > div:first-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  padding-block: 56px;
+}
+.ev-weekend h3 {
+  margin: 0;
+  font-size: clamp(1.371rem, 0.96rem + 1.69vw, 2.478rem);
+  font-stretch: 84%;
+  line-height: 1.05;
+}
+.ev-weekend h3 span {
+  display: block;
+  margin-top: 0.3em;
+  color: var(--gold);
+  font-size: 0.5em;
+  font-stretch: 84%;
+}
+.ev-weekend .event-carousel {
+  border-radius: 0;
+}
+.ev-duo {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr;
+  gap: 48px 40px;
+  padding: 88px max(var(--gutter), calc(50% - 580px));
+}
+/* Même hauteur pour les deux photos : les titres tombent sur la même ligne. */
+.ev-duo .event-carousel {
+  aspect-ratio: auto;
+  height: min(38vw, 500px);
+  margin-bottom: 24px;
+}
+/* Le reste de l'année : cinq photos en mosaïque. */
+.ev-extra .container {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  align-items: end;
+  gap: 16px 56px;
+  padding-bottom: 32px;
+}
+.ev-extra h3 {
+  margin: 0;
+  font-size: clamp(1.609rem, 1.402rem + 0.85vw, 2.168rem);
+  font-stretch: 84%;
+}
+.extra-mosaic {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--bord);
+  margin-inline: var(--cote);
+}
+.extra-mosaic img {
+  --coin: 24px;
+  grid-column: span 4;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 24px;
+}
+.extra-mosaic img:first-child {
+  grid-column: span 7;
+}
+.extra-mosaic img:nth-child(2) {
+  grid-column: span 5;
+  aspect-ratio: auto;
+  height: 0;
+  min-height: 100%;
+}
+.extra-mosaic img:focus-visible {
+  outline-offset: -8px;
+}
+
+/* Chronologie : une bande par année, une ligne par événement. */
+.ev-annees > h2 {
+  margin-block: 104px 48px;
+}
+.ev-annees .band {
+  padding-block: 48px;
+}
+.ev-annees .band .container {
+  display: grid;
+  grid-template-columns: 22% 1fr;
+  gap: 24px 48px;
+}
+.ev-annees h3 {
+  margin: 0;
+  font-size: clamp(1.589rem, 1.182rem + 1.67vw, 2.686rem);
+  font-weight: 800;
+  font-stretch: 84%;
+  line-height: 1.05;
+}
+.year-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.year-list li {
+  display: grid;
+  grid-template-columns: 11rem 1.15fr 1fr;
+  align-items: baseline;
+  gap: 4px 28px;
+  padding: 12px 0;
+}
+.year-list li:first-child {
+  padding-top: 0;
+}
+.year-list time {
+  font-weight: 700;
+}
+.year-list b {
+  font-family: var(--font-display);
+  font-size: clamp(1.063rem, 0.974rem + 0.36vw, 1.3rem);
+  font-weight: 800;
+  font-stretch: 84%;
+  line-height: 1.05;
+}
+.year-list span {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+/* Le prochain : Instagram */
+.ev-suite h2 {
+  margin-bottom: 32px;
+  font-size: clamp(1.711rem, 1.282rem + 1.76vw, 2.867rem);
+  font-weight: 800;
+  font-stretch: 84%;
+  line-height: 1.05;
+}
+.ev-suite .container {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 40px;
+}
+.ev-suite h2 {
+  grid-column: 1 / -1;
+}
+.ev-suite p {
+  max-width: 48ch;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 1000px) {
+  /* La photo garde sa place, l'aplat vient dessous et mord d'une marche. */
+  .ev-une {
+    display: block;
+    min-height: 0;
+  }
+  .ev-une img {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .vitrine .ev-une .band {
+    margin-top: -48px;
+    padding: 88px var(--gutter) 48px;
+    clip-path: polygon(
+      0 48px,
+      25% 48px,
+      25% 32px,
+      50% 32px,
+      50% 16px,
+      75% 16px,
+      75% 0,
+      100% 0,
+      100% 100%,
+      0 100%
+    );
+  }
+  .ev-une h2 {
+    font-size: clamp(1.817rem, 1.432rem + 1.58vw, 2.419rem);
+  }
+  .year-list li {
+    grid-template-columns: 1fr;
+    padding: 14px 0;
+  }
+}
+@media (max-width: 760px) {
+  .band.ev-hero {
+    padding-block: 28px;
+  }
+  .ev-hero h1 {
+    font-size: clamp(1.817rem, 0.799rem + 4.18vw, 2.782rem);
+  }
+  .ev-hero h1 > span {
+    font-size: 1.45em;
+  }
+  .ev-hero p {
+    font-size: 0.9375rem;
+  }
+  .ev-histoires > h2 {
+    margin-block: 64px 36px;
+    font-size: clamp(1.764rem, 0.799rem + 3.96vw, 2.68rem);
+  }
+  .ev-histoires h3 {
+    font-size: clamp(1.589rem, 0.799rem + 3.24vw, 2.338rem);
+  }
+  .ev-poker,
+  .ev-duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vitrine .band.ev-weekend {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 56px;
+    padding: 0;
+  }
+  .ev-weekend > div:first-child {
+    gap: 20px;
+    padding: 40px var(--gutter) 28px;
+  }
+  .ev-weekend h3 {
+    font-size: clamp(2.466rem, 0.799rem + 6.84vw, 4.048rem);
+  }
+  /* « Intergenerational » : dix-sept lettres d’un bloc. */
+  .ev-weekend h3:lang(en) {
+    font-size: clamp(1.94rem, 0.799rem + 4.68vw, 3.022rem);
+  }
+  .ev-duo {
+    padding-block: 56px;
+  }
+  .ev-duo .event-carousel {
+    aspect-ratio: 3 / 2;
+    height: auto;
+  }
+  .ev-extra .container {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 32px;
+  }
+  .extra-mosaic img,
+  .extra-mosaic img:nth-child(2) {
+    grid-column: span 6;
+    aspect-ratio: 1;
+    height: 100%;
+    min-height: 0;
+  }
+  .extra-mosaic img:first-child {
+    grid-column: 1 / -1;
+    aspect-ratio: 3 / 2;
+  }
+  .ev-annees > h2 {
+    margin-block: 64px 32px;
+  }
+  .ev-annees .band .container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ev-annees h3 {
+    font-size: clamp(3.168rem, 1.5rem + 6.84vw, 4.75rem);
+    font-stretch: 84%;
+  }
+  .ev-suite .container {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 24px;
+  }
+  .ev-suite h2 {
+    margin: 0;
+    font-size: clamp(2.115rem, 0.799rem + 5.40vw, 3.364rem);
+    font-stretch: 84%;
+  }
+  .ev-suite p {
+    font-size: 0.9375rem;
+  }
+}

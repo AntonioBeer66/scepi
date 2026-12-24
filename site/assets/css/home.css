@@ -1,0 +1,555 @@
+/* Accueil */
+
+/* Ouverture : un panneau violet. Le titre et l'invitation, puis
+   la mascotte qui surfe sur les bandes de l'emblème. */
+.home-hero {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--header-h) - 2 * var(--bord));
+  min-height: 620px;
+  max-height: 700px;
+  background: var(--bg);
+}
+.home-hero-copy {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: end;
+  gap: 24px 64px;
+  width: min(1160px, calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+  padding-block: clamp(36px, 7vh, 72px) clamp(28px, 5vh, 48px);
+}
+.home-hero h1 {
+  margin: 0;
+  font-size: clamp(2.375rem, 2.05rem + 1.33vw, 3.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.home-hero h1 > span {
+  color: inherit;
+}
+.home-hero h1 > .home-sous {
+  display: block;
+  margin-top: 0.7em;
+  color: var(--gold);
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.4375rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.home-lead {
+  max-width: 50ch;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+.home-hero .home-actions {
+  gap: 10px;
+  margin-top: 22px;
+}
+.home-hero .live-tables {
+  margin-top: 16px;
+  font-size: 0.875rem;
+}
+.home-scene {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: linear-gradient(
+    transparent 20%,
+    var(--gold) 0 36%,
+    var(--ochre) 0 52%,
+    var(--orange) 0 68%,
+    var(--rust) 0 84%,
+    var(--brick) 0
+  );
+}
+/* La vague avance par crans. */
+.home-wave {
+  --pas: 28px;
+  position: absolute;
+  top: 2%;
+  right: 48px;
+  left: 20px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--gold);
+  animation: marche 6.4s steps(8) infinite alternate;
+}
+.home-wave .inv {
+  width: 38px;
+}
+.home-wave svg {
+  display: block;
+  width: 100%;
+  fill: currentColor;
+}
+.home-wave .pose-a,
+.home-wave .pose-b {
+  animation: pose 1.6s steps(1) infinite;
+}
+.home-wave .pose-b {
+  animation-delay: -0.8s;
+}
+@keyframes pose {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.home-art-mascot {
+  position: absolute;
+  right: 14%;
+  bottom: 5%;
+  width: min(34%, 440px);
+  animation: surf 3.2s var(--ease-in-out) infinite alternate;
+}
+@keyframes surf {
+  from {
+    transform: translate(-14px, 6px) rotate(-3deg);
+  }
+  to {
+    transform: translate(14px, -8px) rotate(4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-wave,
+  .home-wave path,
+  .home-art-mascot {
+    animation: none;
+  }
+  .home-wave .pose-b {
+    opacity: 0;
+  }
+}
+
+/* Titre à gauche, texte à droite, sur une même ligne de base. */
+.container.home-heading {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: end;
+  gap: 20px 64px;
+  max-width: none;
+  margin-bottom: 48px;
+}
+.home-heading h2 {
+  max-width: 16ch;
+  margin: 0;
+  font-size: clamp(1.5rem, 1.296rem + 0.84vw, 2.05rem);
+  line-height: 1;
+}
+.home-heading.is-row {
+  margin-bottom: 40px;
+}
+
+/* En quittant l'ouverture, elle file le long des bandes. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .home-hero {
+      view-timeline: --ouverture;
+    }
+    .home-art-mascot {
+      animation: surf 3.2s var(--ease-in-out) infinite alternate, file linear both;
+      animation-timeline: auto, --ouverture;
+      animation-range: normal, exit 0% exit 85%;
+    }
+  }
+}
+@keyframes file {
+  to {
+    translate: -60vw 0;
+  }
+}
+
+/* Jouer : une table par jeu. Au milieu de l'écran, avec de l'air autour, elles
+   s'empilent au défilement, chacune laissant dépasser le bord de la précédente. L'écart entre deux tables est le temps
+   d'arrêt : la table reste seule à l'écran pendant qu'on le parcourt. */
+.home-jeux {
+  padding-top: 104px;
+  background: var(--bg); /* recouvre l'ouverture qui recule */
+}
+.home-games {
+  display: grid;
+  gap: 45vh;
+  padding-inline: var(--cote);
+}
+.home-game {
+  --haut: min(400px, calc(100vh - var(--header-h) - 72px));
+  --milieu: calc(var(--header-h) + (100vh - var(--header-h) - var(--haut)) / 2 - 16px);
+  position: sticky;
+  top: var(--milieu);
+  display: flex;
+  overflow: hidden;
+  width: min(920px, 100%);
+  height: var(--haut);
+  margin-inline: auto;
+  padding: 40px 44px;
+  border-radius: var(--r);
+  box-shadow: 0 -10px 30px #0a031a80;
+  color: #fff8e8;
+}
+.home-game:nth-child(2) {
+  top: calc(var(--milieu) + 16px);
+}
+.home-game:nth-child(3) {
+  top: calc(var(--milieu) + 32px);
+}
+/* La table recouverte recule et s'assombrit, au rythme de celle qui arrive. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 501px) {
+  @supports (timeline-scope: --a) {
+    .home-games {
+      timeline-scope: --table-2, --table-3;
+    }
+    .home-game:nth-child(2) {
+      view-timeline: --table-2;
+    }
+    .home-game:nth-child(3) {
+      view-timeline: --table-3;
+    }
+    .home-game:nth-child(-n + 2) {
+      transform-origin: 50% 0;
+      animation: recouverte linear both;
+      animation-timeline: --table-2;
+      animation-range: entry 0% entry 100%;
+    }
+    .home-game:nth-child(2) {
+      animation-timeline: --table-3;
+    }
+  }
+}
+@keyframes recouverte {
+  to {
+    transform: scale(0.94);
+    filter: brightness(0.45);
+  }
+}
+.home-game:focus-visible {
+  outline-offset: -10px;
+}
+.home-game-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: min(100%, 320px);
+}
+.home-game h3 {
+  margin-bottom: 14px;
+  font-size: clamp(2rem, 1.851rem + 0.61vw, 2.4rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.home-game p {
+  margin-bottom: 26px;
+  color: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.home-game .button {
+  margin-top: auto;
+}
+.home-game.is-coinche {
+  background: #0f5a3e;
+}
+.home-cartes img {
+  position: absolute;
+  right: 21%;
+  bottom: -14%;
+  width: 19%;
+  border-radius: 6%/4%;
+  box-shadow: 0 0 0 1px #24123f1f;
+  transform-origin: 50% 150%;
+  transition: transform 0.45s var(--ease-out);
+}
+.home-cartes img:nth-child(1) { transform: rotate(-26deg); }
+.home-cartes img:nth-child(2) { transform: rotate(-13deg); }
+.home-cartes img:nth-child(4) { transform: rotate(13deg); }
+.home-cartes img:nth-child(5) { transform: rotate(26deg); }
+/* L'éventail s'ouvre à mesure que la table arrive à l'écran. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .home-games {
+      view-timeline: --table;
+    }
+    .home-cartes img {
+      animation: eventail linear backwards;
+      animation-timeline: --table;
+      animation-range: entry 25% entry 100%;
+    }
+  }
+}
+@keyframes eventail {
+  from {
+    transform: translateY(35%) rotate(0deg);
+  }
+}
+.home-game.is-echecs {
+  --focus: #24123f;
+  background: #b9a2f3;
+  color: var(--ink);
+}
+.home-game .fonce-btn {
+  --fill: var(--ink);
+  color: #fff8e8;
+}
+.home-echiquier {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(#fff8e8 0 25%, #6b4cbd 0 50%) 0 0 / 50% 50%;
+}
+.home-echiquier img {
+  position: absolute;
+  width: 50%;
+  transition: transform 0.45s var(--ease-out);
+}
+.home-echiquier img:first-child { left: 0; top: 0; }
+.home-echiquier img:last-child { left: 50%; top: 50%; }
+.home-game.is-arcade {
+  background: var(--deep);
+}
+.home-borne {
+  --pas: -36px;
+  position: absolute;
+  top: 50%;
+  right: 56px;
+  display: grid;
+  gap: 20px;
+  width: 42%;
+  margin-top: -100px;
+  animation: marche 3.2s steps(4) infinite alternate;
+}
+.home-borne div {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 20px;
+  color: var(--gold);
+}
+.home-borne div:nth-child(2) { color: var(--ochre); }
+.home-borne div:nth-child(3) { color: var(--orange); }
+.home-borne div:nth-child(4) { color: #e2614a; }
+@media (hover: hover) {
+  .home-game:hover .home-cartes img:nth-child(1) { transform: rotate(-34deg); }
+  .home-game:hover .home-cartes img:nth-child(2) { transform: rotate(-17deg); }
+  .home-game:hover .home-cartes img:nth-child(4) { transform: rotate(17deg); }
+  .home-game:hover .home-cartes img:nth-child(5) { transform: rotate(34deg); }
+  .home-game:hover .home-echiquier img:first-child { transform: translateX(100%); }
+}
+
+/* Ce qu'on fait : trois lignes au trait. */
+.home-univers {
+  padding-top: 128px;
+}
+.home-bande .container {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: baseline;
+  gap: 10px 64px;
+  padding-block: 30px;
+  border-top: 1px solid var(--line);
+}
+.home-bande h3 {
+  margin: 0;
+  font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+.home-bande p {
+  max-width: 58ch;
+  margin: 0;
+}
+
+/* Événements : une photo, puis les autres en lignes. */
+.home-univers + .section {
+  padding-top: 112px;
+}
+.home-hero .home-badge {
+  margin: 18px 0 0;
+  font-size: 0.8125rem;
+}
+.home-events {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 32px 64px;
+}
+.home-event img {
+  --coin: 24px;
+  display: block;
+  width: 100%;
+  height: min(34vw, 480px);
+  border-radius: 24px;
+  object-fit: cover;
+}
+.home-events ul {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-events li {
+  flex: 1;
+  padding-block: 22px;
+  border-top: 1px solid var(--line);
+}
+.home-event h3,
+.home-events li h3 {
+  margin: 0 0 6px;
+  font-size: 1.125rem;
+}
+.home-event h3 {
+  margin-top: 18px;
+}
+.home-events p {
+  margin: 0;
+}
+.home-events b {
+  color: var(--text);
+}
+
+/* Rejoindre */
+.vitrine main > .home-join.home-join {
+  margin-top: 120px;
+}
+.home-join .container {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: end;
+  gap: 32px 64px;
+}
+.home-join h2 {
+  margin: 0;
+  font-size: clamp(2rem, 1.851rem + 0.61vw, 2.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.home-join p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+/* Texte courant : un cran sous le reste du site. */
+.home-heading p,
+.home-heading .button,
+.home-actions .button,
+.home-game .button,
+.home-bande p,
+.home-events p {
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 1000px) {
+  .home-hero {
+    height: auto;
+    max-height: none;
+  }
+  .home-hero-copy,
+  .container.home-heading,
+  .home-join .container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-scene {
+    flex: none;
+    height: 56vw;
+  }
+  .home-events {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-event img {
+    height: 56vw;
+  }
+}
+@media (max-width: 760px) {
+  .home-hero {
+    min-height: 0;
+  }
+  .home-hero-copy {
+    padding-block: 36px 32px;
+  }
+  .home-scene {
+    height: 78vw;
+  }
+  .home-wave {
+    right: 40px;
+    left: 12px;
+  }
+  .home-wave .inv {
+    width: 20px;
+  }
+  .home-art-mascot {
+    right: 18%;
+    bottom: 5%;
+    width: 60%;
+  }
+  .container.home-heading {
+    margin-bottom: 28px;
+  }
+  .home-jeux,
+  .home-univers,
+  .home-univers + .section {
+    padding-top: 72px;
+  }
+  .home-game {
+    --haut: min(500px, calc(100vh - var(--header-h) - 64px));
+    padding: 28px 24px;
+  }
+  .home-game p {
+    margin-bottom: 18px;
+  }
+  .home-game .button {
+    margin-top: 0;
+  }
+  .home-cartes img {
+    right: 31%;
+    bottom: -3%;
+    width: 38%;
+  }
+  .home-echiquier {
+    top: auto;
+    width: 86%;
+  }
+  .home-borne {
+    --pas: -24px;
+    top: auto;
+    bottom: 40px;
+    gap: 14px;
+    width: 76%;
+    margin: 0;
+  }
+  .home-borne div {
+    gap: 14px;
+  }
+  .home-bande .container {
+    grid-template-columns: 1fr;
+    padding-block: 24px;
+  }
+  .vitrine main > .home-join.home-join {
+    margin-top: 72px;
+  }
+}
+/* Téléphone couché : pas d'empilement, l'écran est trop bas. */
+@media (max-height: 500px) {
+  .home-games {
+    gap: 24px;
+  }
+  .home-hero {
+    height: auto;
+    min-height: 0;
+  }
+  .home-scene {
+    flex: none;
+    height: 260px;
+  }
+  .home-game {
+    position: relative;
+    top: auto !important;
+    height: 340px;
+  }
+}

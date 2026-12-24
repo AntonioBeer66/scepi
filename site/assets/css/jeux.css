@@ -1,0 +1,497 @@
+/* Ludothèque (jeux/) : les deux grandes tables côte à côte, les trois étapes,
+   puis la borne et les outils. Titres sages : les jeux se voient, ils ne se
+   crient pas. */
+
+.lx-enseigne {
+  padding: 40px var(--gutter) 36px;
+}
+.lx-enseigne h1 {
+  margin-bottom: 10px;
+  font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+  line-height: 1.05;
+}
+.lx-enseigne p {
+  max-width: 70ch;
+  margin: 0;
+}
+
+/* Les deux tables */
+.lx-tables {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: var(--bord);
+  margin-inline: var(--cote);
+}
+.lx-coinche,
+.lx-echecs {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--r);
+}
+.lx-coinche {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto 1fr;
+  gap: 0 40px;
+  padding: 36px 36px 0;
+  background: #0f5a3e;
+}
+.lx-tables h2 {
+  margin: 0 0 10px;
+  font-size: clamp(1.25rem, 1.12rem + 0.5vw, 1.5625rem);
+  line-height: 1.05;
+}
+.lx-coinche h2 {
+  grid-column: 1 / -1;
+}
+.lx-tables p {
+  max-width: 40ch;
+  margin-bottom: 20px;
+  color: inherit;
+  line-height: 1.5;
+}
+.lx-coinche .live-tables {
+  margin: 16px 0 0;
+  color: var(--green);
+}
+.lx-atouts {
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  list-style: none;
+}
+.lx-atouts li {
+  padding-block: 9px;
+  border-top: 1px solid var(--line);
+}
+.lx-atouts li:first-child {
+  padding-top: 2px;
+  border: 0;
+}
+/* Huit cartes tenues en arc, coupées par le bas du tapis. */
+.lx-main {
+  display: flex;
+  grid-column: 1 / -1;
+  align-self: end;
+  height: min(19vw, 236px);
+  margin: 28px -36px 0;
+  padding-inline: 2.5%;
+}
+.lx-main img {
+  flex: none;
+  align-self: flex-start;
+  width: 24%;
+  height: auto;
+  margin-right: -13.6%;
+  border-radius: 6%/4%;
+  box-shadow: 0 0 0 2px #0f5a3e; /* un trait de tapis entre deux cartes blanches */
+  transform: translateY(calc(var(--i) * var(--i) * 0.9%)) rotate(calc(var(--i) * 2.2deg));
+  transition: transform 0.3s var(--ease-out);
+  animation: donne 0.55s var(--ease-out) backwards;
+}
+.lx-main img:nth-child(1) { --i: -3.5; }
+.lx-main img:nth-child(2) { --i: -2.5; animation-delay: 70ms; }
+.lx-main img:nth-child(3) { --i: -1.5; animation-delay: 140ms; }
+.lx-main img:nth-child(4) { --i: -0.5; animation-delay: 210ms; }
+.lx-main img:nth-child(5) { --i: 0.5; animation-delay: 280ms; }
+.lx-main img:nth-child(6) { --i: 1.5; animation-delay: 350ms; }
+.lx-main img:nth-child(7) { --i: 2.5; animation-delay: 420ms; }
+.lx-main img:nth-child(8) { --i: 3.5; animation-delay: 490ms; }
+/* La donne : les cartes montent une à une. */
+@keyframes donne {
+  from {
+    transform: translateY(110%) rotate(12deg);
+  }
+}
+@media (hover: hover) {
+  .lx-main img:hover {
+    transform: translateY(-7%) rotate(calc(var(--i) * 2.2deg));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lx-main img {
+    animation: none;
+  }
+}
+
+/* Échecs */
+.lx-echecs {
+  --text: #24123f;
+  --focus: #24123f;
+  background: #b9a2f3;
+  color: var(--text);
+}
+.lx-echecs-copy {
+  padding: 36px 36px 28px;
+}
+.lx-echecs .button.primary {
+  --fill: #24123f;
+  color: #fff8e8;
+}
+/* Quatre colonnes, trois rangées. Le damier reste entier si les profils ne
+   se chargent pas : la rangée du haut est simplement vide. */
+.lx-echiquier {
+  position: relative;
+  margin-top: auto;
+  aspect-ratio: 4 / 3;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff8e8' d='M0 0h2v2H0z'/%3E%3Cpath fill='%236b4cbd' d='M1 0h1v1H1zM0 1h1v1H0z'/%3E%3C/svg%3E")
+    0 0 / 50% 66.667%;
+}
+.lx-bot-grid,
+.lx-pieces {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.lx-bot-grid {
+  top: 0;
+  height: 33.334%;
+}
+.lx-pieces {
+  bottom: 0;
+  grid-template-rows: repeat(2, 1fr);
+  height: 66.667%;
+}
+.lx-pieces img {
+  width: 100%;
+  height: 100%;
+  grid-row: 2;
+}
+/* Deux pions déjà face à face, au milieu. */
+.lx-pieces img:nth-child(1) { grid-area: 1 / 2; }
+.lx-pieces img:nth-child(2) { grid-area: 1 / 3; }
+.lx-bot-card {
+  position: relative;
+  overflow: hidden;
+}
+.lx-bot-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.lx-bot-card strong {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 6px 10px;
+  background: var(--ink);
+  color: #fff8e8;
+  border-radius: 0 8px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.lx-bot-grid-status {
+  grid-column: 1 / -1;
+  align-self: end;
+  justify-self: start;
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: #fff8e8;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+
+/* Une table en trois étapes : une ligne. */
+.lx-etapes,
+.lx-autour-tete {
+  width: min(1160px, calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+}
+.lx-etapes {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 10px 56px;
+  padding-block: 56px 0;
+}
+.lx-etapes h2,
+.lx-autour h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.12rem + 0.5vw, 1.5625rem);
+}
+.lx-etapes ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 36px;
+  margin: 0;
+  padding: 0;
+  font-weight: 700;
+  list-style: none;
+  counter-reset: etape;
+}
+.lx-etapes li::before {
+  content: counter(etape);
+  counter-increment: etape;
+  margin-right: 10px;
+  color: var(--accent);
+}
+.lx-etapes p {
+  grid-column: 2;
+  max-width: 70ch;
+  margin: 0;
+}
+
+/* Autour de la table */
+.lx-autour-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 40px;
+  padding-block: 88px 24px;
+}
+.lx-autour-tete p {
+  margin: 0;
+}
+.lx-arcade {
+  --u: 3px;
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) 2fr;
+  align-items: center;
+  gap: 24px 56px;
+  padding: 32px 0 32px 36px;
+  background: var(--deep);
+}
+.lx-arcade h3,
+.lx-outils h3 {
+  margin-bottom: 8px;
+  font-size: 1.125rem;
+  line-height: 1.1;
+}
+.lx-arcade p {
+  margin-bottom: 6px;
+}
+.lx-ecran {
+  position: relative;
+  overflow: hidden;
+  height: calc(70 * var(--u));
+}
+.lx-vague {
+  position: absolute;
+  top: 0;
+  right: calc(-17 * var(--u));
+  left: 0;
+  height: calc(52 * var(--u));
+  background: linear-gradient(
+    var(--gold) 25%,
+    var(--ochre) 0 50%,
+    var(--orange) 0 75%,
+    #e2614a 0
+  );
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 13' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--motif) 0 0 / calc(17 * var(--u)) calc(13 * var(--u));
+  mask: var(--motif) 0 0 / calc(17 * var(--u)) calc(13 * var(--u));
+}
+/* Le vaisseau, son tir et la case qu'il vient de vider. */
+.lx-ecran svg {
+  position: absolute;
+  bottom: 0;
+  left: calc(48 * var(--u));
+  width: calc(17 * var(--u));
+  background: linear-gradient(var(--deep) 40%, transparent 0);
+  fill: var(--text);
+}
+.lx-vaisseau {
+  fill: var(--gold);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lx-vague {
+    transition: transform 0.6s steps(4);
+  }
+  .lx-arcade:hover .lx-vague {
+    transform: translateX(calc(-17 * var(--u)));
+  }
+}
+.lx-arcade:focus-visible,
+.lx-outils a:focus-visible {
+  outline-offset: -8px;
+}
+
+/* Les trois outils, chacun sur sa matière : comptoir, tapis, papier. */
+.lx-outils {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--bord);
+  margin: 0 var(--cote);
+  padding: 0;
+  list-style: none;
+}
+.lx-outils a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding: 28px 36px 0;
+  border-radius: var(--r);
+  color: var(--text);
+}
+.lx-outils .is-doigts a {
+  --text: #24123f;
+  --focus: #24123f;
+  background: var(--gold);
+}
+.lx-outils .is-ecole a {
+  --text: #fff8e8;
+  --focus: #fff8e8;
+  background: #0f5a3e;
+}
+.lx-outils .is-marque a {
+  background: var(--surface);
+}
+.lx-outils p {
+  max-width: 34ch;
+  margin-bottom: 24px;
+  color: inherit;
+  line-height: 1.45;
+}
+.lx-outils svg,
+.lx-outils div {
+  display: block;
+  width: 100%;
+  height: 130px;
+  margin-top: auto;
+}
+.lx-outils svg {
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 7;
+}
+.lx-outils .est-choisi {
+  fill: currentColor;
+}
+.lx-outils div {
+  position: relative;
+}
+.lx-outils img {
+  position: absolute;
+  top: 0;
+  left: 18%;
+  width: 34%;
+  height: auto;
+  border-radius: 6%/4%;
+  transform: rotate(-9deg);
+}
+.lx-outils img + img {
+  top: 10px;
+  left: 44%;
+  transform: rotate(8deg);
+}
+
+/* La suite */
+.lx-suite {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 8px 56px;
+  padding: 48px var(--gutter);
+}
+.vitrine .lx-suite {
+  margin-top: 88px;
+}
+.lx-suite h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.12rem + 0.5vw, 1.5625rem);
+}
+.lx-suite p {
+  grid-column: 1;
+  max-width: 52ch;
+  margin: 0;
+}
+.lx-suite .button {
+  grid-row: 1 / 3;
+  grid-column: 2;
+}
+
+@media (max-width: 1000px) {
+  .lx-tables {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lx-main {
+    height: 26vw;
+  }
+}
+@media (max-width: 760px) {
+  .lx-enseigne {
+    padding-block: 32px 28px;
+  }
+  .lx-coinche {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 24px 0;
+  }
+  .lx-atouts {
+    margin-top: 24px;
+  }
+  .lx-main {
+    height: 34vw;
+    margin-inline: -24px;
+  }
+  .lx-main img {
+    width: 25%;
+    margin-right: -14.6%;
+  }
+  .lx-echecs-copy {
+    padding: 28px 24px 24px;
+  }
+  .lx-etapes {
+    grid-template-columns: 1fr;
+  }
+  .lx-etapes p {
+    grid-column: 1;
+  }
+  .lx-etapes ol {
+    display: grid;
+  }
+  .lx-autour-tete {
+    padding-top: 64px;
+  }
+  .lx-arcade {
+    grid-template-columns: 1fr;
+    padding: 28px 0 28px 24px;
+  }
+  .lx-arcade > div:first-child {
+    padding-right: 24px;
+  }
+  .lx-outils {
+    grid-template-columns: 1fr;
+  }
+  .lx-outils a {
+    padding: 24px 24px 0;
+  }
+  .lx-suite {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+  .vitrine .lx-suite {
+    margin-top: 64px;
+  }
+  .lx-suite .button {
+    grid-row: auto;
+    grid-column: 1;
+    margin-top: 16px;
+  }
+}
+
+/* Texte courant : un cran sous le reste du site. */
+.lx-enseigne p,
+.lx-tables p,
+.lx-tables .button,
+.lx-etapes li,
+.lx-etapes p,
+.lx-autour-tete p,
+.lx-arcade p,
+.lx-arcade .lx-link,
+.lx-outils p,
+.lx-suite p,
+.lx-suite .button {
+  font-size: 0.9375rem;
+}

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="vitrine">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0c0914" />
+    <meta name="theme-color" content="#180a2e" />
     <meta
       name="description"
       content="Scepi is the ESCP gaming society: video games, board games, parties, and a free online coinche (a French card game) to play with friends or against bots."
@@ -42,6 +42,7 @@
     <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="../assets/css/styles.css" />
+    <link rel="stylesheet" href="../assets/css/home.css" />
     <script src="../assets/js/main.js" defer></script>
     <script src="../assets/js/invasion.js" defer></script>
       <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"SCEP Invaders","alternateName":"Scepi","url":"https://www.scepinvaders.com/en/","inLanguage":"en"},{"@type":"WebPage","inLanguage":"en","url":"https://www.scepinvaders.com/en/","name":"SCEP Invaders — the ESCP gaming society","primaryImageOfPage":{"@type":"ImageObject","url":"https://www.scepinvaders.com/assets/images/og-scepi-carre.jpg","width":1200,"height":1200}},{"@type":"Organization","name":"SCEP Invaders","alternateName":"Scepi","url":"https://www.scepinvaders.com/","logo":"https://www.scepinvaders.com/assets/images/icon-512.png","email":"scep.invaders.escp@gmail.com","sameAs":["https://www.instagram.com/scepinvaders/","https://www.linkedin.com/company/scep-invaders"]}]}</script>
@@ -78,193 +79,193 @@
       </div>
     </header>
     <main id="contenu">
-      <!-- Accueil : qui on est, en un écran -->
-      <section class="home-hero container">
+      <svg class="symboles" width="0" height="0" aria-hidden="true">
+        <symbol id="envahisseur" viewBox="0 0 11 8"><path d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z" /></symbol>
+      </svg>
+      <!-- Ouverture : le dégradé en bandes de l'emblème, en plein écran -->
+      <section class="home-hero panneau fonce">
         <div class="home-hero-copy">
           <h1>
-            SCEP Invaders:<br />the <span class="home-accent">ESCP</span> gaming society
-          </h1>
-          <p class="home-lead">
+          <span class="home-scep">SCEP</span>
+          <span class="home-invaders">Invaders</span>
+          <span class="home-sous">the ESCP gaming society</span>
+        </h1>
+          <div>
+            <p class="home-lead">
             Video games, board games and new technology: SCEP Invaders, a.k.a. Scepi, has been the ESCP club for playing, discovering new games and building projects together since 2015.
           </p>
-          <p class="live-tables" data-live-tables hidden></p>
-          <div class="home-actions">
+            <div class="home-actions">
             <a class="button primary" href="./jeux/coinche/index.html"
               >Play coinche</a
             ><a class="button outline" href="./asso/index.html#rejoindre"
               >Join us</a
             >
           </div>
+            <p class="live-tables" data-live-tables hidden></p>
+            <p class="home-badge">Voted Essential Society three years running</p>
+          </div>
         </div>
-        <div class="home-art" aria-hidden="true">
+        <!-- Les bandes de l'emblème, la vague qui marche, et l'asso en vrai -->
+        <div class="home-scene">
+          <div class="home-wave" aria-hidden="true">
+          <span class="inv"><svg viewBox="0 0 11 8" aria-hidden="true"><path class="pose-a" d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/><path class="pose-b" d="M2 0h1v1h-1zM8 0h1v1h-1zM0 1h1v3h-1zM3 1h1v1h-1zM7 1h1v1h-1zM10 1h1v3h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM1 5h9v1h-9zM2 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM9 7h1v1h-1z"/></svg></span>
+          <span class="home-float inv"><svg viewBox="0 0 11 8" aria-hidden="true"><path class="pose-a" d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/><path class="pose-b" d="M2 0h1v1h-1zM8 0h1v1h-1zM0 1h1v3h-1zM3 1h1v1h-1zM7 1h1v1h-1zM10 1h1v3h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM1 5h9v1h-9zM2 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM9 7h1v1h-1z"/></svg></span>
+          <span class="inv"><svg viewBox="0 0 11 8" aria-hidden="true"><path class="pose-a" d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/><path class="pose-b" d="M2 0h1v1h-1zM8 0h1v1h-1zM0 1h1v3h-1zM3 1h1v1h-1zM7 1h1v1h-1zM10 1h1v3h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM1 5h9v1h-9zM2 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM9 7h1v1h-1z"/></svg></span>
+          <span class="inv"><svg viewBox="0 0 11 8" aria-hidden="true"><path class="pose-a" d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/><path class="pose-b" d="M2 0h1v1h-1zM8 0h1v1h-1zM0 1h1v3h-1zM3 1h1v1h-1zM7 1h1v1h-1zM10 1h1v3h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM1 5h9v1h-9zM2 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM9 7h1v1h-1z"/></svg></span>
+          <span class="home-float inv"><svg viewBox="0 0 11 8" aria-hidden="true"><path class="pose-a" d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/><path class="pose-b" d="M2 0h1v1h-1zM8 0h1v1h-1zM0 1h1v3h-1zM3 1h1v1h-1zM7 1h1v1h-1zM10 1h1v3h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM1 5h9v1h-9zM2 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM9 7h1v1h-1z"/></svg></span>
+          <span class="inv"><svg viewBox="0 0 11 8" aria-hidden="true"><path class="pose-a" d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/><path class="pose-b" d="M2 0h1v1h-1zM8 0h1v1h-1zM0 1h1v3h-1zM3 1h1v1h-1zM7 1h1v1h-1zM10 1h1v3h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM1 5h9v1h-9zM2 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM9 7h1v1h-1z"/></svg></span>
+          <span class="inv"><svg viewBox="0 0 11 8" aria-hidden="true"><path class="pose-a" d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/><path class="pose-b" d="M2 0h1v1h-1zM8 0h1v1h-1zM0 1h1v3h-1zM3 1h1v1h-1zM7 1h1v1h-1zM10 1h1v3h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM1 5h9v1h-9zM2 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM9 7h1v1h-1z"/></svg></span>
+          <span class="home-float inv"><svg viewBox="0 0 11 8" aria-hidden="true"><path class="pose-a" d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/><path class="pose-b" d="M2 0h1v1h-1zM8 0h1v1h-1zM0 1h1v3h-1zM3 1h1v1h-1zM7 1h1v1h-1zM10 1h1v3h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM1 5h9v1h-9zM2 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM9 7h1v1h-1z"/></svg></span>
+          <span class="inv"><svg viewBox="0 0 11 8" aria-hidden="true"><path class="pose-a" d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/><path class="pose-b" d="M2 0h1v1h-1zM8 0h1v1h-1zM0 1h1v3h-1zM3 1h1v1h-1zM7 1h1v1h-1zM10 1h1v3h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM1 5h9v1h-9zM2 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM9 7h1v1h-1z"/></svg></span>
+          <span class="home-float inv"><svg viewBox="0 0 11 8" aria-hidden="true"><path class="pose-a" d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/><path class="pose-b" d="M2 0h1v1h-1zM8 0h1v1h-1zM0 1h1v3h-1zM3 1h1v1h-1zM7 1h1v1h-1zM10 1h1v3h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM1 5h9v1h-9zM2 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM9 7h1v1h-1z"/></svg></span>
+          <span class="inv"><svg viewBox="0 0 11 8" aria-hidden="true"><path class="pose-a" d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/><path class="pose-b" d="M2 0h1v1h-1zM8 0h1v1h-1zM0 1h1v3h-1zM3 1h1v1h-1zM7 1h1v1h-1zM10 1h1v3h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM1 5h9v1h-9zM2 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM9 7h1v1h-1z"/></svg></span>
+        </div>
           <img
-            class="home-art-mascot"
-            src="../assets/images/invadachan.png"
-            alt=""
-            width="631"
-            height="544"
-          />
-<span class="home-float inv i1"><svg viewBox="0 0 11 8"><path d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/></svg></span
-          ><span class="home-float inv i2"><svg viewBox="0 0 11 8"><path d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/></svg></span
-          ><span class="home-float inv i3"><svg viewBox="0 0 11 8"><path d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/></svg></span>
-          <span class="home-badge"
-            >Essential Society<br />3 years running</span
-          >
+          class="home-art-mascot"
+          src="../assets/images/invadachan.png"
+          alt=""
+          width="631"
+          height="544"
+        />
         </div>
       </section>
 
-      <!-- Ce qu'on fait : les trois univers de l'asso -->
-      <section class="section container">
-        <div class="home-heading">
-          <h2>Video games, board games and tech projects</h2>
+      <!-- Jouer : chaque jeu sur son propre tapis -->
+      <section class="home-jeux" aria-labelledby="titre-jeux">
+        <div class="container home-heading">
+          <h2 id="titre-jeux">Free online coinche and chess</h2>
+          <p>
+            Pick a game and jump in from your browser, on computer or phone. Nothing to install.
+            <a class="home-link" href="./jeux/index.html">See all the games</a>
+          </p>
+        </div>
+        <div class="home-games">
+          <a class="home-game is-coinche" href="./jeux/coinche/index.html">
+            <div class="home-game-copy">
+              <h3>Coinche</h3>
+              <p>With friends or against bots, by our own rules: the computer takes any free seat.</p>
+              <span class="button primary">Take a seat</span>
+            </div>
+            <div class="home-cartes" aria-hidden="true">
+              <img src="../assets/images/coinche/cards/JH.webp" alt="" /><img src="../assets/images/coinche/cards/9H.webp" alt="" /><img src="../assets/images/coinche/cards/AH.webp" alt="" /><img src="../assets/images/coinche/cards/10H.webp" alt="" /><img src="../assets/images/coinche/cards/KH.webp" alt="" />
+            </div>
+          </a>
+          <a class="home-game is-echecs" href="./jeux/echecs/index.html">
+            <div class="home-game-copy">
+              <h3>Chess</h3>
+              <p>Bots from the calmest to the toughest, commenting as you play.</p>
+              <span class="button fonce-btn">Pick an opponent</span>
+            </div>
+            <div class="home-echiquier" aria-hidden="true">
+              <img src="../assets/images/echecs/cburnett/wN.svg" alt="" /><img src="../assets/images/echecs/cburnett/bK.svg" alt="" />
+            </div>
+          </a>
+          <a class="home-game is-arcade" href="./jeux/invaders/index.html">
+            <div class="home-game-copy">
+              <h3>Invaders</h3>
+              <p>Fight off a wave of invaders.</p>
+              <span class="button primary">Start a game</span>
+            </div>
+            <div class="home-borne" aria-hidden="true">
+              <div><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg></div>
+              <div><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg></div>
+              <div><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg></div>
+              <div><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg><svg class="inv" viewBox="0 0 11 8"><use href="#envahisseur" /></svg></div>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Ce qu'on fait : trois bandes -->
+      <section class="home-univers" aria-labelledby="titre-univers">
+        <div class="container home-heading">
+          <h2 id="titre-univers">Video games, board games and tech projects</h2>
           <p>
             Whether you’re a LoL sweat, a casual-game fan or just curious, Scepi welcomes you with open arms for a game or two.
           </p>
         </div>
-        <div class="home-pillars reveal-stagger">
-          <article class="home-pillar is-gold">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M7 8h10a5 5 0 0 1 4.8 6.4l-1 3.4a2.4 2.4 0 0 1-4.2.8L14.5 16h-5l-2.1 2.6a2.4 2.4 0 0 1-4.2-.8l-1-3.4A5 5 0 0 1 7 8zM8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13.5h.01"
-              />
-            </svg>
+        <article class="home-bande is-gold">
+          <div class="container">
             <h3>Video games</h3>
             <p>
               Internal Smash matches, a shared Minecraft server, a LoL tournament: at Scepi, we play all kinds of games.
             </p>
-          </article>
-          <article class="home-pillar is-green">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M6 3h9l3 3v15H6zM12 8c-1.8 2-3.5 3.3-3.5 5a2 2 0 0 0 3.2 1.6L11 17h2l-.7-2.4A2 2 0 0 0 15.5 13c0-1.7-1.7-3-3.5-5z"
-              />
-            </svg>
+          </div>
+        </article>
+        <article class="home-bande is-ochre">
+          <div class="container">
             <h3>Board games</h3>
             <p>
               Getting ganged up on 1v3 in Catan, coinche (a French card game) between classes (or during them ^^), intense chess games... If you’re less into video games, we also play plenty of board games together.
             </p>
-          </article>
-          <article class="home-pillar is-violet">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M7 7h10v10H7zM10 10h4v4h-4zM9.5 3v4M14.5 3v4M9.5 17v4M14.5 17v4M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"
-              />
-            </svg>
+          </div>
+        </article>
+        <article class="home-bande is-brick">
+          <div class="container">
             <h3>New technologies</h3>
             <p>
               Want to code your own video game? Become an AI pro? Build a really cool Scepi website? Scepi members will be there to support your projects.
             </p>
-          </article>
-        </div>
+          </div>
+        </article>
       </section>
 
-      <!-- Jouer : renvoie à la ludothèque (qui liste les jeux) -->
-      <section class="section container">
-        <a class="home-play" href="./jeux/index.html">
-          <div>
-            <h2>Free online coinche and chess</h2>
-            <p>
-              Pick a game and jump in from your browser, on computer or phone. Nothing to install.
-            </p>
-            <span class="button primary">Choose a game</span>
-          </div>
-          <div class="home-play-art" aria-hidden="true">
-            <img src="../assets/images/coinche/cards/AS.webp" alt="" /><img
-              src="../assets/images/coinche/cards/KH.webp"
-              alt=""
-            /><span>♞</span>
-          </div>
-        </a>
-        <p class="home-arcade">
-          <a class="lx-link" href="./jeux/invaders/index.html"
-            ><svg viewBox="0 0 11 8" aria-hidden="true"><path d="M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z"/></svg>Or fight off a wave of invaders</a
-          >
-        </p>
-      </section>
-
-      <!-- L'année de l'asso -->
+      <!-- L'année de l'asso, en photos -->
       <section class="section container">
         <div class="home-heading is-row">
-          <div>
-            <h2>Scepi events</h2>
-          </div>
+          <h2>Scepi events</h2>
           <a class="button outline" href="./evenements/index.html"
             >All our events</a
           >
         </div>
-        <div class="home-events reveal-stagger">
+        <div class="home-events">
           <article class="home-event">
             <img
-              class="home-event-art"
-              src="../assets/images/events/Laser%20tag/lasertag_1.jpg"
-              alt="Group photo of the laser tag players"
-              loading="lazy"
-            />
-            <span class="home-event-date">October 2025</span>
-            <h3>Laser tag at Champerret</h3>
-            <p>The campus turned into an arena, with the CVEC and ESCP.</p>
-          </article>
-          <article class="home-event">
-            <img
-              class="home-event-art"
-              src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_1.jpeg"
-              alt="Nintendo booth at the ESCP Career Fair"
-              loading="lazy"
-            />
-            <span class="home-event-date">Career Fair</span>
-            <h3>Nintendo booth</h3>
-            <p>Nintendo consoles to play on during the ESCP Career Fair.</p>
-          </article>
-          <article class="home-event">
-            <img
-              class="home-event-art"
               src="../assets/images/events/WEI/wei_1.JPG"
-              alt="Members gathered at the Inter-Generational Weekend"
+              alt="Two members form an arch with their arms in a yellow-tiled kitchen"
+              width="1200"
+              height="799"
               loading="lazy"
             />
-            <span class="home-event-date">May 2026</span>
             <h3>Inter-Generational Weekend</h3>
-            <p>Great times together with Scepi alumni.</p>
+            <p><b>May 2026.</b> Good times spent together with Scepi alumni.</p>
           </article>
-          <article class="home-event">
-            <img
-              class="home-event-art"
-              src="../assets/images/events/Extra/extra_1.jpg"
-              alt="Members hiking in the forest"
-              loading="lazy"
-            />
-            <span class="home-event-date">All year round</span>
-            <h3>And more to discover</h3>
-            <p>Game nights by the river, hikes, all-you-can-eat restaurants…</p>
-          </article>
+          <ul>
+            <li>
+              <h3>Nintendo booth</h3>
+              <p><b>January 2026.</b> Nintendo consoles to play on during the ESCP Career Fair.</p>
+            </li>
+            <li>
+              <h3>Laser tag at Champerret</h3>
+              <p><b>October 2025.</b> The campus turned into an arena, with the CVEC and ESCP.</p>
+            </li>
+            <li>
+              <h3>ESCP Poker Championship</h3>
+              <p><b>March – April 2026.</b> Six evenings and 104 players, all the way to the final.</p>
+            </li>
+          </ul>
         </div>
       </section>
 
       <!-- Rejoindre -->
-      <section class="home-join container reveal">
-        <img
-          class="home-join-mascot"
-          src="../assets/images/logo-color.png"
-          alt="SCEP Invaders emblem"
-          width="3141"
-          height="2815"
-          loading="lazy"
-        />
-        <div class="home-join-copy">
+      <section class="band is-gold home-join">
+        <div class="container">
           <h2>Join Scepi</h2>
-          <p>
-            News about our upcoming events is posted on Instagram first. Come say hi!
-          </p>
-          <div class="home-actions">
-            <a class="button primary" href="./asso/index.html#rejoindre"
-              >Join us</a
-            ><a
-              class="button outline"
-              href="https://www.instagram.com/scepinvaders/?hl=fr"
-              target="_blank"
-              rel="noopener"
-              >@scepinvaders <span aria-hidden="true">↗</span></a
-            >
+          <div>
+            <p>
+              News about our next events is posted first on Instagram. Come and see us!
+            </p>
+            <div class="home-actions">
+              <a class="button primary" href="./asso/index.html#rejoindre"
+                >Join us</a
+              ><a
+                class="button outline"
+                href="https://www.instagram.com/scepinvaders/"
+                target="_blank"
+                rel="noopener"
+                >@scepinvaders</a
+              >
+            </div>
           </div>
         </div>
       </section>

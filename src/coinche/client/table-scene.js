@@ -39,15 +39,15 @@ const CARD_IDS = SUITS.flatMap((s) => RANKS.map((r) => r + s));
 const FAN_STEP = Phaser.Math.DegToRad(6.5);
 const COMPASS = [t("Sud", "South"), t("Est", "East"), t("Nord", "North"), t("Ouest", "West")]; // position vue du joueur
 const COLORS = {
-  text: "#f7f4fc",
-  ink: "#181127",
-  gold: 0xf4c600,
-  goldCss: "#f4c600",
-  danger: 0xff5b5b,
-  avatar: 0x3c3489,
-  avatarMe: 0x26215c,
+  text: "#fff8e8",
+  ink: "#24123f",
+  gold: 0xf6c62c,
+  goldCss: "#f6c62c",
+  danger: 0xb43c2e,
+  avatar: 0x351c63,
+  avatarMe: 0xb43c2e,
 };
-const FONT = 'system-ui, "Segoe UI", sans-serif';
+const FONT = '"Atkinson Hyperlegible Next", system-ui, "Segoe UI", sans-serif';
 
 const isRed = (s) => s === "H" || s === "D";
 
@@ -437,7 +437,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
             fontSize: "12px",
             fontStyle: "bold",
             color: active ? COLORS.goldCss : COLORS.text,
-            stroke: "#0c0914",
+            stroke: "#180a2e",
             strokeThickness: 3,
           }).setOrigin(aside ? 1 : 0.5, aside ? 0.5 : 0),
         );
@@ -463,7 +463,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         const style = {
           fontSize: "13px",
           fontStyle: "bold",
-          color: b.alert ? "#ffffff" : b.lead ? COLORS.goldCss : b.suit ? COLORS.text : "#b9b2d0",
+          color: b.alert ? "#ffffff" : b.lead ? COLORS.goldCss : b.suit ? COLORS.text : "#cabde3",
         };
         // Bulle sombre fondue dans le tapis ; seul le symbole d'atout, plus
         // grand, prend sa couleur, entre le montant et l'éventuel « ×2 ».
@@ -492,11 +492,11 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
           : side * (L.r + 10 + bw / 2);
         const by = above ? -(L.r + bh / 2 + 6) : pos === 2 ? 0 : -L.r * 0.2;
         const bg = scene.add.graphics();
-        bg.fillStyle(b.alert ? COLORS.danger : 0x0c0914, b.alert ? 1 : 0.6)
-          .fillRoundedRect(bx - bw / 2, by - bh / 2, bw, bh, bh / 2);
+        bg.fillStyle(b.alert ? COLORS.danger : 0x180a2e, 1)
+          .fillRect(bx - bw / 2, by - bh / 2, bw, bh);
         if (!b.alert)
           bg.lineStyle(b.lead ? 1.5 : 1, b.lead ? COLORS.gold : 0xffffff, b.lead ? 1 : 0.16)
-            .strokeRoundedRect(bx - bw / 2, by - bh / 2, bw, bh, bh / 2);
+            .strokeRect(bx - bw / 2, by - bh / 2, bw, bh);
         label.setPosition(bx, by);
         box.add([bg, label]);
         // Nouvelle bulle : petite apparition.
@@ -1080,8 +1080,8 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       const w = Math.max(face.width, taunt.width) + 20;
       const h = face.height + taunt.height + 8;
       const bg = scene.add.graphics();
-      bg.fillStyle(0xd62839, 1).lineStyle(3, COLORS.gold, 1);
-      bg.fillRoundedRect(-w / 2, -face.height - 4, w, h, 14).strokeRoundedRect(-w / 2, -face.height - 4, w, h, 14);
+      bg.fillStyle(0xb43c2e, 1).lineStyle(3, COLORS.gold, 1);
+      bg.fillRect(-w / 2, -face.height - 4, w, h).strokeRect(-w / 2, -face.height - 4, w, h);
       // Sous l’avatar pour les sièges du haut ; au-dessus sinon, pointe vers lui.
       const below = y < L.cy;
       const foot = h - face.height - 5;
@@ -1119,8 +1119,8 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       const w = label.width + 22;
       const h = label.height + 14;
       const bg = scene.add.graphics();
-      bg.fillStyle(0xfffaf0, 1).lineStyle(2, COLORS.gold, 1);
-      bg.fillRoundedRect(-w / 2, -h / 2, w, h, 12).strokeRoundedRect(-w / 2, -h / 2, w, h, 12);
+      bg.fillStyle(0xfff8e8, 1).lineStyle(2, COLORS.gold, 1);
+      bg.fillRect(-w / 2, -h / 2, w, h).strokeRect(-w / 2, -h / 2, w, h);
       const below = y < L.cy;
       if (below) bg.fillTriangle(-7, -h / 2 + 1, 7, -h / 2 + 1, 0, -h / 2 - 10);
       else bg.fillTriangle(-7, h / 2 - 1, 7, h / 2 - 1, 0, h / 2 + 10);

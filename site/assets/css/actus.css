@@ -1,0 +1,476 @@
+/* Actus : la liste, l'article, le formulaire de publication.
+   Cartes et article sont écrits par actus.js. */
+
+/* Ouverture : le titre sur deux lignes de même longueur, la soucoupe à droite. */
+.actus-ouverture {
+  display: grid;
+  grid-template-columns: 1.6fr minmax(0, 1fr);
+  gap: 0 40px;
+  align-items: end;
+  overflow: hidden;
+  padding: 44px var(--gutter) 40px;
+}
+.actus-ouverture h1 {
+  grid-row: span 2;
+  margin: 0;
+  font-size: clamp(1.376rem, 0.965rem + 1.68vw, 2.482rem);
+  font-stretch: 84%;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.actus-ouverture h1 > span {
+  display: block;
+  font-stretch: 84%;
+}
+:lang(en) .actus-ouverture h1 {
+  font-stretch: 84%;
+}
+:lang(en) .actus-ouverture h1 > span {
+  font-stretch: 84%;
+}
+.actus-soucoupe {
+  align-self: start;
+  width: min(100%, 17vw);
+  fill: var(--gold);
+  animation: soucoupe 2.4s steps(14) backwards;
+}
+@keyframes soucoupe {
+  from {
+    transform: translateX(42vw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .actus-soucoupe {
+    animation: none;
+  }
+}
+.actus-ouverture p {
+  margin: 24px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.actus-ouverture .home-link {
+  display: flex;
+  width: -webkit-fit-content;
+  width: fit-content;
+}
+
+/* La liste : la dernière actu en une, les autres deux par deux. */
+.actus-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--bord);
+  margin: var(--bord) var(--cote);
+}
+.actus-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--text);
+}
+.actus-card:focus-visible {
+  outline-offset: -8px;
+}
+.actus-card > img,
+.actus-accueil {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--deep);
+}
+.actus-card > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 30px var(--gutter) 34px;
+}
+.actus-card h2 {
+  margin: 0 0 14px;
+  font-size: clamp(1.14rem, 0.966rem + 0.71vw, 1.609rem);
+  font-stretch: 84%;
+  line-height: 1.02;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+.actus-card p {
+  max-width: 58ch;
+  margin-bottom: 18px;
+  color: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.actus-card .home-link {
+  margin-top: auto;
+}
+.actus-meta {
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+/* La une, et la dernière si elle est seule sur sa rangée : photo à côté. */
+.actus-card:first-child,
+.actus-card:last-child:nth-child(even) {
+  flex-direction: row;
+  grid-column: 1 / -1;
+}
+.actus-card:first-child > img,
+.actus-card:first-child > .actus-accueil {
+  flex: none;
+  width: 58%;
+  height: auto;
+  min-height: 56vh;
+}
+.actus-card:last-child:nth-child(even) > img {
+  flex: none;
+  width: 50%;
+}
+.actus-card:first-child > div {
+  justify-content: flex-end;
+  padding-block: 48px;
+}
+.actus-card:first-child h2 {
+  font-size: clamp(1.52rem, 1.343rem + 0.73vw, 1.998rem);
+  line-height: 1.05;
+}
+.actus-card:first-child p {
+  font-size: 0.9375rem;
+}
+.actus-card:first-child .actus-meta {
+  color: var(--gold);
+}
+.actus-card:first-child .home-link {
+  margin-top: 0;
+}
+@media (hover: hover) {
+  .actus-card h2 {
+    transition: font-stretch 0.35s var(--ease-out);
+  }
+  .actus-card:hover h2 {
+    font-stretch: 84%;
+  }
+  .actus-card:hover .home-link {
+    text-decoration-thickness: 4px;
+  }
+}
+
+/* Message d'accueil : pas de photo, un envahisseur bras levés. Il fait coucou
+   au survol (les deux poses de la borne). */
+.actus-accueil {
+  position: relative;
+  overflow: hidden;
+  background: var(--gold);
+}
+.actus-accueil svg {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 62%;
+  margin-left: -31%;
+  fill: var(--ink);
+}
+.actus-accueil .pose-a {
+  opacity: 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .actus-card:hover .pose-a {
+    animation: coucou 0.7s steps(1) infinite;
+  }
+  .actus-card:hover .pose-b {
+    animation: coucou 0.7s steps(1) -0.35s infinite;
+  }
+}
+@keyframes coucou {
+  0% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Chargement, panne, article introuvable : une phrase et un envahisseur, entier
+   quand ça charge, touché (le petit éclat de la borne) quand ça échoue. */
+.actus-empty {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 0;
+  max-width: 24ch;
+  margin: 0;
+  padding: 48px var(--gutter);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1.33rem, 1.2rem + 0.55vw, 1.625rem);
+  font-stretch: 84%;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.actus-empty::before {
+  content: "";
+  width: 3.4em;
+  height: calc(3.4em * 8 / 11);
+  margin-bottom: 0.35em;
+  background: var(--orange);
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 8' shape-rendering='crispEdges'%3E%3Cpath d='M5 0h1v2H5zM2 0h1v1H2zM8 0h1v1H8zM3 1h1v1H3zM7 1h1v1H7zM0 3h3v1H0zM8 3h3v1H8zM3 5h1v1H3zM7 5h1v1H7zM2 6h1v1H2zM8 6h1v1H8zM5 5h1v2H5zM1 7h1v1H1zM9 7h1v1H9z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--motif) 0 0 / 100% 100%;
+  mask: var(--motif) 0 0 / 100% 100%;
+}
+.actus-empty.is-chargement::before {
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z'/%3E%3C/svg%3E");
+  --pas: 1em;
+  background: var(--gold);
+  animation: marche 1.2s steps(3) infinite alternate;
+}
+.actus-empty .home-link {
+  font-family: var(--font-text);
+  font-size: 0.9375rem;
+}
+
+/* Article ------------------------------------------------------------------- */
+.article-tete {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 62vh;
+  padding: 0;
+}
+.article-tete > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 28px var(--gutter) 44px;
+}
+.article-back {
+  margin-bottom: auto;
+}
+.article-tete h1 {
+  max-width: 100%;
+  margin: 40px 0 18px;
+  font-size: clamp(1.61rem, 1.422rem + 0.77vw, 2.116rem);
+  font-stretch: 84%;
+  overflow-wrap: break-word;
+}
+.article-lead {
+  max-width: 52ch;
+  margin-bottom: 18px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.article-tete .actus-meta {
+  margin: 0;
+}
+/* Posée hors du flux : la hauteur vient du texte, pas d'une photo en portrait. */
+.article-tete .article-cover {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+}
+.article-corps {
+  padding: 64px calc(var(--cote) + var(--gutter)) 88px calc(50vw + var(--gutter));
+}
+.article-body p {
+  max-width: 62ch;
+  margin-bottom: 1.3em;
+  color: var(--text);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+/* Les photos débordent la colonne de lecture vers la gauche. */
+.article-body img {
+  --large: min(860px, 100vw - 2 * var(--gutter));
+  display: block;
+  width: var(--large);
+  max-width: none;
+  margin: 48px 0 0 calc(100% - var(--large));
+  border-radius: 24px;
+}
+.article-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 26px;
+  margin-top: 40px;
+}
+button.home-link {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Formulaire ------------------------------------------------------------------ */
+.actus-edition {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  align-items: end;
+  gap: 16px 56px;
+  padding: 52px var(--gutter) 44px;
+}
+.actus-edition h1 {
+  margin: 0;
+}
+.actus-edition p {
+  max-width: 46ch;
+  margin: 0;
+}
+.actus-form {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  align-items: start;
+  gap: 28px 56px;
+  padding: 48px calc(var(--cote) + var(--gutter)) 88px;
+}
+.actus-form[hidden] {
+  display: none;
+}
+.actus-form > div:not(.article-actions) {
+  display: grid;
+  gap: 28px;
+}
+.actus-form label {
+  display: grid;
+  gap: 10px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.actus-form input,
+.actus-form textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff8e8;
+  color: var(--ink);
+  caret-color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+}
+.actus-form textarea {
+  min-height: 112px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.actus-form .est-long {
+  min-height: 340px;
+}
+.actus-form ::placeholder {
+  color: #573f80;
+  opacity: 1;
+}
+.actus-form input:focus-visible,
+.actus-form textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.actus-form ::-webkit-file-upload-button {
+  margin-right: 14px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff8e8;
+  font: inherit;
+  font-weight: 700;
+}
+.actus-form ::file-selector-button {
+  margin-right: 14px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff8e8;
+  font: inherit;
+  font-weight: 700;
+}
+/* Suppression : un seul champ, sous l'article. */
+#article-delete-form {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 420px;
+  padding: 32px 0 0;
+}
+#article-delete-form .article-actions {
+  margin: 0;
+}
+
+@media (max-width: 1000px) {
+  .article-corps {
+    padding-left: var(--gutter);
+  }
+}
+@media (max-width: 760px) {
+  .actus-ouverture {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 28px 32px;
+  }
+  .actus-ouverture h1 {
+    grid-row: 2;
+    margin-top: 22px;
+    font-size: 2.25rem;
+    line-height: 1.05;
+  }
+  .actus-soucoupe {
+    justify-self: end;
+    width: 38vw;
+  }
+  .actus-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .actus-card:first-child,
+  .actus-card:last-child:nth-child(even) {
+    flex-direction: column;
+  }
+  .actus-card:first-child > img,
+  .actus-card:first-child > .actus-accueil,
+  .actus-card:last-child:nth-child(even) > img {
+    width: 100%;
+    min-height: 0;
+  }
+  .actus-card > img,
+  .actus-accueil {
+    aspect-ratio: 3 / 2;
+  }
+  .actus-card:first-child > div {
+    padding-block: 30px 36px;
+  }
+  .actus-empty {
+    min-height: 0;
+  }
+  .article-tete,
+  .actus-edition,
+  .actus-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .article-tete {
+    min-height: 0;
+  }
+  .article-tete h1 {
+    margin-top: 24px;
+  }
+  .article-tete .article-cover {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+  }
+  .article-corps {
+    padding-top: 40px;
+  }
+  .article-body img {
+    width: 100%;
+    margin: 32px 0 0;
+  }
+}
