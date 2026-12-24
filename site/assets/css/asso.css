@@ -37,9 +37,9 @@
 .asso-joue h2,
 .asso-generations h2,
 .asso-rejoindre h2 {
-  max-width: 16ch;
+  max-width: 22ch;
   margin-bottom: 48px;
-  font-size: clamp(2rem, 1.814rem + 0.76vw, 2.5rem);
+  font-size: clamp(1.5rem, 1.296rem + 0.84vw, 2.05rem);
   line-height: 1;
 }
 .asso-piliers {
@@ -65,7 +65,8 @@
   grid-template-columns: 1.25fr 1fr;
   align-items: center;
   gap: 32px 64px;
-  padding-block: 112px;
+  padding-top: 112px;
+  padding-bottom: 112px;
 }
 .asso-generations img {
   --coin: 20px;
@@ -85,7 +86,7 @@
 /* Bureau : le tableau des scores de la borne, une couleur par ligne. */
 .asso-bureau h2 {
   margin-bottom: 36px;
-  font-size: clamp(2rem, 1.814rem + 0.76vw, 2.5rem);
+  font-size: clamp(1.5rem, 1.296rem + 0.84vw, 2.05rem);
 }
 .asso-scores {
   margin: 0;
@@ -106,7 +107,7 @@
   grid-row: 1;
   grid-column: 3;
   height: 6px;
-  background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 0 24px);
+  background: linear-gradient(90deg, currentColor 6px, transparent 0) 0 0 / 24px 6px space;
   opacity: 0.55;
 }
 .asso-scores li:nth-child(2) {
@@ -122,7 +123,7 @@
   color: #dc7038;
 }
 .asso-scores li:nth-child(6) {
-  color: #cf7d6b;
+  color: #e2614a;
 }
 .asso-scores .inv {
   --pas: 14px;
@@ -140,7 +141,6 @@
   line-height: 1.05;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  transition: font-stretch 0.35s var(--ease-out);
 }
 .asso-scores span {
   grid-column: 4;
@@ -148,11 +148,6 @@
   font-size: 1rem;
   font-weight: 600;
   text-align: right;
-}
-@media (hover: hover) {
-  .asso-scores li:hover b {
-    font-stretch: 84%;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .asso-scores .inv {
@@ -162,7 +157,8 @@
 
 /* Rejoindre : trois panneaux de même taille. */
 .asso-rejoindre {
-  padding-block: 112px 96px;
+  padding-top: 112px;
+  padding-bottom: 96px;
 }
 .asso-marches {
   display: grid;
@@ -184,13 +180,12 @@
 }
 .asso-marches li::before {
   content: counter(marche);
-  margin-bottom: auto;
   font-family: var(--font-display);
   font-size: 1.375rem;
   font-weight: 800;
 }
 .asso-marches b {
-  margin: 48px 0 6px;
+  margin: 88px 0 6px;
   font-family: var(--font-display);
   font-size: 1.75rem;
   font-stretch: 84%;
@@ -207,8 +202,13 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+@media (hover: hover) {
+  .asso-marches p a:hover {
+    text-decoration-thickness: 2px;
+  }
+}
 .asso-marches .button {
-  margin-top: 20px;
+  margin-top: auto;
 }
 
 @media (max-width: 760px) {
@@ -219,7 +219,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .asso-hero {
-    padding-block: 36px;
+    padding-top: 36px;
+    padding-bottom: 36px;
   }
   .asso-emblem {
     width: min(100%, 300px);
@@ -233,7 +234,8 @@
   }
   .asso-generations,
   .asso-rejoindre {
-    padding-block: 72px;
+    padding-top: 72px;
+    padding-bottom: 72px;
   }
   .asso-scores li {
     grid-template-columns: 34px 1fr;
@@ -259,5 +261,8 @@
   }
   .asso-marches b {
     margin-top: 24px;
+  }
+  .asso-marches .button {
+    margin-top: 20px;
   }
 }

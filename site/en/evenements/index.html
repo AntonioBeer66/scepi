@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#180a2e" />
     <script src="/assets/js/lang.js"></script>
+    <link rel="preload" href="/assets/fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin />
     <meta
       name="description"
       content="SCEP Invaders events at ESCP: tournaments, laser tag, a Nintendo stand at the Career Fair, an integration weekend and game nights."
@@ -55,7 +57,7 @@
           href="../index.html"
           aria-label="SCEP Invaders, home"
           ><img
-            src="../../assets/images/logo-header.png"
+            src="../../assets/images/logo-header.webp"
             alt=""
             width="161"
             height="144"
@@ -84,13 +86,13 @@
       <section class="band is-orange ev-hero">
         <div class="container">
           <h1>Beyond the games… <span>wonderful moments.</span></h1>
-          <p>Find all the events organized by SCEPI.</p>
+          <p>Find all the events organized by Scepi.</p>
         </div>
       </section>
 
       <!-- À la une : le tournoi de poker -->
       <article class="ev-une panneau">
-        <img src="../../assets/images/events/poker_baniere.JPG" alt="Stacks of yellow, black, green and red chips on a purple poker mat" width="1920" height="1278" />
+        <img src="../../assets/images/events/poker_baniere.webp" alt="Stacks of yellow, black, green and red chips on a purple poker mat" width="1600" height="1065" fetchpriority="high" />
         <div class="band is-gold">
           <h2>The ESCP Poker Championship.</h2>
           <p>
@@ -107,30 +109,30 @@
         <article class="ev-poker">
           <div class="event-carousel" data-carousel aria-label="Photos of the ESCP Poker Championship">
             <img class="is-active" src="../../assets/images/events/Poker%20Championship/poker_2.jpg" alt="Participants around a poker table" loading="lazy" />
-            <img src="../../assets/images/events/Poker%20Championship/poker_1.jpg" alt="A player sorting their chips during the ESCP Poker Championship" loading="lazy" />
-            <img src="../../assets/images/events/Poker%20Championship/poker_3.jpg" alt="Two players thinking over the cards on the board" loading="lazy" />
-            <img src="../../assets/images/events/Poker%20Championship/poker_4.jpg" alt="Poker table seen from above during the tournament" loading="lazy" />
+            <img data-src="../../assets/images/events/Poker%20Championship/poker_1.jpg" alt="A player sorting their chips during the ESCP Poker Championship" />
+            <img data-src="../../assets/images/events/Poker%20Championship/poker_3.jpg" alt="Two players thinking over the cards on the board" />
+            <img data-src="../../assets/images/events/Poker%20Championship/poker_4.jpg" alt="Poker table seen from above during the tournament" />
             <div class="event-carousel-dots" aria-label="Choose a photo"></div>
           </div>
           <div>
             <h3>ESCP Poker Championship</h3>
             <p>
-              Our flagship tournament in 3 stages — qualifiers, semi-final, final — with more than 100 participants.
+              Our flagship tournament: six evenings and 104 players.
             </p>
           </div>
         </article>
 
         <article class="band is-amber ev-weekend" id="week-end">
           <div>
-            <h3>Intergenerational Weekend, <span>May 2026</span></h3>
-            <p>Great times spent together with SCEPI alumni</p>
+            <h3>Intergenerational weekend <span>May 2026</span></h3>
+            <p>Great times spent together with Scepi alumni.</p>
           </div>
-          <div class="event-carousel" data-carousel aria-label="Photos of the Intergenerational Weekend, May 2026">
+          <div class="event-carousel" data-carousel aria-label="Photos of the intergenerational weekend, May 2026">
             <img class="is-active" src="../../assets/images/events/WEI/wei_4.JPG" alt="Outdoor poker game under a wooden shelter" loading="lazy" />
-            <img src="../../assets/images/events/WEI/wei_1.JPG" alt="Two members make an arch with their arms in a yellow-tiled kitchen" loading="lazy" />
-            <img src="../../assets/images/events/WEI/wei_2.JPG" alt="Card game sitting on the floor" loading="lazy" />
-            <img src="../../assets/images/events/WEI/wei_5.JPG" alt="Monopoly game around a table with flowers" loading="lazy" />
-            <img src="../../assets/images/events/WEI/wei_6.JPG" alt="Eight members standing around a table, cups in hand" loading="lazy" />
+            <img data-src="../../assets/images/events/WEI/wei_1.JPG" alt="Two members make an arch with their arms in a yellow-tiled kitchen" />
+            <img data-src="../../assets/images/events/WEI/wei_2.JPG" alt="Card game sitting on the floor" />
+            <img data-src="../../assets/images/events/WEI/wei_5.JPG" alt="Monopoly game around a table with flowers" />
+            <img data-src="../../assets/images/events/WEI/wei_6.JPG" alt="Eight members standing around a table, cups in hand" />
             <div class="event-carousel-dots" aria-label="Choose a photo"></div>
           </div>
         </article>
@@ -139,9 +141,9 @@
           <article>
             <div class="event-carousel" data-carousel aria-label="Photos of the Nintendo Career Fair">
             <img class="is-active" src="../../assets/images/events/Nintendo%20Career%20Fair/nintendo_1.jpeg" alt="Two people chatting at the Nintendo stand, in front of game posters" loading="lazy" />
-            <img src="../../assets/images/events/Nintendo%20Career%20Fair/nintendo_2.jpeg" alt="Three students playing Mario Kart at the stand" loading="lazy" />
-            <img src="../../assets/images/events/Nintendo%20Career%20Fair/nintendo_3.jpg" alt="Two players choosing their character and kart" loading="lazy" />
-            <img src="../../assets/images/events/Nintendo%20Career%20Fair/nintendo_4.jpg" alt="Players sitting in front of the stand’s screens" loading="lazy" />
+            <img data-src="../../assets/images/events/Nintendo%20Career%20Fair/nintendo_2.jpeg" alt="Three students playing Mario Kart at the stand" />
+            <img data-src="../../assets/images/events/Nintendo%20Career%20Fair/nintendo_3.jpg" alt="Two players choosing their character and kart" />
+            <img data-src="../../assets/images/events/Nintendo%20Career%20Fair/nintendo_4.jpg" alt="Players sitting in front of the stand’s screens" />
             <div class="event-carousel-dots" aria-label="Choose a photo"></div>
           </div>
             <h3>Nintendo stand</h3>
@@ -150,11 +152,11 @@
           <article>
             <div class="event-carousel" data-carousel aria-label="Photos of the October 2025 laser tag">
             <img class="is-active" src="../../assets/images/events/Laser%20tag/lasertag_1.jpg" alt="Group photo of the laser tag players" loading="lazy" />
-            <img src="../../assets/images/events/Laser%20tag/lasertag_2.jpg" alt="Player lying in wait behind an inflatable wall" loading="lazy" />
-            <img src="../../assets/images/events/Laser%20tag/lasertag_3.jpg" alt="Player aiming through a window in the set" loading="lazy" />
-            <img src="../../assets/images/events/Laser%20tag/lasertag_4.jpg" alt="Laser tag game in a campus corridor" loading="lazy" />
-            <img src="../../assets/images/events/Laser%20tag/lasertag_5.jpg" alt="Laser tag game in the half-light" loading="lazy" />
-            <img src="../../assets/images/events/Laser%20tag/lasertag_6.jpg" alt="Handing out the laser tag equipment" loading="lazy" />
+            <img data-src="../../assets/images/events/Laser%20tag/lasertag_2.jpg" alt="Player lying in wait behind an inflatable wall" />
+            <img data-src="../../assets/images/events/Laser%20tag/lasertag_3.jpg" alt="Player aiming through a window in the set" />
+            <img data-src="../../assets/images/events/Laser%20tag/lasertag_4.jpg" alt="Laser tag game in a campus corridor" />
+            <img data-src="../../assets/images/events/Laser%20tag/lasertag_5.jpg" alt="Laser tag game in the half-light" />
+            <img data-src="../../assets/images/events/Laser%20tag/lasertag_6.jpg" alt="Handing out the laser tag equipment" />
             <div class="event-carousel-dots" aria-label="Choose a photo"></div>
           </div>
             <h3>Laser tag at Champerret</h3>
@@ -179,15 +181,15 @@
 
       <!-- La chronologie : une bande par année -->
       <section class="ev-annees" aria-labelledby="year-title">
-        <h2 class="container" id="year-title">SCEPI, event by event.</h2>
+        <h2 class="container" id="year-title">Scepi, event by event.</h2>
         <div class="band is-deep">
           <div class="container">
             <h3>2025</h3>
             <ol class="year-list">
-            <li><time>March – April 2025</time><b>Inter-campus chess tournament</b><span>ESCP’s campuses face to face on the chessboard.</span></li>
-            <li><time>October 2025</time><b>Laser tag at Champerret</b><span>An inflatable arena in the heart of the campus, with the CVEC and ESCP.</span></li>
-            <li><time>Late November 2025</time><b>Christmas integration weekend</b><span>A weekend among members before the holidays.</span></li>
-            <li><time>Late 2025</time><b>ESCP’s most essential society</b><span>Students vote us Essential Society.</span></li>
+            <li><time>March – April</time><b>Inter-campus chess tournament</b><span>ESCP’s campuses face to face on the chessboard.</span></li>
+            <li><time>October</time><b>Laser tag at Champerret</b><span>An inflatable arena in the heart of the campus, with the CVEC and ESCP.</span></li>
+            <li><time>Late November</time><b>Christmas integration weekend</b><span>A weekend among members before the holidays.</span></li>
+            <li><time>Year end</time><b>ESCP’s most essential society</b><span>Students vote us Essential Society.</span></li>
             </ol>
           </div>
         </div>
@@ -195,12 +197,12 @@
           <div class="container">
             <h3>2026</h3>
             <ol class="year-list">
-            <li><time>January 2026</time><b>Nintendo stand at the Career Fair</b><span>Switch 2 open to everyone and an introduction to the start-up BetterWorld.</span></li>
-            <li><time>March 2026</time><b>Responsible gaming conference</b><span>45 attendees, with the Autorité Nationale des Jeux.</span></li>
-            <li><time>March – April 2026</time><b>ESCP Poker Championship</b><span>Six evenings and 104 players, all the way to the final.</span></li>
-            <li><time>May 2026</time><b>Intergenerational weekend</b><span>20 alumni and 15 newcomers together over the May 1st weekend.</span></li>
-            <li><time>June 2026</time><b>The Switch at the oral exams</b><span>Lent to the BDE (the student union) to help the shortlisted candidates unwind during the ACA.</span></li>
-            <li><time>September 2026</time><b>Games tent at the SMAQ</b><span>At the integration weekend for all the pre-master students.</span></li>
+            <li><time>January</time><b>Nintendo stand at the Career Fair</b><span>Switch 2 open to everyone and an introduction to the start-up BetterWorld.</span></li>
+            <li><time>March</time><b>Responsible gaming conference</b><span>45 attendees, with the Autorité Nationale des Jeux.</span></li>
+            <li><time>March – April</time><b>ESCP Poker Championship</b><span>Six evenings and 104 players, all the way to the final.</span></li>
+            <li><time>May</time><b>Intergenerational weekend</b><span>20 alumni and 15 newcomers together over the May 1st weekend.</span></li>
+            <li><time>June</time><b>The Switch at the oral exams</b><span>Lent to the BDE (the student union) to help the shortlisted candidates unwind during the ACA.</span></li>
+            <li><time>September</time><b>Games tent at the SMAQ</b><span>At the integration weekend for all the pre-master students.</span></li>
             </ol>
           </div>
         </div>
@@ -220,7 +222,7 @@
       <div class="container footer-inner">
         <a class="brand" href="../index.html"
           ><img
-            src="../../assets/images/logo-header.png"
+            src="../../assets/images/logo-header.webp"
             alt=""
             width="161"
             height="144"

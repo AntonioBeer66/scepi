@@ -26,7 +26,6 @@
   font-stretch: 84%;
   line-height: 1.05;
 }
-.mq-intro h1:lang(en) { font-size: min(6vw, 5.4rem); }
 .mq-intro h1 > span {
   color: inherit;
   font-stretch: 84%;
@@ -79,7 +78,10 @@
   line-height: 1.5;
 }
 .mq .button {
-  margin: 0 4px;
+  margin: 0;
+}
+.mq .button + .button {
+  margin-left: 8px;
 }
 
 /* Le bloc : totaux, donnes et réglages sur le même papier, à l'encre. */
@@ -137,7 +139,7 @@
   padding-top: 18px;
   /* Quatre chiffres tiennent toujours dans leur colonne. */
   font: 900 3.9rem/0.86 var(--font-display);
-  font-size: clamp(1.572rem, 1.167rem + 1.66vw, 2.66rem);
+  font-size: clamp(1.572rem, 0.6rem + 3.2vw, 3.5rem);
   font-stretch: 84%;
   font-variant-numeric: tabular-nums; /* après « font », qui l'efface */
   letter-spacing: -0.03em;
@@ -455,7 +457,7 @@
 .mq-eventail img:nth-child(4) { transform: rotate(13deg); }
 .mq-eventail img:nth-child(5) { transform: rotate(26deg); }
 .mq-victoire-titre {
-  margin: 12px 0 4px;
+  margin: 28px 0 4px;
   color: var(--text);
   font: 800 1.5rem/1 var(--font-display);
 }
@@ -679,7 +681,7 @@
 }
 .mq-moitie b {
   font: 900 6.5rem/0.85 var(--font-display);
-  font-size: clamp(3.694rem, 3.491rem + 0.83vw, 4.241rem);
+  font-size: min(30vw, 15vh);
   font-stretch: 84%;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
@@ -737,7 +739,8 @@
 }
 .mq-regles dt {
   margin-bottom: 8px;
-  font: 850 1.625rem/1.05 var(--font-display);
+  font: 750 1.25rem/1.15 var(--font-display);
+  font-stretch: 84%; /* après « font », qui l'efface */
 }
 .mq-regles dd {
   margin: 0;
@@ -755,7 +758,6 @@
     font-stretch: 84%;
     white-space: nowrap;
   }
-  .mq-intro h1:lang(en) { font-size: 6.6vw; }
   .mq-intro h1 > span { font-stretch: 84%; }
   .mq-intro p { height: auto; }
   .mq-tapis { padding: 0; }
@@ -774,7 +776,7 @@
     padding-right: var(--gutter);
     padding-left: var(--gutter);
   }
-  .mq-total { font-size: min(18vw, 8.4rem); }
+  .mq-total { font-size: min(18vw, 5.5rem); }
   .mq-regles dl { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 760px) {

@@ -1,5 +1,3 @@
-document.documentElement.classList.add("js");
-
 const toggle = document.querySelector(".menu-toggle");
 const navigation = document.querySelector("#navigation");
 // Racine du site en chemin relatif, tirée du lien du logo (« ../../ » selon
@@ -79,6 +77,8 @@ document.addEventListener("keydown", (event) => {
 document.addEventListener("click", (event) => {
   if (!event.target.closest(".header")) closeMenu();
 });
+// Page suivante : le menu ne reste pas photographié dans le fondu.
+addEventListener("pageswap", () => closeMenu());
 
 // addListener : Safari d’avant la version 14, où addEventListener manque ici.
 const wideMenu = matchMedia("(min-width: 761px)");
@@ -101,9 +101,9 @@ if (liveTables.length && /^https?:$/.test(location.protocol)) {
       }
       const text = games
         ? i18n.t(
-            `${plural(games, "partie")} de coinche en cours · ${plural(players, "joueur")} en ligne`,
-            `${plural(games, "coinche game")} in progress · ${plural(players, "player")} online`,
-          )
+            `${plural(games, "partie")} de coinche en cours`,
+            `${plural(games, "coinche game")} in progress`,
+          ) + (players ? ` · ${plural(players, i18n.t("joueur", "player"))} ${i18n.t("en ligne", "online")}` : "")
         : players
           ? i18n.t(
               `${plural(players, "joueur")} autour des tables : rejoins-les`,
@@ -140,7 +140,7 @@ if (galleryImages.length && window.HTMLDialogElement) {
   let index = 0;
   const show = (i) => {
     index = (i + album.length) % album.length;
-    big.src = album[index].currentSrc || album[index].src;
+    big.src = album[index].currentSrc || album[index].src || album[index].dataset.src;
     big.alt = album[index].alt;
     caption.textContent = `${album[index].alt} · ${index + 1}/${album.length}`;
     box.classList.toggle("is-single", album.length < 2);
@@ -264,7 +264,8 @@ if (
         if (!vu.isIntersecting && vu.boundingClientRect.top > 0) continue;
         entre.unobserve(vu.target);
         vu.target.classList.remove("rv");
-        if (!vu.isIntersecting) continue; // déjà dépassé : en place, sans geste
+        // Déjà dépassé, ou retrouvé en remontant : en place, sans geste.
+        if (!vu.isIntersecting || vu.boundingClientRect.top < innerHeight / 2) continue;
         vu.target.animate(
           [
             { transform: "translateY(105%)", clipPath: "inset(-10% -5% 115% -5%)" },
@@ -274,7 +275,7 @@ if (
         );
       }
     },
-    { rootMargin: "0px 0px -10% 0px" },
+    { rootMargin: "0px 0px -80px 0px" },
   );
   for (const titre of document.querySelectorAll("main h2, .footer-inner > p")) {
     if (titre.getBoundingClientRect().top < innerHeight) continue;

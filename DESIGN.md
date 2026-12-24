@@ -93,7 +93,7 @@ ordre, en aplats, jamais fondus.
 **The Width Rule.** La largeur d'Anybody (`font-stretch`, 50 à 150 %) porte
 l'expression : on la change avant de changer la taille.
 
-**The Quiet Type Rule.** Grand titre d’accueil 64 px au plus, titres de section
+**The Quiet Type Rule.** Grand titre d’accueil 52 px au plus, titres de section
 24 à 34 px, texte 16 à 17 px.
 
 ## Elevation

@@ -4,7 +4,8 @@
 /* Ouverture : le titre sur deux lignes de même longueur, la soucoupe à droite. */
 .actus-ouverture {
   display: grid;
-  grid-template-columns: 1.6fr minmax(0, 1fr);
+  /* La deuxième colonne tombe sur le texte de la une, juste dessous. */
+  grid-template-columns: calc((100% + 2 * var(--gutter)) * 0.58 - 40px) minmax(0, 1fr);
   gap: 0 40px;
   align-items: end;
   overflow: hidden;
@@ -32,6 +33,7 @@
 .actus-soucoupe {
   align-self: start;
   width: min(100%, 17vw);
+  max-width: 15rem;
   fill: var(--gold);
   animation: soucoupe 2.4s steps(14) backwards;
 }
@@ -127,11 +129,12 @@
 }
 .actus-card:last-child:nth-child(even) > img {
   flex: none;
-  width: 50%;
+  width: 58%;
 }
 .actus-card:first-child > div {
   justify-content: flex-end;
-  padding-block: 48px;
+  padding-top: 48px;
+  padding-bottom: 48px;
 }
 .actus-card:first-child h2 {
   font-size: clamp(1.52rem, 1.343rem + 0.73vw, 1.998rem);
@@ -147,12 +150,6 @@
   margin-top: 0;
 }
 @media (hover: hover) {
-  .actus-card h2 {
-    transition: font-stretch 0.35s var(--ease-out);
-  }
-  .actus-card:hover h2 {
-    font-stretch: 84%;
-  }
   .actus-card:hover .home-link {
     text-decoration-thickness: 4px;
   }
@@ -167,7 +164,7 @@
 }
 .actus-accueil svg {
   position: absolute;
-  bottom: 0;
+  bottom: -1px;
   left: 50%;
   width: 62%;
   margin-left: -31%;
@@ -207,12 +204,18 @@
   max-width: 24ch;
   margin: 0;
   padding: 48px var(--gutter);
+  text-wrap: balance;
   color: var(--text);
   font-family: var(--font-display);
   font-size: clamp(1.33rem, 1.2rem + 0.55vw, 1.625rem);
   font-stretch: 84%;
   font-weight: 800;
   line-height: 1.1;
+}
+main > .actus-empty,
+#article-content > .actus-empty {
+  margin-left: var(--cote);
+  margin-right: var(--cote);
 }
 .actus-empty::before {
   content: "";
@@ -340,6 +343,9 @@ button.home-link {
   display: grid;
   gap: 28px;
 }
+.actus-form > div > .article-actions {
+  margin-top: 0;
+}
 .actus-form label {
   display: grid;
   gap: 10px;
@@ -352,9 +358,9 @@ button.home-link {
   padding: 14px 16px;
   border: 0;
   border-radius: 12px;
-  background: #fff8e8;
-  color: var(--ink);
-  caret-color: var(--ink);
+  background: var(--surface);
+  color: var(--text);
+  caret-color: var(--gold);
   font: inherit;
   font-weight: 500;
 }
@@ -367,7 +373,7 @@ button.home-link {
   min-height: 340px;
 }
 .actus-form ::placeholder {
-  color: #573f80;
+  color: var(--muted);
   opacity: 1;
 }
 .actus-form input:focus-visible,
@@ -380,8 +386,8 @@ button.home-link {
   padding: 10px 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--ink);
-  color: #fff8e8;
+  background: #fff8e826;
+  color: var(--text);
   font: inherit;
   font-weight: 700;
 }
@@ -390,8 +396,8 @@ button.home-link {
   padding: 10px 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--ink);
-  color: #fff8e8;
+  background: #fff8e826;
+  color: var(--text);
   font: inherit;
   font-weight: 700;
 }
@@ -407,13 +413,14 @@ button.home-link {
 
 @media (max-width: 1000px) {
   .article-corps {
-    padding-left: var(--gutter);
+    padding-left: calc(var(--cote) + var(--gutter));
   }
 }
 @media (max-width: 760px) {
   .actus-ouverture {
     grid-template-columns: minmax(0, 1fr);
-    padding-block: 28px 32px;
+    padding-top: 28px;
+    padding-bottom: 32px;
   }
   .actus-ouverture h1 {
     grid-row: 2;
@@ -443,7 +450,8 @@ button.home-link {
     aspect-ratio: 3 / 2;
   }
   .actus-card:first-child > div {
-    padding-block: 30px 36px;
+    padding-top: 30px;
+    padding-bottom: 36px;
   }
   .actus-empty {
     min-height: 0;

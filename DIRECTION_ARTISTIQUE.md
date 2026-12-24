@@ -58,7 +58,7 @@ Les deux sont hébergées dans `assets/fonts/` (SIL OFL).
 - **La largeur est l'outil expressif.** `font-stretch` met deux lignes à la
   même longueur (SCEP large, INVADERS serré), étire un titre au survol,
   marque la rubrique active du menu. On joue la largeur avant la taille.
-- **Tailles sages** : grand titre d'accueil 64 px au plus (38 px sur téléphone).
+- **Tailles sages** : grand titre d'accueil 52 px au plus (38 px sur téléphone).
   Accueil, Jeux et Coinche : titres de section 20 à 34 px, texte 15 px. Les champs
   gardent 16 px, sinon l'iPhone zoome.
 - **Tables du lobby** : un tapis vert arrondi, une colonne par équipe, une pilule
@@ -74,15 +74,16 @@ Les deux sont hébergées dans `assets/fonts/` (SIL OFL).
   Pages de jeu : coins droits. Boutons en pilule partout.
 - Pas de filet autour d'un panneau, pas de flou, pas de halo.
 - Détails de pixel : les envahisseurs, les abris, les marches de l'aplat d'or.
-- `.stripes` : les cinq bandes en filet, sous l'en-tête et au-dessus du pied.
-  À utiliser rarement ailleurs.
-- La partie de coinche garde ses panneaux arrondis et ses ombres : ils
-  flottent au-dessus d'un tapis.
+- `--stripes` : les cinq bandes en filet, sous l'en-tête et au-dessus du pied des
+  pages de jeu. À utiliser rarement ailleurs.
+- La partie de coinche a des panneaux arrondis (20 à 24 px), des boutons en
+  pilule et des tuiles à 12 px. Sa barre garde la même hauteur toute la partie :
+  sinon la table saute.
 
 ## Mise en page
 
 - `main` n'est pas un conteneur : chaque section porte
-  son `.container` (1 360 px au plus, marges de 40 px, 20 px sur téléphone).
+  son `.container` (1 160 px au plus, marges de 40 px, 20 px sur téléphone).
 - Deux sections qui se suivent n'ont jamais la même composition.
 - Chaque page a son ouverture et son ordre de bandes.
 - Le pied de page finit sur une phrase courte, 32 px au plus.

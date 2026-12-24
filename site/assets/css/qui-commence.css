@@ -4,7 +4,7 @@
 }
 .qc-page .page-intro h1 {
   margin-bottom: 12px;
-  font-size: clamp(1.818rem, 1.37rem + 1.84vw, 3.023rem);
+  font-size: clamp(1.818rem, 1.37rem + 1.4vw, 2.75rem);
   font-stretch: 84%;
   line-height: 1.05;
 }
@@ -478,10 +478,11 @@
   align-items: center;
 }
 .qc-nombre button {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: #24123f;
   color: #fff8e8;
   font-size: 1.52rem;
@@ -500,7 +501,8 @@
   text-align: center;
 }
 .qc-liste .button {
-  width: calc(100% - 8px);
+  width: 100%;
+  margin: 0;
   min-height: 64px;
   font-size: 1rem;
 }
@@ -579,7 +581,7 @@
   }
   .qc-page .page-intro h1 {
     margin-bottom: 0;
-    font-size: clamp(1.482rem, 0.773rem + 2.91vw, 3.391rem);
+    font-size: clamp(1.482rem, 0.773rem + 2.4vw, 3rem);
     font-stretch: 84%;
     line-height: 1.05;
     white-space: nowrap;
@@ -638,6 +640,16 @@
   }
   .qc-scene:not(.est-plein) .qc-modes {
     display: none; /* le même choix est en tête de la liste */
+  }
+  .qc-scene:not(.est-plein) {
+    position: relative;
+  }
+  /* Le résultat monte jusqu'en haut : la barre n'a plus que « plein écran ». */
+  .qc-scene:not(.est-plein) .qc-barre {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 3;
   }
 }
 /* Le salon colle au pied de page. */

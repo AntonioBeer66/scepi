@@ -256,10 +256,10 @@ try {
   const daveForm = dave.locator(`form[data-match="${matchID}"][data-seat="1"]`);
   // Pseudo de la spectatrice : refusé aussi pour s'asseoir.
   await daveForm.locator("input").fill("ZOÉ");
-  await daveForm.locator("button", { hasText: "Remplacer le bot" }).click();
+  await daveForm.locator("button", { hasText: "Remplacer" }).click();
   assert.match(await lobbyError(dave), /déjà pris/, "pseudo d'un spectateur refusé à une place");
   await daveForm.locator("input").fill("Dave");
-  await daveForm.locator("button", { hasText: "Remplacer le bot" }).click();
+  await daveForm.locator("button", { hasText: "Remplacer" }).click();
   await dave.waitForSelector(".cg-phase", { timeout: 20000 });
   // Il joue désormais pour cette place : enchère ou carte à son tour.
   await until(async () => (await dave.locator(".hand-buttons button, .cg-bidbar").count()) > 0, [alice], 60000, "tour de Dave");

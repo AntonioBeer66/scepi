@@ -20,7 +20,8 @@
   display: grid;
   grid-template-columns: 1.3fr 1fr;
   gap: var(--bord);
-  margin-inline: var(--cote);
+  margin-left: var(--cote);
+  margin-right: var(--cote);
 }
 .lx-coinche,
 .lx-echecs {
@@ -34,7 +35,7 @@
   grid-template-columns: 1fr 1fr;
   grid-template-rows: auto auto 1fr;
   gap: 0 40px;
-  padding: 36px 36px 0;
+  padding: 36px var(--gutter) 0;
   background: #0f5a3e;
 }
 .lx-tables h2 {
@@ -63,7 +64,8 @@
   list-style: none;
 }
 .lx-atouts li {
-  padding-block: 9px;
+  padding-top: 9px;
+  padding-bottom: 9px;
   border-top: 1px solid var(--line);
 }
 .lx-atouts li:first-child {
@@ -76,8 +78,8 @@
   grid-column: 1 / -1;
   align-self: end;
   height: min(19vw, 236px);
-  margin: 28px -36px 0;
-  padding-inline: 2.5%;
+  justify-content: center;
+  margin: 28px calc(-1 * var(--gutter)) 0;
 }
 .lx-main img {
   flex: none;
@@ -91,6 +93,7 @@
   transition: transform 0.3s var(--ease-out);
   animation: donne 0.55s var(--ease-out) backwards;
 }
+.lx-main img:last-child { margin-right: 0; }
 .lx-main img:nth-child(1) { --i: -3.5; }
 .lx-main img:nth-child(2) { --i: -2.5; animation-delay: 70ms; }
 .lx-main img:nth-child(3) { --i: -1.5; animation-delay: 140ms; }
@@ -124,11 +127,16 @@
   color: var(--text);
 }
 .lx-echecs-copy {
-  padding: 36px 36px 28px;
+  padding: 36px var(--gutter) 28px;
 }
 .lx-echecs .button.primary {
   --fill: #24123f;
   color: #fff8e8;
+}
+@media (hover: hover) {
+  .lx-echecs .button.primary:hover {
+    --fill: #3a2163;
+  }
 }
 /* Quatre colonnes, trois rangées. Le damier reste entier si les profils ne
    se chargent pas : la rangée du haut est simplement vide. */
@@ -203,15 +211,18 @@
 /* Une table en trois étapes : une ligne. */
 .lx-etapes,
 .lx-autour-tete {
+  width: calc(100% - 2 * var(--gutter));
   width: min(1160px, calc(100% - 2 * var(--gutter)));
-  margin-inline: auto;
+  margin-left: auto;
+  margin-right: auto;
 }
 .lx-etapes {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: baseline;
   gap: 10px 56px;
-  padding-block: 56px 0;
+  padding-top: 56px;
+  padding-bottom: 0;
 }
 .lx-etapes h2,
 .lx-autour h2 {
@@ -247,7 +258,8 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 10px 40px;
-  padding-block: 88px 24px;
+  padding-top: 88px;
+  padding-bottom: 24px;
 }
 .lx-autour-tete p {
   margin: 0;
@@ -258,7 +270,7 @@
   grid-template-columns: minmax(280px, 1fr) 2fr;
   align-items: center;
   gap: 24px 56px;
-  padding: 32px 0 32px 36px;
+  padding: 32px 0 32px var(--gutter);
   background: var(--deep);
 }
 .lx-arcade h3,
@@ -330,7 +342,7 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  padding: 28px 36px 0;
+  padding: 28px var(--gutter) 0;
   border-radius: var(--r);
   color: var(--text);
 }
@@ -422,25 +434,29 @@
 }
 @media (max-width: 760px) {
   .lx-enseigne {
-    padding-block: 32px 28px;
+    padding-top: 32px;
+    padding-bottom: 28px;
   }
   .lx-coinche {
     grid-template-columns: minmax(0, 1fr);
-    padding: 28px 24px 0;
+    padding: 28px var(--gutter) 0;
   }
   .lx-atouts {
     margin-top: 24px;
   }
   .lx-main {
     height: 34vw;
-    margin-inline: -24px;
   }
   .lx-main img {
     width: 25%;
     margin-right: -14.6%;
   }
   .lx-echecs-copy {
-    padding: 28px 24px 24px;
+    padding: 28px var(--gutter) 24px;
+  }
+  .lx-etapes,
+  .lx-autour-tete {
+    width: calc(100% - 64px);
   }
   .lx-etapes {
     grid-template-columns: 1fr;
@@ -456,7 +472,7 @@
   }
   .lx-arcade {
     grid-template-columns: 1fr;
-    padding: 28px 0 28px 24px;
+    padding: 28px 0 28px var(--gutter);
   }
   .lx-arcade > div:first-child {
     padding-right: 24px;
@@ -465,7 +481,7 @@
     grid-template-columns: 1fr;
   }
   .lx-outils a {
-    padding: 24px 24px 0;
+    padding: 24px var(--gutter) 0;
   }
   .lx-suite {
     grid-template-columns: 1fr;

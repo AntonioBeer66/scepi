@@ -3,6 +3,8 @@
 // la version anglaise ; le bouton FR/EN de l'en-tête mémorise ensuite le choix.
 // Chargé sans defer dans le <head> de chaque page, pour rediriger avant l'affichage.
 (function () {
+  // Avant le premier affichage, sinon le menu du téléphone apparaît ouvert puis se referme.
+  document.documentElement.classList.add("js");
   var p = location.pathname;
   var en = p === "/en" || p.indexOf("/en/") === 0;
   var saved = "";

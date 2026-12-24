@@ -282,7 +282,7 @@ export function createHud(view, { me, onAction, onRelaunch, onQuit, onFocusCard,
   function renderContract() {
     const c = G.contract;
     if (!c)
-      return `<span class="cg-contract is-empty">${t("Enchères", "Bidding")}</span>`;
+      return `<span class="cg-contract is-empty">${t("Sans contrat", "No contract")}</span>`;
     const label = bidReadout(c.montant);
     const mult = G.multiplicateur > 1 ? ` ×${G.multiplicateur}` : "";
     const state = c.surcoinche ? t(" · surcoinché", " · surcoinched") : c.coinche ? t(" · coinché", " · coinched") : "";

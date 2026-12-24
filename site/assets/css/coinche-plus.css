@@ -10,6 +10,7 @@
   gap: 14px 24px;
   margin-bottom: 28px;
   padding: 18px 20px;
+  border-radius: 24px;
   background: var(--gold);
 }
 /* Défilement jusqu'à l'invitation : sous l'en-tête collant. */
@@ -47,9 +48,9 @@
 .cg-lien {
   min-width: 0;
   width: 100%;
-  padding: 10px 12px;
+  padding: 10px 18px;
   border: 2px solid var(--gold);
-  border-radius: 0;
+  border-radius: 999px;
   background: var(--deep);
   color: var(--text);
   font-size: 16px; /* moins : iOS zoome */
@@ -70,6 +71,7 @@
   max-width: calc(100vw - 32px);
   margin: 0 auto;
   padding: 16px 22px;
+  border-radius: 24px;
   background: var(--brick);
   color: var(--text);
   font-weight: 700;
@@ -111,7 +113,7 @@
   max-width: calc(100vw - 24px);
   padding: 8px 16px;
   border: 0;
-  border-radius: 0;
+  border-radius: 20px;
   background: var(--brick);
   color: var(--text);
   font-size: 15px;

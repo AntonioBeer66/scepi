@@ -2,7 +2,8 @@
 
 /* Ouverture */
 .band.ev-hero {
-  padding-block: 44px 40px;
+  padding-top: 44px;
+  padding-bottom: 40px;
 }
 .ev-hero h1 {
   margin-bottom: 20px;
@@ -103,16 +104,21 @@
 .event-carousel img.is-leaving {
   z-index: 1;
 }
-.event-carousel img:focus-visible {
+/* Seule la première photo prend le focus : l'anneau se voit sur celle affichée. */
+.event-carousel img:focus-visible,
+.event-carousel img:focus-visible ~ img.is-active {
+  outline: 3px solid var(--gold);
   outline-offset: -8px;
 }
 .event-carousel-dots {
   position: absolute;
   z-index: 3; /* au-dessus de la photo active */
-  bottom: 0;
-  left: 0;
+  bottom: 12px;
+  left: 12px;
   display: flex;
-  padding-inline: 8px;
+  padding-left: 4px;
+  padding-right: 4px;
+  border-radius: 999px;
   background: var(--deep);
 }
 .event-carousel-dots button {
@@ -136,12 +142,13 @@
 .event-carousel-arrow {
   position: absolute;
   z-index: 3;
-  right: 0;
-  bottom: 0;
-  width: 56px;
-  height: 56px;
-  padding: 0 0 6px;
+  right: 12px;
+  bottom: 12px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 0;
+  border-radius: 999px;
   background: var(--gold);
   color: var(--ink);
   font-family: var(--font-display);
@@ -150,7 +157,7 @@
   line-height: 1;
 }
 .event-carousel-arrow--previous {
-  right: 56px;
+  right: 64px;
 }
 .event-carousel-arrow:focus-visible {
   outline-color: var(--ink);
@@ -175,8 +182,9 @@
 
 /* Les histoires */
 .ev-histoires > h2 {
-  margin-block: 104px 56px;
-  font-size: clamp(1.699rem, 1.477rem + 0.91vw, 2.297rem);
+  margin-top: 104px;
+  margin-bottom: 56px;
+  font-size: clamp(1.52rem, 1.32rem + 0.82vw, 2.06rem);
   font-weight: 800;
   line-height: 1.05;
 }
@@ -198,7 +206,8 @@
   grid-template-columns: 2.1fr 1fr;
   align-items: end;
   gap: 24px 48px;
-  padding-inline: max(var(--gutter), calc(50% - 580px));
+  padding-left: max(var(--gutter), calc(50% - 580px));
+  padding-right: max(var(--gutter), calc(50% - 580px));
 }
 /* Le week-end : une bande entière, la photo sort à droite. */
 .vitrine .band.ev-weekend {
@@ -213,11 +222,12 @@
   flex-direction: column;
   justify-content: center;
   gap: 20px;
-  padding-block: 56px;
+  padding-top: 56px;
+  padding-bottom: 56px;
 }
 .ev-weekend h3 {
   margin: 0;
-  font-size: clamp(1.371rem, 0.96rem + 1.69vw, 2.478rem);
+  font-size: clamp(1.371rem, 1.1rem + 0.9vw, 1.965rem);
   font-stretch: 84%;
   line-height: 1.05;
 }
@@ -233,14 +243,14 @@
 }
 .ev-duo {
   display: grid;
-  grid-template-columns: 1fr 1.7fr;
+  grid-template-columns: 1fr 1.25fr;
   gap: 48px 40px;
   padding: 88px max(var(--gutter), calc(50% - 580px));
 }
 /* Même hauteur pour les deux photos : les titres tombent sur la même ligne. */
 .ev-duo .event-carousel {
   aspect-ratio: auto;
-  height: min(38vw, 500px);
+  height: min(32vw, 420px);
   margin-bottom: 24px;
 }
 /* Le reste de l'année : cinq photos en mosaïque. */
@@ -260,7 +270,8 @@
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: var(--bord);
-  margin-inline: var(--cote);
+  margin-left: var(--cote);
+  margin-right: var(--cote);
 }
 .extra-mosaic img {
   --coin: 24px;
@@ -286,14 +297,16 @@
 
 /* Chronologie : une bande par année, une ligne par événement. */
 .ev-annees > h2 {
-  margin-block: 104px 48px;
+  margin-top: 104px;
+  margin-bottom: 48px;
 }
 .ev-annees .band {
-  padding-block: 48px;
+  padding-top: 48px;
+  padding-bottom: 48px;
 }
 .ev-annees .band .container {
   display: grid;
-  grid-template-columns: 22% 1fr;
+  grid-template-columns: 10rem 1fr;
   gap: 24px 48px;
 }
 .ev-annees h3 {
@@ -310,7 +323,7 @@
 }
 .year-list li {
   display: grid;
-  grid-template-columns: 11rem 1.15fr 1fr;
+  grid-template-columns: 8.5rem 1fr 1.25fr;
   align-items: baseline;
   gap: 4px 28px;
   padding: 12px 0;
@@ -335,9 +348,13 @@
 }
 
 /* Le prochain : Instagram */
+.vitrine .band.ev-suite {
+  padding-top: 56px;
+  padding-bottom: 56px;
+}
 .ev-suite h2 {
-  margin-bottom: 32px;
-  font-size: clamp(1.711rem, 1.282rem + 1.76vw, 2.867rem);
+  margin-bottom: 12px;
+  font-size: clamp(1.52rem, 1.32rem + 0.82vw, 2.06rem);
   font-weight: 800;
   font-stretch: 84%;
   line-height: 1.05;
@@ -348,11 +365,12 @@
   align-items: center;
   gap: 0 40px;
 }
-.ev-suite h2 {
-  grid-column: 1 / -1;
+.ev-suite .button {
+  grid-row: 1 / 3;
+  grid-column: 2;
 }
 .ev-suite p {
-  max-width: 48ch;
+  max-width: none;
   margin: 0;
   font-size: 0.9375rem;
 }
@@ -395,7 +413,8 @@
 }
 @media (max-width: 760px) {
   .band.ev-hero {
-    padding-block: 28px;
+    padding-top: 28px;
+    padding-bottom: 28px;
   }
   .ev-hero h1 {
     font-size: clamp(1.817rem, 0.799rem + 4.18vw, 2.782rem);
@@ -407,7 +426,8 @@
     font-size: 0.9375rem;
   }
   .ev-histoires > h2 {
-    margin-block: 64px 36px;
+    margin-top: 64px;
+    margin-bottom: 36px;
     font-size: clamp(1.764rem, 0.799rem + 3.96vw, 2.68rem);
   }
   .ev-histoires h3 {
@@ -428,14 +448,23 @@
     padding: 40px var(--gutter) 28px;
   }
   .ev-weekend h3 {
-    font-size: clamp(2.466rem, 0.799rem + 6.84vw, 4.048rem);
+    font-size: clamp(1.764rem, 0.799rem + 3.96vw, 2.68rem);
   }
-  /* « Intergenerational » : dix-sept lettres d’un bloc. */
-  .ev-weekend h3:lang(en) {
-    font-size: clamp(1.94rem, 0.799rem + 4.68vw, 3.022rem);
+  /* Photos sur la marge des panneaux, texte sur celle de leur contenu. */
+  .ev-poker,
+  .ev-duo {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .ev-poker > div:last-child,
+  .ev-duo h3,
+  .ev-duo p {
+    padding-left: 20px;
+    padding-right: 20px;
   }
   .ev-duo {
-    padding-block: 56px;
+    padding-top: 56px;
+    padding-bottom: 56px;
   }
   .ev-duo .event-carousel {
     aspect-ratio: 3 / 2;
@@ -457,24 +486,31 @@
     aspect-ratio: 3 / 2;
   }
   .ev-annees > h2 {
-    margin-block: 64px 32px;
+    margin-top: 64px;
+    margin-bottom: 32px;
   }
   .ev-annees .band .container {
     grid-template-columns: minmax(0, 1fr);
   }
   .ev-annees h3 {
-    font-size: clamp(3.168rem, 1.5rem + 6.84vw, 4.75rem);
-    font-stretch: 84%;
+    font-size: 2rem;
   }
   .ev-suite .container {
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;
-    gap: 24px;
+    gap: 12px;
+  }
+  .vitrine .band.ev-suite {
+    padding-top: 40px;
+    padding-bottom: 40px;
   }
   .ev-suite h2 {
     margin: 0;
-    font-size: clamp(2.115rem, 0.799rem + 5.40vw, 3.364rem);
-    font-stretch: 84%;
+  }
+  .ev-suite .button {
+    grid-row: auto;
+    grid-column: 1;
+    margin-top: 12px;
   }
   .ev-suite p {
     font-size: 0.9375rem;

@@ -10,7 +10,7 @@ export default defineConfig({
   build: {
     outDir: "site/assets/js/coinche",
     emptyOutDir: true,
-    target: "es2020", // syntaxe récente (??=, champs de classe) transpilée : téléphones anciens
+    target: "es2019", // syntaxe récente (?., ??, champs de classe) transpilée : téléphones anciens
     chunkSizeWarningLimit: 2000,
     manifest: "fichiers.json", // liste des morceaux, mise en cache hors ligne (site/sw.js)
     rollupOptions: {

@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#180a2e" />
     <script src="/assets/js/lang.js"></script>
+    <link rel="preload" href="/assets/fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin />
     <meta
       name="description"
       content="Affronte les profils d’échecs de SCEP Invaders."
@@ -38,7 +40,7 @@
           href="../../index.html"
           aria-label="SCEP Invaders, accueil"
           ><img
-            src="../../assets/images/logo-header.png"
+            src="../../assets/images/logo-header.webp"
             alt=""
             width="161"
             height="144"
@@ -88,7 +90,7 @@
               </div>
             </div>
             <div class="chess-board-footer">
-              <p id="chess-status">
+              <p id="chess-status" role="status">
                 <strong>À toi de jouer</strong><br /><small>Les blancs commencent</small>
               </p>
               <button
@@ -111,7 +113,7 @@
       <div class="container footer-inner">
         <a class="brand" href="../../index.html"
           ><img
-            src="../../assets/images/logo-header.png"
+            src="../../assets/images/logo-header.webp"
             alt=""
             width="161"
             height="144"

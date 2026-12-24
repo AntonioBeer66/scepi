@@ -245,7 +245,7 @@ function render() {
               p.name || session
                 ? `<li class="seat-row is-taken"><span class="seat-tag"><b>${SEAT_LABELS[i]}</b><small>${SEAT_TEAM[i]}</small></span>
             <span class="seat-occupant">${p.name ? esc(p.name) : tr("Ordinateur", "Computer")}</span></li>`
-                : seatMarkup(t, p, i, tr("Remplacer le bot", "Replace the bot")),
+                : seatMarkup(t, p, i, tr("Remplacer", "Replace")),
             )
             .join("")
         : t.players.map((p, i) => seatMarkup(t, p, i)).join("");

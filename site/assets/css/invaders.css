@@ -12,7 +12,8 @@
   background: var(--bg);
 }
 .inv-plan {
-  padding-block: 20px 56px;
+  padding-top: 20px;
+  padding-bottom: 56px;
 }
 
 .inv-intro h1 {
@@ -175,7 +176,8 @@
 }
 
 .inv-bar {
-  padding-block: 8px;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 .inv-best {
   flex: 1;
@@ -345,7 +347,8 @@
     grid-template-rows: auto 1fr;
     grid-template-areas: "titre jeu" "suite jeu";
     column-gap: 72px;
-    padding-block: 16px 40px;
+    padding-top: 16px;
+    padding-bottom: 40px;
   }
   .inv-intro {
     grid-area: titre;
@@ -364,12 +367,12 @@
     margin-bottom: 12px;
   }
   .inv-how dl {
-    grid-row-gap: 10px;
+    grid-row-gap: 18px;
   }
   .inv-intro h1 {
     margin: 0 0 24px;
     padding-top: 28px;
-    font-size: clamp(2.5rem, 4.2vw, 4rem);
+    font-size: clamp(2.25rem, 3.3vw, 3rem);
     line-height: 1.05;
   }
   .inv-intro h1 > span {

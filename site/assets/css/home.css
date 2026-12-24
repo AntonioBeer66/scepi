@@ -15,9 +15,12 @@
   grid-template-columns: 1.25fr 1fr;
   align-items: end;
   gap: 24px 64px;
+  width: calc(100% - 2 * var(--gutter));
   width: min(1160px, calc(100% - 2 * var(--gutter)));
-  margin-inline: auto;
-  padding-block: clamp(36px, 7vh, 72px) clamp(28px, 5vh, 48px);
+  margin-left: auto;
+  margin-right: auto;
+  padding-top: clamp(36px, 7vh, 72px);
+  padding-bottom: clamp(28px, 5vh, 48px);
 }
 .home-hero h1 {
   margin: 0;
@@ -135,7 +138,7 @@
   margin-bottom: 48px;
 }
 .home-heading h2 {
-  max-width: 16ch;
+  max-width: 25ch;
   margin: 0;
   font-size: clamp(1.5rem, 1.296rem + 0.84vw, 2.05rem);
   line-height: 1;
@@ -143,12 +146,20 @@
 .home-heading.is-row {
   margin-bottom: 40px;
 }
+/* Lien au fil du texte : la zone tactile sans écarter les lignes. */
+.home-heading p .home-link {
+  display: inline;
+  min-height: 0;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
 
 /* En quittant l'ouverture, elle file le long des bandes. */
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .home-hero {
       view-timeline: --ouverture;
+      view-timeline-inset: 0px;
     }
     .home-art-mascot {
       animation: surf 3.2s var(--ease-in-out) infinite alternate, file linear both;
@@ -171,12 +182,14 @@
   background: var(--bg); /* recouvre l'ouverture qui recule */
 }
 .home-games {
+  --haut: min(400px, calc(100vh - var(--header-h) - 72px));
   display: grid;
-  gap: 45vh;
-  padding-inline: var(--cote);
+  /* Chaque rangée ajoute le temps d'arrêt sous sa table. */
+  grid-template-rows: calc(var(--haut) + 45vh) calc(var(--haut) + 45vh) calc(var(--haut) + 12vh);
+  padding-left: var(--cote);
+  padding-right: var(--cote);
 }
 .home-game {
-  --haut: min(400px, calc(100vh - var(--header-h) - 72px));
   --milieu: calc(var(--header-h) + (100vh - var(--header-h) - var(--haut)) / 2 - 16px);
   position: sticky;
   top: var(--milieu);
@@ -184,19 +197,26 @@
   overflow: hidden;
   width: min(920px, 100%);
   height: var(--haut);
-  margin-inline: auto;
+  margin-left: auto;
+  margin-right: auto;
   padding: 40px 44px;
   border-radius: var(--r);
   box-shadow: 0 -10px 30px #0a031a80;
   color: #fff8e8;
 }
+/* Les marges font partir la pile d'un bloc, bords compris. */
+.home-game:nth-child(1) {
+  margin-bottom: 32px;
+}
 .home-game:nth-child(2) {
   top: calc(var(--milieu) + 16px);
+  margin-bottom: 16px;
 }
 .home-game:nth-child(3) {
   top: calc(var(--milieu) + 32px);
 }
-/* La table recouverte recule et s'assombrit, au rythme de celle qui arrive. */
+/* La table recouverte recule et s'assombrit, du premier contact avec celle qui
+   arrive jusqu'à son calage. */
 @media (prefers-reduced-motion: no-preference) and (min-height: 501px) {
   @supports (timeline-scope: --a) {
     .home-games {
@@ -212,7 +232,7 @@
       transform-origin: 50% 0;
       animation: recouverte linear both;
       animation-timeline: --table-2;
-      animation-range: entry 0% entry 100%;
+      animation-range: entry calc(100vh - var(--milieu) - var(--haut)) entry calc(100vh - var(--milieu) - 16px);
     }
     .home-game:nth-child(2) {
       animation-timeline: --table-3;
@@ -226,7 +246,18 @@
   }
 }
 .home-game:focus-visible {
-  outline-offset: -10px;
+  outline-color: var(--gold);
+  outline-offset: 4px;
+}
+/* Au clavier, les tables se posent l'une sous l'autre : aucune n'est cachée. */
+.home-games:has(:focus-visible) .home-game {
+  position: relative;
+  top: auto;
+  animation: none;
+}
+.home-game:active .button {
+  transform: scale(0.97);
+  transition-duration: 80ms;
 }
 .home-game-copy {
   position: relative;
@@ -278,7 +309,7 @@
     .home-cartes img {
       animation: eventail linear backwards;
       animation-timeline: --table;
-      animation-range: entry 25% entry 100%;
+      animation-range: entry 80px entry 420px;
     }
   }
 }
@@ -302,15 +333,15 @@
   right: 0;
   bottom: 0;
   aspect-ratio: 1;
-  background: repeating-conic-gradient(#fff8e8 0 25%, #6b4cbd 0 50%) 0 0 / 50% 50%;
+  background: repeating-conic-gradient(#fff8e8 0 25%, #6b4cbd 0 50%) 0 0 / 66.8% 66.8%;
 }
 .home-echiquier img {
   position: absolute;
-  width: 50%;
+  width: 33.333%;
   transition: transform 0.45s var(--ease-out);
 }
 .home-echiquier img:first-child { left: 0; top: 0; }
-.home-echiquier img:last-child { left: 50%; top: 50%; }
+.home-echiquier img:last-child { left: 66.667%; top: 0; }
 .home-game.is-arcade {
   background: var(--deep);
 }
@@ -331,6 +362,10 @@
   gap: 20px;
   color: var(--gold);
 }
+/* Safari : sans largeur, chaque envahisseur prenait celle du SVG. */
+.home-borne .inv {
+  width: 100%;
+}
 .home-borne div:nth-child(2) { color: var(--ochre); }
 .home-borne div:nth-child(3) { color: var(--orange); }
 .home-borne div:nth-child(4) { color: #e2614a; }
@@ -339,7 +374,9 @@
   .home-game:hover .home-cartes img:nth-child(2) { transform: rotate(-17deg); }
   .home-game:hover .home-cartes img:nth-child(4) { transform: rotate(17deg); }
   .home-game:hover .home-cartes img:nth-child(5) { transform: rotate(34deg); }
-  .home-game:hover .home-echiquier img:first-child { transform: translateX(100%); }
+  .home-game:hover .home-echiquier img:first-child { transform: translate(100%, 200%); } /* un vrai coup : échec */
+  .home-game:hover .button.primary { --fill: #ffd85c; }
+  .home-game:hover .fonce-btn { --fill: #3a2163; }
 }
 
 /* Ce qu'on fait : trois lignes au trait. */
@@ -351,7 +388,8 @@
   grid-template-columns: 1.25fr 1fr;
   align-items: baseline;
   gap: 10px 64px;
-  padding-block: 30px;
+  padding-top: 30px;
+  padding-bottom: 30px;
   border-top: 1px solid var(--line);
 }
 .home-bande h3 {
@@ -396,7 +434,8 @@
 }
 .home-events li {
   flex: 1;
-  padding-block: 22px;
+  padding-top: 22px;
+  padding-bottom: 22px;
   border-top: 1px solid var(--line);
 }
 .home-event h3,
@@ -426,8 +465,8 @@
 }
 .home-join h2 {
   margin: 0;
-  font-size: clamp(2rem, 1.851rem + 0.61vw, 2.4rem);
-  line-height: 0.95;
+  font-size: clamp(1.5rem, 1.296rem + 0.84vw, 2.05rem);
+  line-height: 1;
   letter-spacing: -0.03em;
 }
 .home-join p {
@@ -445,6 +484,13 @@
   font-size: 0.9375rem;
 }
 
+/* La mascotte suit la hauteur de la scène, sans toucher les envahisseurs. */
+@media (min-width: 1001px) {
+  .home-art-mascot {
+    width: auto;
+    height: 78%;
+  }
+}
 @media (max-width: 1000px) {
   .home-hero {
     height: auto;
@@ -471,7 +517,8 @@
     min-height: 0;
   }
   .home-hero-copy {
-    padding-block: 36px 32px;
+    padding-top: 36px;
+    padding-bottom: 32px;
   }
   .home-scene {
     height: 78vw;
@@ -496,8 +543,14 @@
   .home-univers + .section {
     padding-top: 72px;
   }
-  .home-game {
+  .home-games {
     --haut: min(500px, calc(100vh - var(--header-h) - 64px));
+  }
+  .home-hero .home-actions .button {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .home-game {
     padding: 28px 24px;
   }
   .home-game p {
@@ -528,7 +581,8 @@
   }
   .home-bande .container {
     grid-template-columns: 1fr;
-    padding-block: 24px;
+    padding-top: 24px;
+    padding-bottom: 24px;
   }
   .vitrine main > .home-join.home-join {
     margin-top: 72px;
@@ -537,6 +591,7 @@
 /* Téléphone couché : pas d'empilement, l'écran est trop bas. */
 @media (max-height: 500px) {
   .home-games {
+    grid-template-rows: none;
     gap: 24px;
   }
   .home-hero {
@@ -551,5 +606,6 @@
     position: relative;
     top: auto !important;
     height: 340px;
+    margin-bottom: 0 !important;
   }
 }

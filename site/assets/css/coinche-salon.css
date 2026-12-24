@@ -11,7 +11,8 @@
   --band: var(--feutre);
   --muted: #d5e3da;
   overflow: hidden;
-  padding-block: 32px 0;
+  padding-top: 32px;
+  padding-bottom: 0;
 }
 .cq-intro > .container {
   position: relative;
@@ -65,6 +66,7 @@ body.is-playing .cq-apprendre {
   width: 188px;
   margin-left: -94px;
   border-radius: 11px;
+  box-shadow: 0 0 0 2px var(--feutre); /* détache chaque carte de sa voisine */
   transform-origin: 50% 170%;
   transition: transform 0.45s var(--ease-out);
 }
@@ -89,7 +91,8 @@ body.is-playing .cq-apprendre {
 
 /* Les tables ----------------------------------------------------------------- */
 .cq-tables {
-  padding-block: 32px 88px;
+  padding-top: 32px;
+  padding-bottom: 88px;
 }
 .cq-heading {
   display: flex;
@@ -129,6 +132,7 @@ body.is-playing .cq-apprendre {
 .cq-status:not(:empty) {
   margin-bottom: 24px;
   padding: 20px 24px;
+  border-radius: 24px;
   background: var(--surface);
   color: var(--text);
   font-size: 0.9375rem;
@@ -137,6 +141,23 @@ body.is-playing .cq-apprendre {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+}
+/* Place gardée le temps que les tables arrivent : la suite ne saute pas. */
+.lobby-grid:empty {
+  min-height: 1636px;
+}
+@media (min-width: 560px) {
+  .lobby-grid:empty {
+    min-height: 1310px;
+  }
+}
+@media (min-width: 900px) {
+  .lobby-grid:empty {
+    min-height: 746px;
+  }
+}
+.cq-status:not(:empty) + .lobby-grid:empty {
+  min-height: 0;
 }
 
 /* Une table : un tapis arrondi. Le nom et le compte en haut, puis les places,
@@ -277,7 +298,8 @@ body.is-playing .cq-apprendre {
 }
 /* « Quitter » tient dans la pilule du joueur. */
 .seat-occupant:not(:last-child) {
-  padding-right: 100px;
+  display: block;
+  padding: 12px 92px 12px 16px;
 }
 .seat-row > .seat-btn {
   --fill: #24123f24;
@@ -421,7 +443,8 @@ body.is-playing .cq-apprendre {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    padding-inline: 16px;
+    padding-left: 16px;
+    padding-right: 16px;
   }
   .affreux-scene {
     margin: -24px -24px 20px;
@@ -589,11 +612,12 @@ body.is-playing .cq-apprendre {
   margin: 0;
 }
 
-/* Apprendre : deux lignes de même longueur, l'une serrée, l'autre large. */
+/* Apprendre : deux liens, de quoi les toucher du doigt. */
 .cq-apprendre a {
   display: block;
   width: max-content;
   max-width: 100%;
+  padding: 10px 0;
   font-family: var(--font-display);
   font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.875rem);
   font-weight: 750;
@@ -603,10 +627,6 @@ body.is-playing .cq-apprendre {
   text-decoration: underline;
   text-decoration-thickness: 0.06em;
   text-underline-offset: 0.1em;
-}
-.cq-apprendre a + a {
-  margin-top: 0.14em;
-  font-stretch: 84%;
 }
 @media (hover: hover) {
   .cq-apprendre a:hover {
@@ -630,9 +650,6 @@ body.is-playing .cq-apprendre {
 /* Règles : un livret de papier qui sort du bord droit, aussi pendant la
    partie. [hidden] en !important : la mise en page l'emporterait sinon. */
 .rules-panel {
-  --text: #24123f;
-  --muted: #3d2660;
-  --focus: #24123f;
   position: fixed;
   top: 0;
   right: 0;
@@ -642,7 +659,8 @@ body.is-playing .cq-apprendre {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 32px 48px;
-  background: #fff8e8;
+  border-radius: 28px 0 0 28px;
+  background: var(--bg);
   color: var(--text);
   animation: cq-regles 0.24s var(--ease-out);
 }
@@ -664,6 +682,7 @@ body.is-playing .cq-apprendre {
   margin: 0 -32px 20px;
   padding: 16px 32px;
   background: var(--gold);
+  color: var(--ink);
 }
 .rules-panel-head h2 {
   margin: 0;
@@ -674,13 +693,14 @@ body.is-playing .cq-apprendre {
   width: 44px;
   height: 44px;
   border: 0;
+  border-radius: 50%;
   background: var(--ink);
   color: #fff8e8;
   font-size: 1.063rem;
 }
 .rules-panel h3 {
   margin: 32px 0 8px;
-  color: var(--brick);
+  color: var(--gold);
   font-size: 1.063rem;
 }
 .rules-panel p {
@@ -700,7 +720,7 @@ body.is-playing .cq-apprendre {
 }
 .rules-bots {
   margin-top: 40px;
-  border-top: 8px solid var(--gold);
+  border-top: 1px solid var(--line);
 }
 
 /* Tablette et téléphone ------------------------------------------------------ */
@@ -757,7 +777,8 @@ body.is-playing .cq-apprendre {
   }
   .cq-solo .button.outline {
     flex: 1 1 auto;
-    padding-inline: 12px;
+    padding-left: 12px;
+    padding-right: 12px;
   }
   .cq-main img {
     bottom: -76px;
@@ -767,7 +788,8 @@ body.is-playing .cq-apprendre {
     transform-origin: 50% 230%;
   }
   .cq-tables {
-    padding-block: 20px 60px;
+    padding-top: 20px;
+    padding-bottom: 60px;
   }
   .cq-heading {
     margin-bottom: 16px;
@@ -787,11 +809,20 @@ body.is-playing .cq-apprendre {
   }
   .rules-panel {
     top: 12vh;
-    padding-inline: 20px;
+    border-radius: 28px 28px 0 0;
+    padding-left: 20px;
+    padding-right: 20px;
   }
   .rules-panel-head {
-    margin-inline: -20px;
-    padding-inline: 20px;
+    margin-left: -20px;
+    margin-right: -20px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  /* En partie : tout l'écran, sans couper la barre de jeu en deux. */
+  body.is-playing .rules-panel {
+    top: 0;
+    border-radius: 0;
   }
 }
 /* Téléphone couché : les trois boutons et le nom de la rubrique suivante. */
@@ -821,7 +852,8 @@ body.is-playing .cq-apprendre {
   .cq-solo .button,
   .cq-solo .button.primary {
     flex: 0 1 auto;
-    padding-inline: 14px;
+    padding-left: 14px;
+    padding-right: 14px;
   }
   /* L'éventail tient en haut à droite, au-dessus de la rangée de boutons. */
   .cq-main {

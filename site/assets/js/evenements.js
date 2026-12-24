@@ -4,8 +4,16 @@ const carousels = [...document.querySelectorAll("[data-carousel]")].map(
     const images = [...carousel.querySelectorAll("img")];
     const dots = carousel.querySelector(".event-carousel-dots");
     let current = 0;
+    // Seule la première photo est chargée avec la page ; les voisines suivent.
+    const load = (index) => {
+      const image = images[(index + images.length) % images.length];
+      if (!image.dataset.src) return;
+      image.src = image.dataset.src;
+      image.removeAttribute("data-src");
+    };
     const show = (index) => {
       const next = (index + images.length) % images.length;
+      [next, next + 1, next - 1].forEach(load);
       if (
         next === current &&
         images[current].classList.contains("is-active")
@@ -19,15 +27,17 @@ const carousels = [...document.querySelectorAll("[data-carousel]")].map(
       images[current].classList.add("is-active");
       dots
         .querySelectorAll("button")
-        .forEach((dot, i) =>
-          dot.classList.toggle("is-active", i === current),
-        );
+        .forEach((dot, i) => {
+          dot.classList.toggle("is-active", i === current);
+          dot.setAttribute("aria-current", String(i === current));
+        });
     };
     images.forEach((_, i) => {
       const dot = document.createElement("button");
       dot.type = "button";
       dot.setAttribute("aria-label", i18n.t("Afficher la photo ", "Show photo ") + (i + 1));
       dot.addEventListener("click", () => show(i));
+      dot.setAttribute("aria-current", String(i === 0));
       dots.append(dot);
     });
     const previous = document.createElement("button");
@@ -45,8 +55,11 @@ const carousels = [...document.querySelectorAll("[data-carousel]")].map(
     next.addEventListener("click", () => show(current + 1));
     carousel.append(previous, next);
     images[0].classList.add("is-active");
+    carousel.setAttribute("role", "group");
+    dots.setAttribute("role", "group");
     return {
       carousel,
+      load,
       show,
       get current() {
         return current;
@@ -60,11 +73,13 @@ const carousels = [...document.querySelectorAll("[data-carousel]")].map(
 const onScreen = new Set();
 if ("IntersectionObserver" in window) {
   const io = new IntersectionObserver((entries) =>
-    entries.forEach((e) =>
-      e.isIntersecting
-        ? onScreen.add(e.target)
-        : onScreen.delete(e.target),
-    ),
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return onScreen.delete(e.target);
+      onScreen.add(e.target);
+      const { load } = carousels.find((c) => c.carousel === e.target);
+      load(1);
+      load(-1);
+    }),
   );
   carousels.forEach(({ carousel }) => io.observe(carousel));
 } else carousels.forEach(({ carousel }) => onScreen.add(carousel));
@@ -73,7 +88,7 @@ const start = () => {
   clearInterval(timer);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   timer = setInterval(() => {
-    if (document.hidden) return;
+    if (document.hidden || document.querySelector(".lightbox[open]")) return;
     carousels.forEach(({ carousel, show, current }) => {
       if (onScreen.has(carousel)) show(current + 1);
     });
@@ -86,6 +101,8 @@ carousels.forEach((c) => {
   const { carousel, show } = c;
   carousel.addEventListener("mouseenter", stop);
   carousel.addEventListener("mouseleave", () => browsed || start());
+  carousel.addEventListener("focusin", stop);
+  carousel.addEventListener("focusout", () => browsed || start());
   carousel.addEventListener("click", (e) => {
     if (e.target.closest("button")) {
       browsed = true;

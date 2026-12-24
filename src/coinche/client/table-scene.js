@@ -244,7 +244,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
     // le coin de la carte de gauche reste à l'écran.
     const avail = Math.max(0, W - cardW * (portrait ? 1.1 : 1.7) - 24);
     const maxSpread = 2 * Math.asin(Math.min(1, avail / (2 * R)));
-    const sideY = cy - (portrait ? tableH * 0.12 : 0);
+    const sideY = cy - (portrait ? tableH * 0.18 : 0);
     // Vous : au-dessus de l'éventail, à gauche ; sur un écran peu haut
     // (téléphone en paysage) cette place chevaucherait Ouest : coin bas
     // gauche, à côté de la main.
@@ -429,9 +429,8 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         }).setOrigin(0.5),
       );
       if (seat !== me) {
-        // Nord en paysage sur téléphone : nom à gauche de l'avatar, sinon le
-        // pli, collé sous Nord faute de hauteur, le recouvre.
-        const aside = L.low && pos === 2;
+        // Nord : nom à gauche de l'avatar, sinon ses cartes ou le pli le recouvrent.
+        const aside = pos === 2;
         box.add(
           txt(aside ? -(L.r + 8) : 0, aside ? 0 : L.r + 4, name, {
             fontSize: "12px",
@@ -482,21 +481,20 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         const bw = lw + 22;
         const bh = Math.max(...pieces.map((p) => p.height)) + 8;
         // À côté de l'avatar, du côté du centre de la table.
-        // Est et Ouest sur téléphone (paysage ou portrait) : au-dessus de
-        // l'avatar, sinon le panneau d'enchères cache leurs annonces pendant
-        // qu'on annonce ; la bulle reste dans l'écran.
+        // Est et Ouest : au-dessus de l'avatar, sinon la bulle couvre leurs
+        // cartes, et le panneau d'enchères la bulle ; elle reste dans l'écran.
         const side = pos === 1 ? -1 : 1;
-        const above = (L.low || L.portrait) && (pos === 1 || pos === 3);
+        const above = pos === 1 || pos === 3;
         const bx = above
           ? Math.min(Math.max(0, L.left + bw / 2 - x), L.right - bw / 2 - x)
           : side * (L.r + 10 + bw / 2);
         const by = above ? -(L.r + bh / 2 + 6) : pos === 2 ? 0 : -L.r * 0.2;
         const bg = scene.add.graphics();
         bg.fillStyle(b.alert ? COLORS.danger : 0x180a2e, 1)
-          .fillRect(bx - bw / 2, by - bh / 2, bw, bh);
+          .fillRoundedRect(bx - bw / 2, by - bh / 2, bw, bh, bh / 2);
         if (!b.alert)
           bg.lineStyle(b.lead ? 1.5 : 1, b.lead ? COLORS.gold : 0xffffff, b.lead ? 1 : 0.16)
-            .strokeRect(bx - bw / 2, by - bh / 2, bw, bh);
+            .strokeRoundedRect(bx - bw / 2, by - bh / 2, bw, bh, bh / 2);
         label.setPosition(bx, by);
         box.add([bg, label]);
         // Nouvelle bulle : petite apparition.
@@ -1081,7 +1079,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       const h = face.height + taunt.height + 8;
       const bg = scene.add.graphics();
       bg.fillStyle(0xb43c2e, 1).lineStyle(3, COLORS.gold, 1);
-      bg.fillRect(-w / 2, -face.height - 4, w, h).strokeRect(-w / 2, -face.height - 4, w, h);
+      bg.fillRoundedRect(-w / 2, -face.height - 4, w, h, 12).strokeRoundedRect(-w / 2, -face.height - 4, w, h, 12);
       // Sous l’avatar pour les sièges du haut ; au-dessus sinon, pointe vers lui.
       const below = y < L.cy;
       const foot = h - face.height - 5;
@@ -1120,7 +1118,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       const h = label.height + 14;
       const bg = scene.add.graphics();
       bg.fillStyle(0xfff8e8, 1).lineStyle(2, COLORS.gold, 1);
-      bg.fillRect(-w / 2, -h / 2, w, h).strokeRect(-w / 2, -h / 2, w, h);
+      bg.fillRoundedRect(-w / 2, -h / 2, w, h, 12).strokeRoundedRect(-w / 2, -h / 2, w, h, 12);
       const below = y < L.cy;
       if (below) bg.fillTriangle(-7, -h / 2 + 1, 7, -h / 2 + 1, 0, -h / 2 - 10);
       else bg.fillTriangle(-7, h / 2 - 1, 7, h / 2 - 1, 0, h / 2 + 10);

@@ -939,7 +939,7 @@
       var top = sticky ? header.offsetHeight : 0;
       var r = host.getBoundingClientRect();
       var spare = root.innerHeight - top - r.height;
-      root.scrollTo(0, root.pageYOffset + r.top - top - Math.max(0, spare / 2));
+      root.scrollTo(0, root.pageYOffset + r.top - top - Math.max(0, Math.min(12, spare / 2)));
     }
 
     function start() {

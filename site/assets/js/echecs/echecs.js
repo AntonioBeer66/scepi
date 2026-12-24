@@ -145,6 +145,11 @@
       `<div class="chess-player chess-player-bottom"><div class="chess-player-avatar" aria-hidden="true">♙</div><div class="chess-player-info"><strong>${i18n.t("Toi", "You")}</strong><div class="chess-capture-line"><div class="chess-captures" id="chess-bottom-captures"></div><strong class="chess-material" id="chess-bottom-material"></strong></div></div></div>`,
     );
   }
+  // Le choix en cours, à l'écran et pour les lecteurs d'écran.
+  function choisir(bouton, oui) {
+    bouton.classList.toggle("is-selected", oui);
+    bouton.setAttribute("aria-pressed", String(oui));
+  }
   function buildBotSelection() {
     const selection = document.querySelector(".chess-bot-selection");
     if (!selection || selection.dataset.gridBuilt) return;
@@ -159,7 +164,7 @@
         selection
           .querySelectorAll(".chess-bot-option")
           .forEach((item) =>
-            item.classList.toggle("is-selected", item === option),
+            choisir(item, item === option),
           );
       }),
     );
@@ -197,12 +202,13 @@
     modes.innerHTML =
       `<button type="button" class="chess-color-mode is-selected" data-color="w" aria-label="${i18n.t("Jouer les blancs", "Play white")}">♔</button><button type="button" class="chess-color-mode" data-color="random" aria-label="${i18n.t("Couleur au hasard", "Random color")}">?</button><button type="button" class="chess-color-mode" data-color="b" aria-label="${i18n.t("Jouer les noirs", "Play black")}">♚</button>`;
     start.before(modes);
+    modes.querySelectorAll(".chess-color-mode").forEach((b) => choisir(b, b.dataset.color === "w"));
     modes.querySelectorAll(".chess-color-mode").forEach((button) =>
       button.addEventListener("click", () => {
         modes
           .querySelectorAll(".chess-color-mode")
           .forEach((item) =>
-            item.classList.toggle("is-selected", item === button),
+            choisir(item, item === button),
           );
         playerColor =
           button.dataset.color === "random"
@@ -223,6 +229,7 @@
     config.profiles.forEach((profile) => {
       profiles[profile.id] = {
         ...profile,
+        ...(i18n.en ? profile.en : null),
         file: `../../../src/echecs/${profile.model}`,
         profile: `../../../src/echecs/${profile.style}`,
         copy: profile.description,
@@ -263,7 +270,7 @@
       grid.innerHTML = config.profiles
         .map(
           (profile, index) =>
-            `<button type="button" class="chess-bot-option${index === 0 ? " is-selected" : ""}" data-profile="${profile.id}"><span class="chess-option-avatar" style="background-image:url('${profile.picture}')"> </span><strong>${profile.name}</strong><small>(${profile.rating})</small></button>`,
+            `<button type="button" class="chess-bot-option${index === 0 ? " is-selected" : ""}" data-profile="${profile.id}" aria-pressed="${index === 0}"><span class="chess-option-avatar" style="background-image:url('${profile.picture}')"> </span><strong>${profile.name}</strong><small>(${profile.rating})</small></button>`,
         )
         .join("");
       grid.querySelectorAll(".chess-bot-option").forEach((option) =>
@@ -273,7 +280,7 @@
           grid
             .querySelectorAll(".chess-bot-option")
             .forEach((item) =>
-              item.classList.toggle("is-selected", item === option),
+              choisir(item, item === option),
             );
         }),
       );
@@ -490,10 +497,8 @@
   }
   function startBotDialogue() {
     const current = profiles[$("#chess-profile").value],
-      lines = Array.isArray(current && current.game_dialogue)
-        ? current.game_dialogue
-        : [];
-    showBotDialogue(lines);
+      lines = (current && current.selection_dialogue) || [];
+    if (lines.length) showBotDialogue(lines);
     nextDialoguePly = (Math.floor(Math.random() * 4) + 2) * 2;
   }
   function maybeBotDialogue() {
@@ -514,7 +519,8 @@
       moveHistory.length + (Math.floor(Math.random() * 4) + 2) * 2;
   }
   function status(main) {
-    $("#chess-status").innerHTML = `<strong>${main}</strong>`;
+    const dernier = game.history().pop();
+    $("#chess-status").innerHTML = `<strong>${main}</strong>${dernier ? ` <span class="visually-hidden">${dernier}</span>` : ""}`;
     highlightLastMove();
     highlightCheck();
     renderBoardPlayers();
@@ -1315,7 +1321,7 @@
       navigation = document.createElement("div");
     navigation.className = "chess-navigation";
     navigation.innerHTML =
-      `<button class="button outline chess-nav-button" id="chess-first" type="button" aria-label="${i18n.t("Revenir au début", "Back to the start")}">|‹</button><button class="button outline chess-nav-button" id="chess-previous" type="button" aria-label="${i18n.t("Coup précédent", "Previous move")}">←</button><button class="button outline chess-nav-button" id="chess-next" type="button" aria-label="${i18n.t("Coup suivant", "Next move")}">→</button><button class="button outline chess-nav-button" id="chess-last" type="button" aria-label="${i18n.t("Aller à la fin", "Go to the end")}">›|</button>`;
+      `<button class="button outline chess-nav-button" id="chess-first" type="button" aria-label="${i18n.t("Revenir au début", "Back to the start")}">|‹</button><button class="button outline chess-nav-button" id="chess-previous" type="button" aria-label="${i18n.t("Coup précédent", "Previous move")}">‹</button><button class="button outline chess-nav-button" id="chess-next" type="button" aria-label="${i18n.t("Coup suivant", "Next move")}">›</button><button class="button outline chess-nav-button" id="chess-last" type="button" aria-label="${i18n.t("Aller à la fin", "Go to the end")}">›|</button>`;
     resetButton.parentNode.insertBefore(navigation, resetButton);
     resetButton.insertAdjacentHTML(
       "beforebegin",

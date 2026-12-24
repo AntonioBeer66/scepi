@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#180a2e" />
     <script src="/assets/js/lang.js"></script>
+    <link rel="preload" href="/assets/fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin />
     <meta
       name="description"
       content="Les événements de SCEP Invaders à l’ESCP : tournois, laser tag, stand Nintendo au Career Fair, week-end d’intégration et soirées jeux."
@@ -54,7 +56,7 @@
           href="../index.html"
           aria-label="SCEP Invaders, accueil"
           ><img
-            src="../assets/images/logo-header.png"
+            src="../assets/images/logo-header.webp"
             alt=""
             width="161"
             height="144"
@@ -83,17 +85,17 @@
       <section class="band is-orange ev-hero">
         <div class="container">
           <h1>Au-delà des jeux… <span>des moments merveilleux.</span></h1>
-          <p>Retrouve tous les événements organisés par SCEPI.</p>
+          <p>Retrouve tous les événements organisés par Scepi.</p>
         </div>
       </section>
 
       <!-- À la une : le tournoi de poker -->
       <article class="ev-une panneau">
-        <img src="../assets/images/events/poker_baniere.JPG" alt="Piles de jetons jaunes, noirs, verts et rouges sur un tapis de poker violet" width="1920" height="1278" />
+        <img src="../assets/images/events/poker_baniere.webp" alt="Piles de jetons jaunes, noirs, verts et rouges sur un tapis de poker violet" width="1600" height="1065" fetchpriority="high" />
         <div class="band is-gold">
           <h2>L’ESCP Poker Championship.</h2>
           <p>
-            Un tournoi de Texas Hold’em en 3 phases (qualifications, demi-finale, finale), gratuit, plus de 1000€ de lots, financé par la CVEC et encadré par une charte de jeu responsable coécrite avec l’Autorité Nationale des Jeux.
+            Un tournoi de Texas Hold’em en 3 phases (qualifications, demi-finale, finale), gratuit, plus de 1 000 € de lots, financé par la CVEC et encadré par une charte de jeu responsable coécrite avec l’Autorité Nationale des Jeux.
           </p>
           <strong>Prochaine édition à venir</strong>
         </div>
@@ -106,30 +108,30 @@
         <article class="ev-poker">
           <div class="event-carousel" data-carousel aria-label="Photos de l’ESCP Poker Championship">
             <img class="is-active" src="../assets/images/events/Poker%20Championship/poker_2.jpg" alt="Participants autour d’une table de poker" loading="lazy" />
-            <img src="../assets/images/events/Poker%20Championship/poker_1.jpg" alt="Un joueur range ses jetons pendant l’ESCP Poker Championship" loading="lazy" />
-            <img src="../assets/images/events/Poker%20Championship/poker_3.jpg" alt="Deux joueurs réfléchissent devant les cartes du tableau" loading="lazy" />
-            <img src="../assets/images/events/Poker%20Championship/poker_4.jpg" alt="Table de poker vue de haut pendant le tournoi" loading="lazy" />
+            <img data-src="../assets/images/events/Poker%20Championship/poker_1.jpg" alt="Un joueur range ses jetons pendant l’ESCP Poker Championship" />
+            <img data-src="../assets/images/events/Poker%20Championship/poker_3.jpg" alt="Deux joueurs réfléchissent devant les cartes du tableau" />
+            <img data-src="../assets/images/events/Poker%20Championship/poker_4.jpg" alt="Table de poker vue de haut pendant le tournoi" />
             <div class="event-carousel-dots" aria-label="Choisir une photo"></div>
           </div>
           <div>
             <h3>ESCP Poker Championship</h3>
             <p>
-              Notre tournoi phare en 3 phases — qualifications, demi-finale, finale — plus de 100 participants.
+              Notre tournoi phare : six soirées et 104 joueurs.
             </p>
           </div>
         </article>
 
         <article class="band is-amber ev-weekend" id="week-end">
           <div>
-            <h3>Week-End Intergé <span>Mai 2026</span></h3>
-            <p>Bons moments passés ensemble avec les anciens de SCEPI</p>
+            <h3>Week-end intergé <span>Mai 2026</span></h3>
+            <p>Bons moments passés ensemble avec les anciens de Scepi.</p>
           </div>
-          <div class="event-carousel" data-carousel aria-label="Photos du Week-End Intergé Mai 2026">
+          <div class="event-carousel" data-carousel aria-label="Photos du week-end intergé de mai 2026">
             <img class="is-active" src="../assets/images/events/WEI/wei_4.JPG" alt="Partie de poker en plein air, sous un abri en bois" loading="lazy" />
-            <img src="../assets/images/events/WEI/wei_1.JPG" alt="Deux membres forment une arche avec leurs bras dans une cuisine carrelée de jaune" loading="lazy" />
-            <img src="../assets/images/events/WEI/wei_2.JPG" alt="Partie de cartes assis par terre" loading="lazy" />
-            <img src="../assets/images/events/WEI/wei_5.JPG" alt="Partie de Monopoly autour d’une table fleurie" loading="lazy" />
-            <img src="../assets/images/events/WEI/wei_6.JPG" alt="Huit membres debout autour d’une table, gobelets à la main" loading="lazy" />
+            <img data-src="../assets/images/events/WEI/wei_1.JPG" alt="Deux membres forment une arche avec leurs bras dans une cuisine carrelée de jaune" />
+            <img data-src="../assets/images/events/WEI/wei_2.JPG" alt="Partie de cartes assis par terre" />
+            <img data-src="../assets/images/events/WEI/wei_5.JPG" alt="Partie de Monopoly autour d’une table fleurie" />
+            <img data-src="../assets/images/events/WEI/wei_6.JPG" alt="Huit membres debout autour d’une table, gobelets à la main" />
             <div class="event-carousel-dots" aria-label="Choisir une photo"></div>
           </div>
         </article>
@@ -138,9 +140,9 @@
           <article>
             <div class="event-carousel" data-carousel aria-label="Photos du Nintendo Career Fair">
             <img class="is-active" src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_1.jpeg" alt="Deux personnes discutent sur le stand Nintendo, devant des affiches de jeux" loading="lazy" />
-            <img src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_2.jpeg" alt="Trois étudiants jouent à Mario Kart sur le stand" loading="lazy" />
-            <img src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_3.jpg" alt="Deux joueurs choisissent leur personnage et leur kart" loading="lazy" />
-            <img src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_4.jpg" alt="Joueurs assis face aux écrans du stand" loading="lazy" />
+            <img data-src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_2.jpeg" alt="Trois étudiants jouent à Mario Kart sur le stand" />
+            <img data-src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_3.jpg" alt="Deux joueurs choisissent leur personnage et leur kart" />
+            <img data-src="../assets/images/events/Nintendo%20Career%20Fair/nintendo_4.jpg" alt="Joueurs assis face aux écrans du stand" />
             <div class="event-carousel-dots" aria-label="Choisir une photo"></div>
           </div>
             <h3>Stand Nintendo</h3>
@@ -149,11 +151,11 @@
           <article>
             <div class="event-carousel" data-carousel aria-label="Photos du laser tag d’octobre 2025">
             <img class="is-active" src="../assets/images/events/Laser%20tag/lasertag_1.jpg" alt="Photo de groupe des joueurs de laser tag" loading="lazy" />
-            <img src="../assets/images/events/Laser%20tag/lasertag_2.jpg" alt="Joueur à l’affût derrière un mur gonflable" loading="lazy" />
-            <img src="../assets/images/events/Laser%20tag/lasertag_3.jpg" alt="Joueur visant à travers une fenêtre du décor" loading="lazy" />
-            <img src="../assets/images/events/Laser%20tag/lasertag_4.jpg" alt="Partie de laser tag dans un couloir du campus" loading="lazy" />
-            <img src="../assets/images/events/Laser%20tag/lasertag_5.jpg" alt="Partie de laser tag dans la pénombre" loading="lazy" />
-            <img src="../assets/images/events/Laser%20tag/lasertag_6.jpg" alt="Distribution de l’équipement de laser tag" loading="lazy" />
+            <img data-src="../assets/images/events/Laser%20tag/lasertag_2.jpg" alt="Joueur à l’affût derrière un mur gonflable" />
+            <img data-src="../assets/images/events/Laser%20tag/lasertag_3.jpg" alt="Joueur visant à travers une fenêtre du décor" />
+            <img data-src="../assets/images/events/Laser%20tag/lasertag_4.jpg" alt="Partie de laser tag dans un couloir du campus" />
+            <img data-src="../assets/images/events/Laser%20tag/lasertag_5.jpg" alt="Partie de laser tag dans la pénombre" />
+            <img data-src="../assets/images/events/Laser%20tag/lasertag_6.jpg" alt="Distribution de l’équipement de laser tag" />
             <div class="event-carousel-dots" aria-label="Choisir une photo"></div>
           </div>
             <h3>Laser tag à Champerret</h3>
@@ -178,15 +180,15 @@
 
       <!-- La chronologie : une bande par année -->
       <section class="ev-annees" aria-labelledby="year-title">
-        <h2 class="container" id="year-title">SCEPI, événement par événement.</h2>
+        <h2 class="container" id="year-title">Scepi, événement par événement.</h2>
         <div class="band is-deep">
           <div class="container">
             <h3>2025</h3>
             <ol class="year-list">
-            <li><time>Mars – avril 2025</time><b>Tournoi d’échecs inter-campus</b><span>Les campus de l’ESCP face à face sur l’échiquier.</span></li>
-            <li><time>Octobre 2025</time><b>Laser tag à Champerret</b><span>Une arène gonflable au cœur du campus, avec la CVEC et l’ESCP.</span></li>
-            <li><time>Fin novembre 2025</time><b>WEI de Noël</b><span>Un week-end entre membres avant les fêtes.</span></li>
-            <li><time>Fin 2025</time><b>Asso la plus indispensable de l’ESCP</b><span>Les étudiants nous élisent Essential Society.</span></li>
+            <li><time>Mars – avril</time><b>Tournoi d’échecs inter-campus</b><span>Les campus de l’ESCP face à face sur l’échiquier.</span></li>
+            <li><time>Octobre</time><b>Laser tag à Champerret</b><span>Une arène gonflable au cœur du campus, avec la CVEC et l’ESCP.</span></li>
+            <li><time>Fin novembre</time><b>WEI de Noël</b><span>Un week-end entre membres avant les fêtes.</span></li>
+            <li><time>Fin d’année</time><b>Asso la plus indispensable de l’ESCP</b><span>Les étudiants nous élisent Essential Society.</span></li>
             </ol>
           </div>
         </div>
@@ -194,12 +196,12 @@
           <div class="container">
             <h3>2026</h3>
             <ol class="year-list">
-            <li><time>Janvier 2026</time><b>Stand Nintendo au Career Fair</b><span>Switch 2 en libre accès et mise en relation avec la start-up BetterWorld.</span></li>
-            <li><time>Mars 2026</time><b>Conférence jeu responsable</b><span>45 participants, avec l’Autorité Nationale des Jeux.</span></li>
-            <li><time>Mars – avril 2026</time><b>ESCP Poker Championship</b><span>Six soirées et 104 joueurs, jusqu’à la finale.</span></li>
-            <li><time>Mai 2026</time><b>Week-end intergé</b><span>20 anciens et 15 nouveaux réunis le week-end du 1er mai.</span></li>
-            <li><time>Juin 2026</time><b>La Switch aux oraux</b><span>Prêtée au BDE pour détendre les admissibles pendant l’ACA.</span></li>
-            <li><time>Septembre 2026</time><b>Tente jeux au SMAQ</b><span>Au week-end d’intégration de tous les prémasters.</span></li>
+            <li><time>Janvier</time><b>Stand Nintendo au Career Fair</b><span>Switch 2 en libre accès et mise en relation avec la start-up BetterWorld.</span></li>
+            <li><time>Mars</time><b>Conférence jeu responsable</b><span>45 participants, avec l’Autorité Nationale des Jeux.</span></li>
+            <li><time>Mars – avril</time><b>ESCP Poker Championship</b><span>Six soirées et 104 joueurs, jusqu’à la finale.</span></li>
+            <li><time>Mai</time><b>Week-end intergé</b><span>20 anciens et 15 nouveaux réunis le week-end du 1er mai.</span></li>
+            <li><time>Juin</time><b>La Switch aux oraux</b><span>Prêtée au BDE pour détendre les admissibles pendant l’ACA.</span></li>
+            <li><time>Septembre</time><b>Tente jeux au SMAQ</b><span>Au week-end d’intégration de tous les prémasters.</span></li>
             </ol>
           </div>
         </div>
@@ -219,7 +221,7 @@
       <div class="container footer-inner">
         <a class="brand" href="../index.html"
           ><img
-            src="../assets/images/logo-header.png"
+            src="../assets/images/logo-header.webp"
             alt=""
             width="161"
             height="144"

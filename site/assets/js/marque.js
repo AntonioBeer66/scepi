@@ -348,6 +348,7 @@ if (typeof document !== "undefined") (function () {
   function corriger(i) {
     var d = etat.donnes[i];
     edition = i;
+    $("mq-avis").classList.remove("is-visible");
     cocher("mq-preneur", d.p);
     cocher("mq-contrat", d.c);
     cocher("mq-atout", d.a || "-");

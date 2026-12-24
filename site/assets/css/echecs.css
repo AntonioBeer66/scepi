@@ -11,7 +11,8 @@
   --plateau: calc(100vh - var(--header-h) - 176px);
   /* Passe sous l'en-tête, qui se retire pendant la partie. */
   margin-top: calc(-1 * var(--header-h));
-  padding-block: calc(var(--header-h) + 20px) 24px;
+  padding-top: calc(var(--header-h) + 20px);
+  padding-bottom: 24px;
   background: linear-gradient(#b9a2f3 46%, #a88fe9 0 78%, #9780dc 0);
 }
 .chess-arena {
@@ -24,7 +25,8 @@
   position: relative;
   grid-row: 1 / 3;
   align-self: start; /* echecs.js mesure sa hauteur pour le panneau voisin */
-  width: calc(max(400px, min(680px, var(--plateau))) + 24px);
+  width: 500px;
+  width: calc(max(400px, min(680px, var(--plateau), 100vw - 500px)) + 24px);
 }
 .chess-intro h1 {
   margin-bottom: 12px;
@@ -116,7 +118,7 @@
   /* Damier en SVG : un dégradé laissait des dents entre les cases. a8 et h1
      sont claires, comme les classes light et dark. */
   background: #fff8e8
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpattern id='d' width='2' height='2' patternUnits='userSpaceOnUse'%3E%3Cpath fill='%236b4cbd' d='M1 0h1v1H1zM0 1h1v1H0z'/%3E%3C/pattern%3E%3Cpath fill='url(%23d)' d='M0 0h8v8H0z'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpattern id='d' width='2' height='2' patternUnits='userSpaceOnUse'%3E%3Cpath fill='%23fff8e8' d='M0 0h2v2H0z'/%3E%3Cpath fill='%236b4cbd' d='M1 0h1v1H1zM0 1h1v1H0z'/%3E%3C/pattern%3E%3Cpath fill='url(%23d)' d='M0 0h8v8H0z'/%3E%3C/svg%3E")
     0 0 / 100% 100%;
   touch-action: none;
   -webkit-user-select: none;
@@ -176,8 +178,11 @@
 }
 .chess-square:focus-visible {
   z-index: 4;
-  outline: 4px solid var(--orange);
-  outline-offset: -4px;
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+.chess-square:focus-visible:not(.is-selected) {
+  box-shadow: inset 0 0 0 6px #fff8e8;
 }
 /* Coups possibles : encre sur case claire, or sur case sombre. */
 .chess-square.is-target::after,
@@ -196,7 +201,10 @@
   --marque: #f6c62c;
 }
 .chess-square.is-capture::after {
-  inset: 5%;
+  top: 5%;
+  right: 5%;
+  bottom: 5%;
+  left: 5%;
   width: auto;
   height: auto;
   border: 5px solid var(--marque);
@@ -240,7 +248,10 @@
 }
 #chess-arrows {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 5;
   width: 100%;
   height: 100%;
@@ -402,7 +413,10 @@
 }
 .chess-option-avatar {
   position: absolute;
-  inset: 8px 0 44px;
+  top: 8px;
+  right: 0;
+  bottom: 48px;
+  left: 0;
   display: grid;
   place-items: end center;
   background-position: center bottom;
@@ -411,36 +425,34 @@
   font-size: 64px;
   line-height: 1;
 }
+/* La force sous le nom : aucun nom coupé. */
 .chess-bot-option strong,
 .chess-bot-option small {
+  flex: 1 1 100%;
   z-index: 1;
-  height: 44px;
+  height: 24px;
+  padding: 0 6px;
   background: var(--ink);
   color: #fff8e8;
   font-family: var(--font-display);
-  font-size: 1rem;
-  line-height: 44px;
+  font-size: 0.875rem;
+  line-height: 26px;
 }
 .chess-bot-option strong {
-  flex: 1 1 0;
   overflow: hidden;
-  padding-left: 10px;
   font-weight: 750;
-  font-stretch: 84%;
+  font-stretch: 72%;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .chess-bot-option small {
-  padding-right: 10px;
   font-stretch: 84%;
+  line-height: 20px;
 }
 .chess-bot-option.is-selected strong,
 .chess-bot-option.is-selected small {
   background: #fff8e8;
   color: var(--ink);
-}
-.chess-bot-option.is-selected strong {
-  font-stretch: 84%;
 }
 @media (hover: hover) {
   .chess-bot-option:not(.is-selected):hover {
@@ -662,7 +674,10 @@
 /* Fin de partie : une fenêtre d'encre sur le plateau -------------------------- */
 .chess-game-end-modal {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 24px; /* centrée sur le plateau, chiffres exclus */
   z-index: 30;
   display: none;
   place-items: center;
@@ -801,7 +816,8 @@
     grid-row: auto;
     width: 100%;
     max-width: 704px;
-    margin-inline: auto;
+    margin-left: auto;
+    margin-right: auto;
   }
   .chess-side-panel:not(.is-game-started) {
     order: 0;
@@ -836,25 +852,6 @@
     gap: 4px;
     height: 164px;
   }
-  /* La force sous le nom. */
-  .chess-option-avatar {
-    bottom: 48px;
-  }
-  .chess-bot-option strong,
-  .chess-bot-option small {
-    flex: 1 1 100%;
-    height: 24px;
-    padding: 0 6px;
-    line-height: 26px;
-  }
-  .chess-bot-option small {
-    font-size: 0.875rem;
-    font-stretch: 84%;
-    line-height: 20px;
-  }
-  .chess-bot-option.is-selected strong {
-    font-stretch: 84%;
-  }
   .chess-board-shell {
     padding-left: 18px;
   }
@@ -867,6 +864,9 @@
   .chess-ranks {
     left: 2px;
   }
+  html.is-chess-game .chess-band {
+    padding-top: 12px;
+  }
   /* Partie en cours ou finie : l'échiquier prend presque toute la largeur. */
   .chess-page.is-game-started .chess-arena {
     width: calc(100% - 16px);
@@ -876,7 +876,8 @@
    et commandes à droite. */
 @media (max-height: 500px) and (orientation: landscape) {
   .chess-page.is-game-started .chess-band {
-    padding-block: calc(var(--header-h) + 8px) 8px;
+    padding-top: calc(var(--header-h) + 8px);
+    padding-bottom: 8px;
   }
   .chess-board-panel {
     display: grid;
@@ -910,6 +911,7 @@
   /* Fin de partie centrée sur l'écran, sans le portrait décoratif. */
   .chess-game-end-modal {
     position: fixed;
+    left: 0;
     padding: 8px;
   }
   .chess-game-end-portrait {
@@ -930,5 +932,15 @@
   }
   .chess-game-end-analysis span {
     flex-basis: auto;
+  }
+}
+
+/* Chrome < 88, Safari < 15 : sans aspect-ratio, le plateau n'avait aucune hauteur. */
+@supports not (aspect-ratio: 1) {
+  .chess-board::before,
+  .chess-promotion-chooser button::before {
+    content: "";
+    display: block;
+    padding-top: 100%;
   }
 }

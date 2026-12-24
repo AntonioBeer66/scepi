@@ -10,6 +10,10 @@
   grid-template-rows: auto 1fr auto;
   overflow: hidden;
 }
+/* Même fond sous le titre et les portes : aucun trait aux densités impaires. */
+.vitrine .ct-portes.ct-portes {
+  background: linear-gradient(90deg, var(--gold) 50%, var(--surface) 0);
+}
 .ct-portes h1 {
   display: grid;
   grid-column: 1 / -1;
@@ -71,7 +75,8 @@
   gap: 12px 22px;
 }
 .ct-mail a {
-  padding-block: 8px;
+  padding-top: 8px;
+  padding-bottom: 8px;
   font-family: var(--font-display);
   font-size: clamp(1.063rem, 0.936rem + 0.52vw, 1.402rem);
   font-weight: 700;
@@ -85,7 +90,7 @@
 .ct-copy {
   min-width: 116px;
 }
-.ct-copy.is-done {
+.vitrine .button.ct-copy.is-done {
   --fill: var(--gold);
   color: var(--ink);
 }
@@ -111,6 +116,9 @@
   .ct-mail a:hover {
     text-decoration-thickness: 6px;
   }
+  .ct-porte.is-pro .button.outline:not(.is-done):hover {
+    --fill: #5a37a0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ct-porte .inv {
@@ -132,8 +140,10 @@
 /* Partenariats : qui nous sommes, en trois phrases ; puis ce qu'on peut monter. */
 .ct-pourquoi,
 .ct-preuves {
+  width: calc(100% - 2 * var(--gutter));
   width: min(1160px, calc(100% - 2 * var(--gutter)));
-  margin-inline: auto;
+  margin-left: auto;
+  margin-right: auto;
 }
 .ct-pourquoi {
   display: grid;
@@ -143,9 +153,9 @@
   padding: 104px 0 56px;
 }
 .ct-pourquoi h2 {
-  max-width: 16ch;
+  max-width: 22ch;
   margin: 0;
-  font-size: clamp(2rem, 1.814rem + 0.76vw, 2.5rem);
+  font-size: clamp(1.5rem, 1.296rem + 0.84vw, 2.05rem);
   line-height: 1;
 }
 .ct-pourquoi p,
@@ -173,9 +183,9 @@
   padding: 72px var(--gutter);
 }
 .ct-formats h2 {
-  max-width: 12ch;
+  max-width: 22ch;
   margin-bottom: 28px;
-  font-size: clamp(2rem, 1.814rem + 0.76vw, 2.5rem);
+  font-size: clamp(1.5rem, 1.296rem + 0.84vw, 2.05rem);
   line-height: 1;
 }
 .ct-formats ul {
@@ -202,6 +212,13 @@
   .ct-portes {
     --u: 9px;
     grid-template-columns: minmax(0, 1fr);
+  }
+  .vitrine .ct-portes.ct-portes {
+    background: var(--gold);
+  }
+  .ct-pourquoi,
+  .ct-preuves {
+    width: calc(100% - 64px);
   }
   .ct-portes h1 {
     padding-top: 28px;
@@ -238,12 +255,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .ct-pourquoi {
-    padding-block: 72px 36px;
+    padding-top: 72px;
+    padding-bottom: 36px;
   }
   .ct-preuves {
     padding-bottom: 72px;
   }
   .ct-formats {
-    padding-block: 48px;
+    padding-top: 48px;
+    padding-bottom: 48px;
   }
 }
