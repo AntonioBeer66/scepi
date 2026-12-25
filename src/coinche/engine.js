@@ -408,11 +408,11 @@ function botWantsMisere(seat) {
 //     90   « 90 fort » : Valet + 9 troisième, la tenue est garantie
 //     100  4 atouts avec Valet ou 9 et As/10, ou 5 atouts belotés + un As
 //     110 / 120 / 130  Valet + 9 et 3 / 2 / 1 fausses cartes ; 0 = capot
-//   Soutien du partenaire : +20 Valet, +10 9 second, +10 par As hors atout,
-//     −10 si court à l'atout, +20 belote (elle compte pour l'équipe), puis
-//     on retire un palier de prudence :
-//     un contrat chuté donne 160 à l'adversaire, 10 points de plus ne
-//     valent jamais ce risque.
+//   Soutien du partenaire (supportPoints, remontee) : +20 Valet, +10 9
+//     second, +10 par As hors atout, +20 belote. Sans adversaire au-dessus,
+//     la relance vaut ces points et une passe dit qu'il n'y en a pas : la
+//     simulation n'y a pas de veto. Au-dessus de l'adversaire, le minimum dit
+//     seulement « je te soutiens », plus haut c'est la valeur exacte.
 //   L'ouvreur de 80 ou 90 remonté, avec le Valet et trois atouts, remonte
 //     à son tour : +10 par As à côté au-delà du premier, +20 la belote
 //     avec un As (étape 2 bis).
@@ -424,9 +424,8 @@ function botWantsMisere(seat) {
 //   Compétition : soutenir le partenaire en « forçant » de 10, deux fois au
 //     plus par ligne ; au-dessus de l'adversaire, surenchérir seulement si
 //     la donne simulée le vaut mieux que le laisser jouer (voir étape 3).
-//   Ouverture au barème, sauf contrat que la simulation réussit moins de
-//     6 fois sur 10 ; 80 hors barème s'il réussit 7 fois sur 10 (toujours
-//     avec un As à côté).
+//   Ouverture au barème, sans veto ni 80 inventé par la simulation : le
+//     partenaire doit pouvoir la lire. Seul un capot est validé par elle.
 //   Ces barèmes ont été calibrés en simulation (parties bots contre bots
 //     sur les mêmes donnes) : le système d'origine surenchérissait.
 //   Coinche : jouer la donne sur des mondes compatibles avec les enchères
@@ -491,18 +490,6 @@ function sideAces(hand, atout) {
   let n = 0;
   for (const s of SUITS) if (s !== atout && has(m, s, "A")) n++;
   return n;
-}
-// Tenue d'atout pour annoncer une couleur hors barème (intervention à
-// l'espérance, 80 par la simulation) : Valet, 9 ou As, ou quatre atouts et
-// deux As à côté. Sans elle, la simulation laissait passer des 120 avec
-// Roi-Dame-10 cinquièmes : réussis 29 % du temps, −124 pts nets.
-function tenue(hand, s) {
-  return (
-    holds(hand, s, "J") ||
-    holds(hand, s, "9") ||
-    holds(hand, s, "A") ||
-    (suitCards(hand, s).length >= 4 && sideAces(hand, s) >= 2)
-  );
 }
 // Couleur du partenaire, au-dessus de l'adversaire (étape 3) : on l'appuie
 // avec un honneur (Valet, 9, As) ou au moins deux cartes. Un 7 sec ne dit
@@ -612,28 +599,41 @@ function bestOpening(hand, light) {
   return best;
 }
 
-// Points de soutien que j'apporte à l'atout de mon partenaire.
-// libre : l'adversaire n'a pas encore annoncé dans la donne.
-function supportPoints(hand, suit, partnerBid, libre = false) {
-  // Table stricte : +20 Valet, +10 9 second, +10 par As à côté, +20 belote ;
-  // rien sans atout. Pas de palier de prudence : la relance vaut ces points.
+// Points de soutien que j'apporte à l'atout de mon partenaire : +20 Valet,
+// +10 9 second (ou sec sur un 80), +10 par As à côté, +20 belote.
+// Avec un seul petit atout, les As ne se disent que sur 100 et 110 (le
+// partenaire a la longueur, ou Valet et 9), ou à partir de deux As. Chaque
+// décision rejouée des deux façons (2 179 donnes) : un seul As ainsi montré
+// coûte 12 à 24 pts sur 100 et 110, 27 à 74 sur 80, 90 et 120 ; deux As sans
+// aucun atout, 181 sur 110.
+function supportPoints(hand, suit, partnerBid) {
   const m = asMask(hand);
   const n = countOf(m, suit);
-  // Un honneur (Valet, 9, As) ou deux atouts, sinon pas de remontée : un 7
-  // sec et des As à côté ne se lisaient pas (duel +1,3 ± 1,6). Exception,
-  // l'adversaire muet : un seul petit atout et au moins deux As remontent de
-  // leurs As. Le partenaire qui se taisait ainsi laissait des contrats
-  // réussis 98 % du temps avec 34 pts de marge (51 donnes sur 2 714).
-  if (!peutAppuyer(m, suit) && !(libre && n === 1 && sideAces(m, suit) >= 2))
-    return 0;
+  const aces = sideAces(m, suit);
+  const unAs = partnerBid === 100 || partnerBid === 110;
+  if (!n || (!peutAppuyer(m, suit) && aces < (unAs ? 1 : 2))) return 0;
   let pts =
     (has(m, suit, "J") ? 20 : 0) +
     (has(m, suit, "9") && (n >= 2 || partnerBid === 80) ? 10 : 0) +
-    10 * sideAces(m, suit);
+    10 * aces;
   if (hasBelote(m, suit)) pts += 20;
   // Sur un 80 (souvent sans Valet ni 9), Valet et 9 ensemble valent plus.
   if (partnerBid === 80 && has(m, suit, "J") && has(m, suit, "9")) pts += 10;
   return pts;
+}
+
+// La remontée elle-même, 0 si on passe : la même fonction l'annonce (étape 2)
+// et la relit (bidFits, baremeFits). La valeur exacte si elle atteint le
+// minimum ; au-dessus de l'adversaire (adv), dix de plus que la main au
+// besoin, avec deux atouts dont le Valet, le 9 ou l'As.
+function remontee(hand, suit, partnerBid, min, adv) {
+  const m = asMask(hand);
+  const pts = supportPoints(m, suit, partnerBid);
+  if (!pts || min > 160) return 0;
+  const cible = Math.min(160, partnerBid + pts);
+  if (cible >= min) return cible;
+  const honneur = has(m, suit, "J") || has(m, suit, "9") || has(m, suit, "A");
+  return adv && cible + 10 >= min && countOf(m, suit) >= 2 && honneur ? min : 0;
 }
 
 // Ouvreur à 80 ou 90 que son partenaire vient de remonter (le contrat est
@@ -727,16 +727,17 @@ export const BID_WHY = {
   "bareme-sans-sim": ["barème d'ouverture", "opening scale"],
   force: ["forçage : 10 de plus que la main, pour gêner", "push: 10 above the hand, to compete"],
   soutien: ["soutien : +10 par As, +20 Valet, +10 9 second, +20 belote", "raise: +10 per Ace, +20 Jack, +10 guarded 9, +20 belote"],
-  "force-soutien": ["soutien forcé : 10 de plus que la main", "pushed raise: 10 above the hand"],
+  "force-soutien": ["soutien au minimum, au-dessus de l'adversaire : 10 de plus que la main", "raise at the minimum, over the opponents: 10 above the hand"],
+  "appui": ["soutien au minimum, au-dessus de l'adversaire : un honneur d'atout ou deux atouts, rien de plus", "raise at the minimum, over the opponents: a trump honor or two trumps, no more"],
+  "reprise": ["reprend au minimum une couleur déjà dite : rien de nouveau", "rebids a suit already named at the minimum: nothing new"],
   "autre-couleur": ["sa couleur vaut plus que le soutien", "own suit worth more than the raise"],
   "relance-ouvreur": ["ouvreur remonté : ses As en plus", "raised opener: extra Aces"],
-  "intervention-sim": ["intervention : la simulation préfère enchérir à laisser jouer l'adversaire", "overcall: simulation prefers bidding to letting them play"],
-  "intervention-bareme": ["intervention au barème, validée par la simulation", "overcall at the scale, checked by simulation"],
+  "intervention-sim": ["intervention au minimum : le Valet et trois atouts au moins", "overcall at the minimum: the Jack and at least three trumps"],
+  "intervention-bareme": ["intervention au barème d'ouverture", "overcall at the opening scale"],
   "pass-intervention": ["laisser jouer l'adversaire coûte moins que surenchérir (simulation)", "letting them play costs less than overbidding (simulation)"],
   "repli-palier": ["palier du barème refusé par la simulation : un cran plus bas", "scale level vetoed by simulation: one step lower"],
   "repli-couleur": ["couleur du barème refusée par la simulation : une autre couleur", "scale suit vetoed by simulation: another suit"],
   "pass-veto": ["barème refusé par la simulation (moins de 6 fois sur 10)", "scale vetoed by simulation (under 6 in 10)"],
-  "80-sim": ["80 hors barème : la simulation le réussit 7 fois sur 10", "80 off the scale: simulation makes it 7 in 10"],
   "capot-clefs": ["capot par les clefs (As du partenaire contre fausses cartes)", "capot by the keys (partner's Aces vs losers)"],
   "capot-sim": ["capot : la simulation le réussit 7 fois sur 10", "capot: simulation makes it 7 in 10"],
   "capot-bareme": ["capot au barème, validé par la simulation", "capot at the scale, checked by simulation"],
@@ -987,26 +988,22 @@ function decideBidV1(seat) {
     !capotOnTable &&
     !mySuits.has(partnerBid.atout)
   ) {
-    memo.supported = true;
     const suit = partnerBid.atout;
-    const opponentsSpoke = G.donneAnnonces.some(
-      (a) => teamOf(a.seat) !== team,
-    );
-    const target =
-      partnerBid.montant + supportPoints(hand, suit, partnerBid.montant, !opponentsSpoke);
     const own = bestOpening(hand, false);
-    if (own && own.atout !== suit && own.montant > target) {
+    const cible = partnerBid.montant + supportPoints(hand, suit, partnerBid.montant);
+    if (own && own.atout !== suit && own.montant > cible) {
       const o = offer(own.montant, own.atout);
       if (o) return withWhy("autre-couleur", o);
     }
     // Sur le point de sortir et l'adversaire se tait : annoncer le nécessaire.
     const nearExit =
-      !opponentsSpoke && G.scores[team] + partnerBid.montant >= 1010;
-    if (target > partnerBid.montant && !nearExit) {
-      const o =
-        offer(target, suit) ||
-        (!ours && target + 10 >= min ? force(suit) : null);
-      if (o) return withWhy(o.montant > round10(target) ? "force-soutien" : "soutien", o);
+      G.scores[team] + partnerBid.montant >= 1010 &&
+      !G.donneAnnonces.some((a) => teamOf(a.seat) !== team);
+    const montant = nearExit ? 0 : remontee(hand, suit, partnerBid.montant, min, !ours);
+    if (montant) {
+      // Une passe ne dit rien de définitif : seule une remontée est faite une fois.
+      memo.supported = true;
+      return withWhy(montant > cible ? "force-soutien" : "soutien", offer(montant, suit));
     }
   }
 
@@ -1025,9 +1022,10 @@ function decideBidV1(seat) {
   // (prédit 7 % → 41 % réels, 93 % → 85 %). Mesuré en duel contre le
   // barème : marge 0 → +3,8 pts/donne, 30 → +9,8, 60 → +14,3, 90 → +10,7 ;
   // les interventions du barème non retenues ici coûtaient des points.
-  // La couleur annoncée par le partenaire est candidate avec un honneur
-  // (Valet, 9, As) ou deux atouts (voir peutAppuyer) ; les autres, à partir
-  // de trois cartes et avec une tenue d'atout (voir tenue).
+  // Au minimum, l'annonce garde un sens fixe pour le partenaire : dans sa
+  // couleur, un honneur (Valet, 9, As) ou deux atouts, rien de plus (voir
+  // peutAppuyer ; s'interdire cet appui coûtait 2,6 pts/donne) ; dans une
+  // autre, le Valet et trois cartes au moins. Plus haut, c'est le barème.
   if (cur && !ours && !capotOnTable && min <= 160) {
     const pOpp = makeProbability(seat, cur);
     if (pOpp !== null) {
@@ -1046,7 +1044,7 @@ function decideBidV1(seat) {
         if (!partnerSuit && !holds(hand, s, "J")) continue;
         // Main forte : le palier du barème est candidat aussi (130 plutôt
         // que 90, +1,9 pt/donne), il renseigne le partenaire.
-        const sys = Math.min(160, openingBid(hand, s, false));
+        const sys = partnerSuit ? 0 : Math.min(160, openingBid(hand, s, false));
         const palierSys = { sys, pSys: null }; // réussite simulée du palier du barème
         for (const palier of sys > min ? [min, sys] : [min]) {
           const pm = pMake(palier, s);
@@ -1062,18 +1060,23 @@ function decideBidV1(seat) {
         // que du bruit (90 à 0,98 et 100 à 0,96 : tiré au sort 70/30, ENC-4).
         const { sys, pSys } = best.palierSys;
         const auBareme = pSys !== null && pSys >= OPEN_VETO && sys > best.palier;
-        return withWhy(auBareme ? "intervention-bareme" : "intervention-sim", offer(auBareme ? sys : best.palier, best.s));
+        const why = auBareme
+          ? "intervention-bareme"
+          : mySuits.has(best.s)
+            ? "reprise"
+            : partnerBid && partnerBid.atout === best.s
+              ? "appui"
+              : "intervention-sim";
+        return withWhy(why, offer(auBareme ? sys : best.palier, best.s));
       }
       return withWhy("pass-intervention", PASS);
     }
   }
 
-  // 4. Ouvrir au barème (il renseigne le partenaire : l'ouverture « à
-  // l'espérance » seule perdait 1,7 pt/donne), mais pas un contrat que la
-  // simulation réussit moins de 6 fois sur 10 (seuil 0,5 : +2,3 pts/donne ;
-  // 0,6 et la couleur du partenaire à l'étape 3 : encore +0,8, mesuré au
-  // Monte-Carlo sur 125 000 donnes jumelles ; 0,4 coûtait 0,2) ; et ouvrir
-  // 80 hors barème quand la simulation le réussit 7 fois sur 10 (+1,5 ; 6 fois : −1,1).
+  // 4. Ouvrir au barème, tel quel : il renseigne le partenaire. Le veto de la
+  // simulation sous 6 réussites sur 10 et le 80 hors barème le brouillaient
+  // sans gain mesurable (−0,4 ± 1,2 pt/donne sans eux). Au-dessus d'un
+  // adversaire, le veto reste : se retenir ne trompe personne.
   // Ouverture légère seulement en quatrième, après trois passes : le bluff
   // (n'importe où, au hasard) faisait ouvrir 80 avec un Valet sec et un As,
   // pour rien (sans lui : +0,2 ± 0,3 pt/donne).
@@ -1094,6 +1097,7 @@ function decideBidV1(seat) {
         if (cur) return withWhy("pass-capot-refuse", PASS);
         refus = 160;
       } else if (o) {
+        if (!cur) return withWhy("bareme", o);
         const pm = pMake(o.montant, o.atout);
         if (pm === null || pm >= OPEN_VETO) return withWhy(!plain ? "force" : pm === null ? "bareme-sans-sim" : "bareme", o);
         if (!plain) memo.forced--; // veto : ce forçage n'a pas servi
@@ -1102,15 +1106,13 @@ function decideBidV1(seat) {
     }
     if (refus) refusWhy = "pass-veto";
     if (!cur) {
-      // Repli après un veto (OUV-1) : on ne passe pas avec V-9 et deux As-10
-      // parce que le 160 est douteux. On redescend les paliers du barème dans
-      // la même couleur jusqu'à 80, puis les autres couleurs du barème (la
-      // plus haute d'abord), puis le 80 hors barème ci-dessous. Faute de temps
+      // Repli après un capot refusé (OUV-1) : on ne passe pas avec V-9 et deux
+      // As-10 parce que le 160 est douteux. On redescend les paliers du barème
+      // dans la même couleur jusqu'à 80, puis les autres couleurs du barème (la
+      // plus haute d'abord). Faute de temps
       // dans la couleur d'origine, le palier à l'essai est pris (le barème
       // décide) ; dans les autres couleurs, sans mesure on n'ouvre pas.
-      const essayees = new Set();
       const descendre = (atout, depuis, sansTemps) => {
-        essayees.add(atout);
         for (const palier of PALIERS_OUVERTURE) {
           if (palier > depuis) continue;
           const pm = pMake(palier, atout);
@@ -1134,27 +1136,6 @@ function decideBidV1(seat) {
           if (autre) return withWhy("repli-couleur", autre);
         }
       }
-      let best = null;
-      for (const s of SUITS) {
-        const n = suitCards(hand, s).length;
-        if (essayees.has(s) || n < 3 || !tenue(hand, s)) continue;
-        // Toujours un As à côté (9 ou As-10 quatrièmes sans As : −35 et −24
-        // pts par donne ; en duel +0,2 ± 0,5), et à trois atouts le Valet ou
-        // As-9 / As-10 (9 troisième seul : −15).
-        if (
-          !sideAces(hand, s) ||
-          (n < 4 &&
-            !(
-              holds(hand, s, "J") ||
-              (holds(hand, s, "A") &&
-                (holds(hand, s, "9") || holds(hand, s, "10")))
-            ))
-        )
-          continue;
-        const pm = pMake(80, s);
-        if (pm !== null && (!best || pm > best.pm)) best = { pm, s };
-      }
-      if (best && best.pm >= 0.7) return withWhy("80-sim", offer(80, best.s));
     }
   }
   return withWhy(refusWhy || "pass", PASS);
@@ -2105,8 +2086,8 @@ function bidReadings() {
         (j > pIdx ||
           (x.montant && partnerBid && x.atout === partnerBid.atout)),
     );
-    const libre = !earlier.some((x) => x.montant && teamOf(x.seat) !== teamOf(e.seat));
-    const r = { e, partnerBid, acted, libre, opened: ouvertureRemontee(e.seat, earlier, e.cur) };
+    const dites = new Set(earlier.filter((x) => x.seat === e.seat && x.montant).map((x) => x.atout));
+    const r = { e, partnerBid, acted, dites, opened: ouvertureRemontee(e.seat, earlier, e.cur) };
     if (ENCHERE_HUMAIN && (e.type ?? G.seats?.[e.seat]?.type) === "human") r.hum = optionsHumain(r, log);
     return r;
   });
@@ -2266,7 +2247,7 @@ function chanceHumain(m, h) {
 // chance dans sa couleur (ou le soutien du partenaire, étape 2, qui reste
 // au barème), une passe par la chance de n'être intervenu nulle part.
 function bidFits(r, h) {
-  const { e, partnerBid } = r;
+  const { e, partnerBid, dites } = r;
   const min = e.cur ? e.cur.montant + 10 : 0;
   if (
     !e.cur ||
@@ -2278,6 +2259,7 @@ function bidFits(r, h) {
     return baremeFits(r, h);
   const pOf = (s) => {
     const ps = !!partnerBid && partnerBid.atout === s;
+    if (ps && !dites?.has(s) && remontee(h, s, partnerBid.montant, min, true)) return 0.98;
     return (ps ? !peutAppuyer(h, s) : countOf(h, s) < 3 || !has(h, s, "J"))
       ? 0
       : interventionP(h, s, ps, min);
@@ -2287,6 +2269,10 @@ function bidFits(r, h) {
     const sys = Math.min(160, openingBid(h, s, false));
     const support =
       partnerBid && partnerBid.atout === s && baremeFits(r, h) === 1 ? 1 : 0;
+    // Première remontée : la valeur exacte (support), ou l'appui au minimum
+    // d'une main qui ne la valait pas.
+    if (partnerBid && partnerBid.atout === s && !dites?.has(s))
+      return support || (e.montant === min && !remontee(h, s, partnerBid.montant, min, true) ? pOf(s) : 0);
     const p = e.montant === min || e.montant === sys ? pOf(s) : 0;
     return Math.max(support, p);
   }
@@ -2301,7 +2287,7 @@ function bidFits(r, h) {
 // construction. Renvoie la vraisemblance : 1, BLUFF (ouverture « légère »
 // hors quatrième position, que seul le bluff produit), SIM_FIT (ce que la
 // simulation a pu décider hors barème) ou 0 (il aurait parlé autrement).
-function baremeFits({ e, partnerBid, acted, opened, libre }, h) {
+function baremeFits({ e, partnerBid, acted, opened }, h) {
   // Ouvreur remonté par son partenaire (étape 2 bis) : sous le capot, sa
   // relance dit ses As en plus et sa belote, sa passe qu'il n'en a pas.
   if (opened && (!e.montant || e.montant < 250)) {
@@ -2318,12 +2304,13 @@ function baremeFits({ e, partnerBid, acted, opened, libre }, h) {
     const forced = e.montant === min && honneurDeForce(h, e.atout);
     if (partnerBid && partnerBid.atout === e.atout) {
       if (e.montant >= 250) return 1;
-      // Relance = soutien (plus de palier de prudence), ou soutien − 10 si forcée.
-      const pts = supportPoints(h, e.atout, partnerBid.montant, libre);
+      const human = (e.type ?? G.seats[e.seat]?.type) !== "bot";
+      if (!human && !acted)
+        return remontee(h, e.atout, partnerBid.montant, min, overOpp) === e.montant ? 1 : 0;
+      const pts = supportPoints(h, e.atout, partnerBid.montant);
       const r = e.montant - partnerBid.montant;
       // Un humain relance « par le bas » : +10 dit le Valet ou le 9 (un Valet
       // et un petit, lus sans Valet sur 90, avaient le poids 0).
-      const human = (e.type ?? G.seats[e.seat]?.type) !== "bot";
       if (pts >= (forced ? r - 10 : r) && (acted || human || e.montant >= 160 || pts < r + 10))
         return 1;
       // L'étape 3 essaie la couleur du partenaire avec un honneur ou deux atouts.
@@ -2355,7 +2342,7 @@ function baremeFits({ e, partnerBid, acted, opened, libre }, h) {
   if (!e.cur) return bestOpening(h, e.passes === 3) ? SIM_FIT : 1;
   if (e.cur.montant >= 250) return 1;
   if (teamOf(e.cur.preneur) === teamOf(e.seat))
-    return acted || supportPoints(h, e.cur.atout, e.cur.montant, libre) <= 0
+    return acted || !supportPoints(h, e.cur.atout, e.cur.montant)
       ? 1
       : 0;
   // Passe sur l'adversaire avec de quoi intervenir : l'étape 3 a jugé que

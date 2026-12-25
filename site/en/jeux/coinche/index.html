@@ -277,9 +277,8 @@
                 trumps with the 9 and the Ace, four trumps with the Ace and the 10,
                 or the Jack with the belote) and an outside Ace; with no Ace, four
                 trumps including the Jack or the 9. It is not a promise of 80
-                points. The bot also opens 80 when its calculations show it
-                winning 7 times out of 10, always with an outside Ace. In 4th
-                position, after three passes, its 80 can be lighter: at least two
+                points. In 4th position, after three passes, its
+                80 can be lighter: at least two
                 trumps including the Jack or the 9, and an Ace.
               </li>
               <li>
@@ -307,26 +306,41 @@
                 make it succeed at least 7 times out of 10.
               </li>
               <li>
-                If its calculations give its level fewer than 6 chances out of 10,
-                it steps down the levels, then tries another suit, before
-                passing.
+                It opens whenever its hand matches one of these levels. Its
+                calculations only check the capot; if they reject it, it steps down
+                the levels.
               </li>
             </ul>
             <h3>Supporting: the raise</h3>
             <p>
-              When its partner has opened, the bot counts what its hand adds and
-              bids the opening plus that total (160 at most), once per deal.
+              The bot counts what its hand adds to its partner’s bid and says so,
+              once per deal (160 at most). If it passes while the opponents are
+              silent, it has none of this.
             </p>
             <ul>
               <li>
                 +10 per outside Ace, +20 the Jack of trump, +10 the 9 of trump
                 (with at least two trumps, or even bare on an 80), +20 the belote;
-                on an 80, the Jack and the 9 together are worth 10 more. It only
-                raises with a trump honor (Jack, 9 or Ace) or two trumps.
+                on an 80, the Jack and the 9 together are worth 10 more.
+              </li>
+              <li>
+                <b>With a trump honor</b> (Jack, 9 or Ace) <b>or two trumps</b>, it
+                shows everything.
+              </li>
+              <li>
+                <b>With a single small trump</b>, it shows one Ace on your 100 or
+                110; on other bids, it needs two.
+              </li>
+              <li>
+                <b>With no trump</b>, it does not raise, even with Aces. This is the
+                main reason for a pass that hides an Ace.
               </li>
               <li>
                 Its raise is read literally: “+20” means 20 points, which may be
-                the Jack, two Aces or the belote. It reads yours the same way.
+                the Jack, two Aces or the belote.
+              </li>
+              <li>
+                It passed and you bid again? It can still raise your new bid.
               </li>
               <li>
                 Capot: if its Aces outnumber the losers of your opening (110: 3,
@@ -335,6 +349,10 @@
               </li>
               <li>If its own suit is worth more than the raise, it suggests it.</li>
               <li>
+                It also stays silent when your contract is enough to win the game
+                and the opponents have said nothing.
+              </li>
+              <li>
                 It reads your 90, or your 110 and up, as “I have the Jack”; a
                 simple raise does not say so.
               </li>
@@ -342,20 +360,21 @@
             <h3>Outbidding the opponent</h3>
             <ul>
               <li>
-                It compares, based on its calculations, what it earns by letting
-                the opponent play versus outbidding, and only outbids if the gap is
-                clear. It then bids the minimum, or its scale’s level if it makes
-                it 6 times out of 10.
+                <b>In your suit, at the minimum</b>: “I support you”, with a trump
+                honor or two trumps, promising nothing more. <b>Above the
+                minimum</b>: the exact value of its raise.
               </li>
               <li>
-                In its partner’s suit, it needs an honor (Jack, 9 or Ace) or two
-                trumps; in another suit, at least three cards including the Jack
-                or the 9.
+                <b>In another suit, at the minimum</b>: the Jack and at least three
+                trumps. <b>Above the minimum</b>: its opening level.
               </li>
               <li>
-                It can also force: raise to the minimum when its hand is worth that
-                minimum minus 10, with the Jack or the Ace of trump, at most twice
-                per side and per deal.
+                If it repeats at the minimum a suit your side has already named, it
+                is fighting for the contract: it shows nothing new.
+              </li>
+              <li>
+                Here a pass says little: based on its calculations, it may prefer to
+                let the opponent play.
               </li>
             </ul>
             <h3>Coinche and surcoinche</h3>

@@ -83,7 +83,38 @@ check('Sec à l’atout du partenaire : pas de soutien', bid(api.botDecideBid(0)
 setup({ hands: hands('7H AS 8S 7S AD 8D 9C 7C'), contract: contract(2, 90, 'H'), donneAnnonces: [{ seat: 2, montant: 90, atout: 'H' }], passesConsecutives: 1 });
 check('Un petit atout et deux As, adversaire muet : +20 pour les As', bid(api.botDecideBid(0)), '110H');
 setup({ hands: hands('7H AS 8S 7S AD 8D 9C 7C'), contract: contract(3, 100, 'S'), donneAnnonces: [{ seat: 2, montant: 90, atout: 'H' }, { seat: 3, montant: 100, atout: 'S' }] });
-check('Un petit atout et deux As, adversaire au-dessus : pas de soutien', bid(api.botDecideBid(0)), 'passe');
+check('Un petit atout et deux As, adversaire au-dessus : les deux As se disent aussi', bid(api.botDecideBid(0)), '110H');
+// La remontée dit la main, la passe dit qu'il n'y a rien : le partenaire annonce
+// `mise` à cœur, puis l'adversaire se tait, ou monte à `adv` à pique.
+const reponse = (main, mise, adv) => {
+  setup({ hands: hands(main), contract: adv ? contract(3, adv, 'S') : contract(2, mise, 'H'), passesConsecutives: adv ? 0 : 1,
+    donneAnnonces: [{ seat: 2, montant: mise, atout: 'H' }, ...(adv ? [{ seat: 3, montant: adv, atout: 'S' }] : [])] });
+  return bid(api.botDecideBid(0));
+};
+const UN_AS = '7H AS 8S 7S QD 8D 9C 7C';
+check('110, un As et un petit atout : +10', reponse(UN_AS, 110), '120H');
+check('100, un As et un petit atout : +10', reponse(UN_AS, 100), '110H');
+check('80, un As et un seul petit atout : passe', reponse(UN_AS, 80), 'passe');
+check('120, un As et un seul petit atout : passe', reponse(UN_AS, 120), 'passe');
+check('110, deux petits atouts et un As : +10', reponse('8H 7H AS 7S QD 8D 9C 7C', 110), '120H');
+check('110, un As sans atout : passe', reponse('AS 9S 8S 7S QD 8D 9C 7C', 110), 'passe');
+check('110, ni As ni honneur : passe', reponse('8H 7H 9S 7S QD 8D 9C 7C', 110), 'passe');
+check('80, 9 second : +10', reponse('9H 7H 9S 7S QD 8D 9C 7C', 80), '90H');
+check('100, belote : +20', reponse('KH QH 9S 7S QD 8D 9C 7C', 100), '120H');
+check('100, 110 adverse, As d’atout second et un As : pousse à 120', reponse('AH 7H AD 9S QD 8D 9C 7C', 100, 110), '120H');
+check('100, 110 adverse, Valet second : 120, sa valeur exacte', reponse('JH 7H 9S 7S QD 8D 9C 7C', 100, 110), '120H');
+{
+  // Relu avec la même règle : une passe sur 110 exclut l'As accompagné d'un atout.
+  const c = contract(0, 110, 'H');
+  const passe = (h) => { const g = { bidLog: [{ seat: 0, montant: 110, atout: 'H', cur: null, passes: 0 }, { seat: 1, cur: c, passes: 0 }, { seat: 2, type: 'bot', cur: c, passes: 1 }] };
+    return __read.baremeFits(g, __read.bidReadings(g)[2], maskOf(cards(h))); };
+  check('Passe sur 110 lue : pas avec un As et un atout', passe(UN_AS), 0);
+  check('Passe sur 110 lue : une main sans As', passe('8H 7H 9S 7S QD 8D 9C 7C'), 1);
+}
+// Il a passé une première fois : si le partenaire reparle, il peut encore remonter.
+setup({ hands: hands(UN_AS), contract: contract(2, 110, 'H'), passesConsecutives: 1,
+  donneAnnonces: [{ seat: 2, montant: 80, atout: 'H' }, { seat: 3, montant: 90, atout: 'S' }, { seat: 2, montant: 110, atout: 'H' }] });
+check('80 passé, puis 110 du partenaire : l’As se dit', bid(api.botDecideBid(0)), '120H');
 setup({ hands: hands('9S KS QS 8S AD 10D 7C 8C'), contract: contract(1, 100, 'H'), donneAnnonces: [{ seat: 1, montant: 100, atout: 'H' }] });
 check('9 quatrième sans le Valet : pas d’intervention sur l’adversaire', bid(api.botDecideBid(0)), 'passe');
 setup({ hands: hands('JH 9H AH 7H AD 10D AC 8C'), contract: contract(1, 80, 'S'), donneAnnonces: [{ seat: 1, montant: 80, atout: 'S' }] });

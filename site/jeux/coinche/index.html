@@ -276,10 +276,8 @@
                 <b>80</b> : une tenue d’atout (le Valet troisième, le 9 et l’As
                 troisièmes, l’As et le 10 quatrièmes, ou le Valet avec la belote) et
                 un As à côté ; sans As, il faut quatre atouts avec le Valet ou le 9.
-                Ce n’est pas une promesse de 80 points. Il ouvre aussi 80 quand ses
-                calculs le donnent gagnant 7 fois sur 10, toujours avec un As à
-                côté. En 4e position, après trois passes, son 80 peut être plus
-                léger : au moins deux atouts dont le Valet ou le 9, et un As.
+                Ce n’est pas une promesse de 80 points. En 4e position, après trois
+                passes, son 80 peut être plus léger : au moins deux atouts dont le Valet ou le 9, et un As.
               </li>
               <li>
                 <b>90</b> : le Valet et le 9 d’atout, à trois atouts au moins, avec
@@ -305,28 +303,42 @@
                 réussissent au moins 7 fois sur 10.
               </li>
               <li>
-                Si ses calculs donnent à son palier moins de 6 chances sur 10, il
-                redescend les paliers, puis essaie une autre couleur, avant de
-                passer.
+                Il ouvre dès que sa main correspond à l’un de ces paliers. Ses
+                calculs ne valident que le capot ; s’ils le refusent, il descend
+                les paliers.
               </li>
             </ul>
             <h3>Soutenir : la remontée</h3>
             <p>
-              Quand son partenaire a ouvert, le bot compte ce que sa main ajoute et
-              annonce l’ouverture plus ce total (160 au plus), une seule fois par
-              donne.
+              Le bot compte ce que sa main ajoute à l’annonce de son partenaire et
+              le dit, une seule fois par donne (160 au plus). S’il passe alors que
+              l’adversaire se tait, c’est qu’il n’a rien de tout cela.
             </p>
             <ul>
               <li>
                 +10 par As hors atout, +20 le Valet d’atout, +10 le 9 d’atout (avec
                 au moins deux atouts, ou même sec sur un 80), +20 la belote ; sur un
-                80, le Valet et le 9 ensemble valent 10 de plus. Il ne remonte
-                qu’avec un honneur d’atout (Valet, 9 ou As) ou deux atouts.
+                80, le Valet et le 9 ensemble valent 10 de plus.
+              </li>
+              <li>
+                <b>Avec un honneur d’atout</b> (Valet, 9 ou As) <b>ou deux
+                atouts</b>, il montre tout.
+              </li>
+              <li>
+                <b>Avec un seul petit atout</b>, il montre un As sur ton 100 ou ton
+                110 ; sur les autres annonces, il lui en faut deux.
+              </li>
+              <li>
+                <b>Sans atout</b>, il ne remonte pas, même avec des As. C’est la
+                principale raison d’une passe qui cache un As.
               </li>
               <li>
                 Sa relance se lit à la lettre : « +20 » veut dire 20 points, qui
-                peuvent être le Valet, deux As ou la belote. Il lit les tiennes de la
-                même façon.
+                peuvent être le Valet, deux As ou la belote.
+              </li>
+              <li>
+                Il a passé et tu reparles ? Il peut encore remonter ta nouvelle
+                annonce.
               </li>
               <li>
                 Capot : si ses As dépassent les fausses cartes de ton ouverture
@@ -335,6 +347,10 @@
               </li>
               <li>Si sa propre couleur vaut plus que la remontée, il la propose.</li>
               <li>
+                Il se tait aussi quand ton contrat suffit à gagner la partie et que
+                l’adversaire n’a rien dit.
+              </li>
+              <li>
                 Il lit ton 90 ou ton 110 et plus comme « j’ai le Valet » ; une
                 simple relance ne le dit pas.
               </li>
@@ -342,20 +358,21 @@
             <h3>Surenchérir sur l’adversaire</h3>
             <ul>
               <li>
-                Il compare, d’après ses calculs, ce que rapporte de laisser jouer
-                l’adversaire et de surenchérir, et ne surenchérit que si l’écart est
-                net. Il annonce alors le minimum, ou le palier de son barème s’il le
-                réussit 6 fois sur 10.
+                <b>Dans ta couleur, au minimum</b> : « je te soutiens », avec un
+                honneur d’atout ou deux atouts, sans rien promettre de plus.
+                <b>Au-dessus du minimum</b> : la valeur exacte de sa remontée.
               </li>
               <li>
-                Dans la couleur de son partenaire, il lui faut un honneur (Valet, 9
-                ou As) ou deux atouts ; dans une autre couleur, trois cartes au
-                moins avec le Valet ou le 9.
+                <b>Dans une autre couleur, au minimum</b> : le Valet et trois atouts
+                au moins. <b>Au-dessus du minimum</b> : le palier de son ouverture.
               </li>
               <li>
-                Il peut aussi forcer : monter au minimum quand sa main vaut ce
-                minimum moins 10, avec le Valet ou l’As d’atout, deux fois par camp
-                et par donne au plus.
+                S’il redit au minimum une couleur que votre camp a déjà annoncée, il
+                se bat pour le contrat : il ne montre rien de nouveau.
+              </li>
+              <li>
+                Ici, une passe ne dit pas grand-chose : il peut préférer laisser
+                jouer l’adversaire, d’après ses calculs.
               </li>
             </ul>
             <h3>Coincher et surcoincher</h3>
