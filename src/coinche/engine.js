@@ -1838,10 +1838,16 @@ function followCard(ctx) {
   if (secure.length) {
     const cheap = weakest(secure, atout);
     const low = legal.filter((c) => !secure.includes(c));
-    // Petit en second : pli sans valeur, le partenaire joue encore.
+    // Petit en second : pli sans valeur, le partenaire joue encore. L'As
+    // attend le 10 seulement si l'adversaire suivant ne peut plus couper et
+    // si la couleur est encore longue dehors : 4 286 donnes du journal
+    // rejouées des deux façons, prendre vaut +8,8 ± 4 pts s'il a peut-être de
+    // l'atout, +14 ± 8 à trois cartes dehors ou moins, −15 ± 8 sinon.
     if (
       !grab &&
       low.length &&
+      !oppAfter.some((o) => mayTrump(o, 0, ctx.hand)) &&
+      outCards(ctx.hand, lead).length > 3 &&
       after.includes(ctx.partner) &&
       pts < 10 &&
       cheap.rank === "A" &&
@@ -3043,6 +3049,7 @@ const TEN_MARGIN = 16;
 // (gardé 36 % → 86 % du temps) ; un faux signal coûte 5 pts par monde tant
 // qu'il reste un choix honnête (faux signaux émis 4,9 % → 1,3 %).
 const KEEP_APPEL_MARGIN = 32;
+const SECOND_ACE_MARGIN = 32;
 const DISCARD_MASTER_MARGIN = 16; // carte maîtresse défaussée en second, pts par monde
 // Campagne du 18 octobre (duels MC 48, deux séries chacune, paquet neutre :
 // +0,6 ± 2,4 et −0,6 ± 2,3) : marges d'entame d'atout 8 → 16 et d'As de
@@ -3112,6 +3119,21 @@ function mcChooseCard(seat, legal, reflex, why) {
       !higherOut(hand, choice, atout)
     )
       margin = Math.max(margin, DISCARD_MASTER_MARGIN);
+    // En second, l'As sous un 10 encore dehors (voir followCard) : le calcul
+    // le gardait 56 % du temps, un tic lisible. Avec de l'atout en main et un
+    // adversaire suivant qui peut couper, prendre ne coûte rien (+3 ± 7 pts,
+    // 1 071 positions) ; sans atout en défense, −19 ± 8 : là, il décide seul.
+    if (
+      G.pliCourant.length === 1 &&
+      reflex.rank === "A" &&
+      reflex.suit === G.pliCourant[0].carte.suit &&
+      reflex.suit !== atout &&
+      !G.seen["10" + reflex.suit] &&
+      !holds(hand, reflex.suit, "10") &&
+      suitCards(hand, atout).length &&
+      mayTrump(suivant(seat), 0, hand)
+    )
+      margin = Math.max(margin, SECOND_ACE_MARGIN);
   } else {
     const M = CONVENTION_MARGIN;
     const def = teamOf(seat) !== equipePreneur;

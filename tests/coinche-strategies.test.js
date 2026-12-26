@@ -212,8 +212,18 @@ setup({ ...JEU, hands: hands('10D 9D 7S 8S 8C 7C JH 7H'), pli: [[1, '7D'], [2, '
 check('Charger : le 10 sous l’As du partenaire', play(0), '10D');
 setup({ ...JEU, hands: hands('10D 8D 7S 8S 8C 7C JH 7H'), pli: [[2, 'AD'], [3, '7D']], void: [{}, { D: true }, {}, {}] });
 check('Pli du partenaire menacé de coupe : garder son 10', play(0), '8D');
-setup({ ...JEU, hands: hands('AS 8S 9D 7D 8C 7C JH 7H'), pli: [[3, '7S']] });
-check('Petit en second, le partenaire joue encore', play(0), '8S');
+// En second avec l'As, le 10 encore dehors. L'ancien test voulait toujours une
+// petite carte ici ; 4 286 donnes rejouées des deux façons disent l'inverse
+// tant que l'adversaire suivant peut couper au tour d'après (+8,8 ± 4 pts).
+const SECOND = 'AS 8S 9D 7D 8C 7C JH 7H';
+setup({ ...JEU, hands: hands(SECOND), pli: [[3, '7S']] });
+check('En second, l’adversaire suivant peut encore couper : prendre avec l’As', play(0), 'AS');
+setup({ ...JEU, hands: hands('AS QS JS 8S 7D 8C'), plisJoues: 2, trumpMax: [8, 0, 8, 0], seenIds: ['9S'], pli: [[3, '7S']] });
+check('En second, au plus trois cartes de la couleur dehors : prendre', play(0), 'AS');
+setup({ ...JEU, hands: hands(SECOND), trumpMax: [8, 0, 8, 8], pli: [[3, '7S']] });
+check('En second, l’adversaire suivant n’a plus d’atout : garder l’As', play(0), '8S');
+setup({ ...JEU, hands: hands('AS KS 8S 7D 8C'), plisJoues: 3, void: [{}, { H: true }, {}, {}], pli: [[3, '7S']] });
+check('En second, plus d’atout derrière, As-Roi : garder l’As', play(0), '8S');
 setup({ ...JEU, hands: hands('AC 7C KS 8S QC 10S 9S 7S'), contract: contract(1, 100, 'H'), pli: [[1, 'AD'], [2, '9D'], [3, 'QD']] });
 check('Défausse : appel sous l’As', play(0), '7C');
 setup({ ...JEU, hands: hands('', '', '8C 9C KS QD 7D 8S 7S QS'), appel: [{ C: true }, {}, {}, {}] });
@@ -246,6 +256,9 @@ setup({ ...JEU, hands: hands('', '9C 8C KS QD 7D 8S 7S QS'), appel: [{}, {}, {},
 check('Carte jouée : la couleur appelée par le partenaire revient', played(1), '8C');
 setup({ ...JEU, hands: hands('AC 7C KS 8S QC 10S 9S 7S'), contract: contract(1, 100, 'H'), pli: [[1, 'AD'], [2, '9D'], [3, 'QD']] });
 check('Carte jouée : l’appel sous l’As est gardé', played(0), '7C');
+
+setup({ ...JEU, hands: hands(SECOND), pli: [[3, 'KS']] });
+check('Carte jouée : l’As prend le Roi en second, avec de l’atout en main', played(0), 'AS');
 
 // ---- Signaux : un 7 ou un 8 volontaire avant le pli 4 = appel (As dehors),
 // Roi ou Dame volontaire = refus, rien d'autre ; le dernier signal compte.
