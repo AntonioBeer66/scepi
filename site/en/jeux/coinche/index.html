@@ -416,10 +416,17 @@
                 refusal for the same suit, and vice versa.
               </li>
               <li>
-                Your own discards are only read on a trick your partner holds (your
-                Jack counts as a refusal there): elsewhere, a small card thrown is
-                not a call. The bots never say what they make of them, and lead
-                your called suit back unless their calculations see better.
+                Your own call is heard in two cases: your partner holds the trick
+                when you discard, or the opponents hold it but you raised your
+                partner’s trump suit in the bidding. Elsewhere, a small card thrown
+                means nothing. Your refusal (Jack, Queen or King) is only read on a
+                trick your partner holds. The bots never say what they make of it.
+              </li>
+              <li>
+                A bot that heard your call draws trumps first if it has to, then
+                leads your suit before any other, even before its Aces. It departs
+                from this if it holds the Ace of that suit itself, if an opponent
+                may ruff it, or if its calculations see a clear loss.
               </li>
             </ul>
             <h3>Leading</h3>

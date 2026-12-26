@@ -266,6 +266,42 @@ bots.readDiscardSignal(api.getG(), 1, card('KD'));
 bots.readDiscardSignal(api.getG(), 1, card('7D'));
 check('Dernier signal : un refus puis un appel à carreau donnent un appel', JSON.stringify([api.getG().appel[1], api.getG().refus[1]]), '[{"D":true},{}]');
 
+// Appel d'un humain (siège 0, partenaire du bot 2) : entendu sur le pli de son
+// partenaire, ou sur un pli adverse s'il a remonté l'atout de son partenaire.
+const HUMAIN = { seats: ['human', 'bot', 'bot', 'bot'].map((type) => ({ type })) };
+const REMONTE = { contract: contract(2, 110, 'H'), donneAnnonces: [{ seat: 2, montant: 90, atout: 'H' }, { seat: 0, montant: 110, atout: 'H' }],
+  bidLog: [{ seat: 2, montant: 90, atout: 'H', cur: null, passes: 0 }, { seat: 3, cur: contract(2, 90, 'H'), passes: 0 },
+    { seat: 0, montant: 110, atout: 'H', cur: contract(2, 90, 'H'), passes: 1 }] };
+const lu = (over, pli) => {
+  setup({ ...JEU, ...HUMAIN, ...over, pli });
+  bots.readDiscardSignal(api.getG(), 0, card('7C'));
+  return !!api.getG().appel[0].C;
+};
+check('Appel humain sur un pli adverse, après une remontée : entendu', lu(REMONTE, [[2, '9D'], [3, 'AD']]), true);
+check('Petite carte humaine sur un pli adverse, sans remontée : ignorée', lu({}, [[2, '9D'], [3, 'AD']]), false);
+check('Appel humain sur le pli de son partenaire : entendu', lu({}, [[2, 'AD'], [3, '9D']]), true);
+// Le bot 2 a la main après les atouts : l'appel humain passe avant son As et le calcul.
+const APPEL_HUMAIN = { ...REMONTE, ...HUMAIN, plisJoues: 3, plisGagnes: [3, 0], pointsPlis: [59, 0], plisSiege: [0, 0, 3, 0], donneur: 1, trumpMax: [0, 0, 8, 0],
+  void: [{ H: true }, { H: true }, {}, { H: true }], playedBy: [cards('QH KH 7C'), cards('7H 8H 9D'), cards('JH 9H AH'), cards('10H 7D 8D')],
+  seenIds: 'QH KH 7C 7H 8H 9D JH 9H AH 10H 7D 8D'.split(' ') };
+setup({ ...APPEL_HUMAIN, appel: [{ C: true }, {}, {}, {}], hands: hands('', '', 'AS 8S 9C 8C QD') });
+check('Appel humain entendu : rejoué avant un As maître', play(2), '8C');
+check('Carte jouée : l’appel humain entendu est suivi', played(2), '8C');
+setup({ ...APPEL_HUMAIN, hands: hands('', '', 'AS 8S 9C 8C QD') });
+check('Sans appel entendu, rien ne force le trèfle', play(2), 'AS');
+setup({ ...APPEL_HUMAIN, appel: [{ C: true }, {}, {}, {}], hands: hands('', '', 'AS 8S AC 8C KD') });
+check('L’As de la couleur « appelée » est chez le bot : faux appel, ignoré', play(2), 'AS');
+// Raisons très fortes de s'écarter : un adversaire sans trèfle couperait la
+// couleur appelée ; ou l'As maître fait à lui seul le contrat, à deux plis de la fin.
+setup({ ...APPEL_HUMAIN, trumpMax: [0, 0, 8, 8], void: [{ H: true }, { H: true }, {}, { C: true }], appel: [{ C: true }, {}, {}, {}],
+  playedBy: [cards('QH KH 7C'), cards('7H 8H 9D'), cards('JH 9H AH'), cards('JD 7D 8D')], seenIds: 'QH KH 7C 7H 8H 9D JH 9H AH JD 7D 8D'.split(' '),
+  hands: hands('', '', 'AS 10S 9C 8C KD') });
+check('Appel que l’adversaire couperait : pas rejoué', play(2), 'AS');
+const FIN = [cards('QH KH 7C 7S 8S QS'), cards('7H 8H 9D 9S JS KS'), cards('JH 9H AH 10D AD KD'), cards('10H 7D 8D QD JD 10S')];
+setup({ ...APPEL_HUMAIN, plisJoues: 6, pointsPlis: [105, 30], plisGagnes: [5, 1], plisSiege: [0, 0, 5, 1], playedBy: FIN, seenIds: FIN.flat().map((c) => c.id),
+  appel: [{ C: true }, {}, {}, {}], hands: hands('', '', 'AS 8C') });
+check('L’As maître fait le contrat à coup sûr : encaissé avant l’appel', played(2), 'AS');
+
 // ---- Déductions : obligation de couper et de monter (le siège 2 mène, adversaire du 3)
 setup({ ...JEU, pli: [[2, 'AS']] });
 api.noteTrumpObligations(3, card('7D'));

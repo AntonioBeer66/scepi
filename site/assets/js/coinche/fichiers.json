@@ -9,7 +9,7 @@
     ]
   },
   "src/coinche/client/session.js": {
-    "file": "session-DU0OlbPu.js",
+    "file": "session-CUUzr_5d.js",
     "name": "session",
     "src": "src/coinche/client/session.js",
     "isDynamicEntry": true,
@@ -17,7 +17,7 @@
       "src/coinche/client/lobby.js"
     ],
     "assets": [
-      "assets/host-worker-Bs-1kjP5.js"
+      "assets/host-worker-PUIVi57Z.js"
     ]
   }
 }

@@ -1527,13 +1527,18 @@ function partnerShowsJack(ctx) {
   return o === 90 || o >= 110;
 }
 
-// Couleur appelée par le partenaire, tant que son As n'est pas tombé.
+// Couleur appelée par le partenaire, tant que son As n'est pas tombé (ni
+// chez moi : l'appel serait faux). L'appel d'un humain, plus suivi que celui
+// d'un bot, s'éteint si un adversaire va couper.
 function calledSuit(ctx) {
+  const human = G.seats[ctx.partner].type === "human";
   return (
     sideSuits(ctx.atout).find(
       (s) =>
         G.appel[ctx.partner][s] &&
         !G.seen["A" + s] &&
+        !holds(ctx.hand, s, "A") &&
+        !(human && oppCanRuff(ctx, s)) &&
         ctx.legal.some((c) => c.suit === s),
     ) || null
   );
@@ -1609,15 +1614,19 @@ function sigFalse(seat, hand, c) {
 // remplace le précédent : un appel efface les autres appels du siège et le
 // refus de la même couleur, un refus les autres refus et l'appel de la même
 // couleur.
-// Un humain ne signale que sur le pli de son partenaire, et son Valet y est
-// un refus : sous un pli adverse, il jette sa carte la moins chère, lue
-// comme un appel (65 % de faux appels humains en octobre).
+// Un humain signale sur le pli de son partenaire, et son Valet y est un
+// refus. Sous un pli adverse, il jette sa carte la moins chère : 7 et 8 n'y
+// cachent l'As que 35 % du temps, autant qu'au hasard, sauf s'il a remonté
+// l'atout de son partenaire, ce qui montre ses As (56 % ; 78 % sur un pli
+// allié). Journal de décembre, 2 763 défausses.
 function readDiscardSignal(seat, carte) {
   let k = sigReading(seat, carte);
   if (G.seats?.[seat]?.type === "human") {
     const before = G.pliCourant.filter((e) => e.siege !== seat);
-    if (!before.length || teamOf(trickWinnerSeat(before, G.contract.atout)) !== teamOf(seat)) return;
-    if (!k && carte.rank === "J" && carte.suit !== G.contract.atout && G.plisJoues < SIGNAL_TRICKS && choixPossible(seat, carte))
+    if (!before.length) return;
+    if (teamOf(trickWinnerSeat(before, G.contract.atout)) !== teamOf(seat)) {
+      if (k !== "appel" || !aRemonte(seat)) return;
+    } else if (!k && carte.rank === "J" && carte.suit !== G.contract.atout && G.plisJoues < SIGNAL_TRICKS && choixPossible(seat, carte))
       k = "refus";
   }
   if (!k) return;
@@ -1626,10 +1635,28 @@ function readDiscardSignal(seat, carte) {
   delete other[seat][carte.suit];
 }
 
+// Ce siège a-t-il remonté l'atout de son partenaire ?
+function aRemonte(seat) {
+  return G.bidLog.some(
+    (e) => e.seat === seat && e.montant && e.cur && e.cur.preneur === partnerOf(seat) && e.cur.atout === e.atout,
+  );
+}
+
 function leadCard(ctx) {
   const { hand, atout, legal } = ctx;
   const trumps = legal.filter((c) => c.suit === atout);
   const side = legal.filter((c) => c.suit !== atout);
+  const suit = calledSuit(ctx);
+  const returnCall = () => {
+    reflexWhy = "called";
+    return lowest(
+      side.filter((c) => c.suit === suit),
+      atout,
+    );
+  };
+  // L'appel d'un humain passe avant les cartes maîtresses, après l'atout :
+  // mesuré sur les donnes du journal, le suivre n'y coûte rien.
+  const first = suit && !ctx.capot && G.seats[ctx.partner].type === "human";
 
   if (ctx.attack) {
     if (ctx.oppTrumps && trumps.length) {
@@ -1646,6 +1673,7 @@ function leadCard(ctx) {
       )
         return low;
     }
+    if (first) return returnCall();
     const masters = side.filter((c) => safeMaster(ctx, c));
     if (masters.length) return highest(masters, atout);
     // Capot : le partenaire rend la main au preneur (petit atout, ou dans sa coupe).
@@ -1654,14 +1682,7 @@ function leadCard(ctx) {
       if (trumps.length) return weakest(trumps, atout);
       if (toRuff.length) return lowest(toRuff, atout);
     }
-    const called = calledSuit(ctx);
-    if (called) {
-      reflexWhy = "called";
-      return lowest(
-        side.filter((c) => c.suit === called),
-        atout,
-      );
-    }
+    if (suit) return returnCall();
     // (Pas en capot : la petite carte seule donnerait un pli.)
     if (!ctx.capot && trumps.length >= 2 && G.plisJoues <= 4) {
       const single = side.find(
@@ -1673,6 +1694,7 @@ function leadCard(ctx) {
     return defaultLead(ctx);
   }
 
+  if (first) return returnCall();
   // Première entame : pas d'As dont le 10 est encore dehors, il
   // l'affranchirait pour l'attaque (+1,3 pt/donne en réflexes, +1,6 au
   // Monte-Carlo, qui ne le jouait déjà pas).
@@ -1685,14 +1707,7 @@ function leadCard(ctx) {
     reflexWhy = "master";
     return highest(masters, atout);
   }
-  const called = calledSuit(ctx);
-  if (called) {
-    reflexWhy = "called";
-    return lowest(
-      side.filter((c) => c.suit === called),
-      atout,
-    );
-  }
+  if (suit) return returnCall();
   // Couleur annoncée par le partenaire aux enchères, pas encore jouée.
   const partnerSuit = G.donneAnnonces
     .filter((a) => a.seat === ctx.partner && a.atout !== atout)
@@ -3131,11 +3146,10 @@ function mcChooseCard(seat, legal, reflex, why) {
     // La défense entame son As quand le réflexe le fait.
     if (def && reflex.rank === "A" && reflex.suit !== atout && choice.rank !== "A")
       margin = Math.max(margin, M.defAce);
-    // La couleur appelée ou annoncée par le partenaire revient.
-    // Couleur appelée : seulement par un bot (l'appel d'un humain peut être un
-    // hasard de défausse).
-    const calledByBot = why === "called" && G.seats[partnerOf(seat)].type === "bot";
-    if ((calledByBot || why === "partner") && choice.suit !== reflex.suit)
+    // La couleur appelée ou annoncée par le partenaire revient. Appel humain
+    // vrai et suivi sur 464 entames du journal : 28 → 62 %, −1,6 ± 7,3 pts par
+    // appel ; marge 64 : 70 %, mais −9,5 ± 11,3 sur la moitié réservée.
+    if ((why === "called" || why === "partner") && choice.suit !== reflex.suit)
       margin = Math.max(margin, M.called);
   }
   return totals[0] >= totals[best] - margin * n ? reflex : choice;
