@@ -128,7 +128,7 @@
 .asso-scores .inv {
   --pas: 14px;
   width: min(4.4vw, 40px);
-  animation: marche 1.6s steps(2) infinite alternate;
+  animation: marche 1.6s ease-in-out infinite alternate;
 }
 .asso-scores li:nth-child(even) .inv {
   animation-direction: alternate-reverse;

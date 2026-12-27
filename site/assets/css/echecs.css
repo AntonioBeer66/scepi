@@ -228,10 +228,6 @@
 }
 .chess-piece.is-timeline-animating {
   z-index: 6;
-  will-change: left, top;
-  transition:
-    left 0.32s var(--ease-in-out),
-    top 0.32s var(--ease-in-out) !important;
 }
 .chess-piece-svg {
   display: block;
@@ -351,7 +347,7 @@
   line-height: 1.35;
 }
 .chess-bot-message.is-updating {
-  animation: chess-replique 0.24s steps(3);
+  animation: chess-replique 0.24s var(--ease-out);
 }
 @keyframes chess-replique {
   from {

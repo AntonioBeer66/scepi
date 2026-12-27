@@ -65,7 +65,7 @@
     var(--brick) 0
   );
 }
-/* La vague avance par crans. */
+/* La vague glisse ; seules les deux poses alternent net. */
 .home-wave {
   --pas: 28px;
   position: absolute;
@@ -75,7 +75,7 @@
   display: flex;
   justify-content: space-between;
   color: var(--gold);
-  animation: marche 6.4s steps(8) infinite alternate;
+  animation: marche 6.4s ease-in-out infinite alternate;
 }
 .home-wave .inv {
   width: 38px;
@@ -354,7 +354,7 @@
   gap: 20px;
   width: 42%;
   margin-top: -100px;
-  animation: marche 3.2s steps(4) infinite alternate;
+  animation: marche 3.2s ease-in-out infinite alternate;
 }
 .home-borne div {
   display: grid;

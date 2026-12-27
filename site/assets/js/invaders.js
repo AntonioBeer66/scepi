@@ -174,6 +174,7 @@
     var inv = s.invaders;
     var i;
     var edge = false;
+    var way = s.dir;
     for (i = 0; i < inv.length; i++) {
       var x = inv[i].x + s.dir * 6;
       if (x < 16 || x > W - 16) edge = true;
@@ -184,7 +185,7 @@
     }
     if (edge) s.dir = -s.dir;
     s.frame++;
-    emit(s, "march", 0, 0, s.frame);
+    emit(s, "march", edge ? 0 : way * 6, edge ? 10 : 0, s.frame);
     // Les boucliers cèdent sous la troupe ; si elle atteint le vaisseau, c'est fini.
     for (i = 0; i < inv.length; i++) {
       if (inv[i].y > SHIP_Y - 18) return end(s);
@@ -580,7 +581,7 @@
     var scale = 1;
     var last = 0;
     var frameId = 0;
-    var debt = 0;
+    var slide = { x: 0, y: 0 }; // reste du dernier pas de la troupe, à l'écran seulement
     var clock = 0;
     var bits = []; // éclats
     var floats = []; // points gagnés
@@ -727,7 +728,7 @@
       var f = s.frame % 2;
       for (i = 0; i < s.invaders.length; i++) {
         v = s.invaders[i];
-        sprite(v.suit ? "card" + v.suit + f : "abc".charAt(v.kind) + f + band(v.y), v.x, v.y, 2);
+        sprite(v.suit ? "card" + v.suit + f : "abc".charAt(v.kind) + f + band(v.y), v.x - (calm ? 0 : slide.x), v.y - (calm ? 0 : slide.y), 2);
       }
       if (s.saucer) sprite("saucer", s.saucer.x, s.saucer.y, 2);
       if (s.boss) {
@@ -811,7 +812,10 @@
 
     function react(e) {
       if (SOUNDS[e.type]) SOUNDS[e.type](e.value);
-      if (e.type === "kill") burst(e.x, e.y, e.value === 3 ? WHITE : FILM[band(e.y)], 12, 120);
+      if (e.type === "march") {
+        slide.x += e.x;
+        slide.y += e.y;
+      } else if (e.type === "kill") burst(e.x, e.y, e.value === 3 ? WHITE : FILM[band(e.y)], 12, 120);
       else if (e.type === "crumble") burst(e.x, e.y, BRICK, 4, 60);
       else if (e.type === "chip") {
         chip = 0.06;
@@ -876,11 +880,13 @@
       var dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
       last = now;
       clock += dt;
-      debt += dt;
-      while (debt >= STEP) {
-        debt -= STEP;
-        if (mode !== "play") continue;
-        step(state, { left: keys.left, right: keys.right, fire: keys.fire || finger !== null, target: finger }, STEP);
+      var fade = Math.exp(-dt / 0.04);
+      slide.x *= fade;
+      slide.y *= fade;
+      // Le temps exact de l'image, à 60 comme à 120 Hz, en pas de STEP au plus.
+      var turns = Math.ceil(dt / STEP);
+      for (var n = 0; n < turns && mode === "play"; n++) {
+        step(state, { left: keys.left, right: keys.right, fire: keys.fire || finger !== null, target: finger }, dt / turns);
         state.events.forEach(react);
       }
       bits = age(bits, dt);
@@ -925,7 +931,6 @@
       ui.pause.disabled = false;
       keys.left = keys.right = keys.fire = false;
       release();
-      debt = 0;
       last = performance.now();
       canvas.focus({ preventScroll: true });
       cancelAnimationFrame(frameId);
@@ -948,6 +953,7 @@
       floats = [];
       banner = null;
       shake = 0;
+      slide.x = slide.y = 0;
       clock = 0;
       hud();
       state.events.forEach(react);

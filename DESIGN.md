@@ -106,7 +106,7 @@ Aucune ombre sur les pages. Seuls les panneaux posés sur la table de coinche fl
 - **Panneaux** : `.panneau` ou `.band.is-*` sur une page vitrine, coins de 28 px.
 - **Boutons** : aplat, en pilule, 46px de haut. Une action principale par zone.
 - **Navigation** : rubrique active soulignée d'un filet or ; sur téléphone, une pile de bandes.
-- **Envahisseurs** : deux poses, marche par crans.
+- **Envahisseurs** : deux poses, marche glissée (sans `steps()`).
 
 ## Do's and Don'ts
 

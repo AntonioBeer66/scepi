@@ -35,7 +35,7 @@
   width: min(100%, 17vw);
   max-width: 15rem;
   fill: var(--gold);
-  animation: soucoupe 2.4s steps(14) backwards;
+  animation: soucoupe 2.4s var(--ease-out) backwards;
 }
 @keyframes soucoupe {
   from {
@@ -231,7 +231,7 @@ main > .actus-empty,
   --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM0 4h11v1h-11zM0 5h1v1h-1zM2 5h7v1h-7zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2z'/%3E%3C/svg%3E");
   --pas: 1em;
   background: var(--gold);
-  animation: marche 1.2s steps(3) infinite alternate;
+  animation: marche 1.2s ease-in-out infinite alternate;
 }
 .actus-empty .home-link {
   font-family: var(--font-text);

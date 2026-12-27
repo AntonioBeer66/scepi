@@ -574,7 +574,8 @@ function init() {
       if (other !== input && other.value === known) other.value = "";
     if (input.value) return;
     input.value = known;
-    setTimeout(() => input.select()); // après le clic, qui pose le curseur : taper remplace
+    input.select(); // taper remplace, même aussitôt
+    setTimeout(() => input.select()); // et après le clic, qui pose le curseur
   });
 
   grid.addEventListener("submit", (event) => {

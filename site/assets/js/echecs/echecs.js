@@ -781,9 +781,7 @@
               : null;
           if (from) {
             element.classList.add("is-timeline-animating");
-            element.style.left = `${from.file * 12.5}%`;
-            element.style.top = `${from.rank * 12.5}%`;
-            timelineAnimations.push({ element, file, rank });
+            timelineAnimations.push({ element, dx: from.file - file, dy: from.rank - rank });
           }
           board.appendChild(element);
         }
@@ -798,17 +796,18 @@
         ? "♙"
         : "♟";
     highlightCheck();
-    if (timelineAnimations.length) {
-      requestAnimationFrame(() => {
-        timelineAnimations.forEach(({ element, file, rank }) => {
-          element.offsetWidth;
-          setTimeout(() => {
-            element.style.left = `${file * 12.5}%`;
-            element.style.top = `${rank * 12.5}%`;
-          }, 20);
-        });
+    // En transform : la carte graphique anime seule, même si la page calcule.
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      timelineAnimations.forEach(({ element, dx, dy }) => {
+        const turn = board.classList.contains("is-flipped") ? " rotate(180deg)" : "";
+        element.animate(
+          [
+            { transform: `translate(${dx * 100}%, ${dy * 100}%)${turn}` },
+            { transform: `translate(0, 0)${turn}` },
+          ],
+          { duration: 320, easing: "cubic-bezier(0.77, 0, 0.175, 1)" },
+        );
       });
-    }
     if (premoveFrom && gameStarted && !gameEnded && game.turn() !== playerColor)
       requestAnimationFrame(() => {
         if (

@@ -100,8 +100,10 @@ Les deux sont hébergées dans `assets/fonts/` (SIL OFL).
 
 ## Mouvement
 
-- Les envahisseurs avancent **par crans** (`steps()`), avec deux poses. C'est
-  le mouvement de la maison : un seul par page.
+- Tout déplacement est continu, à la fréquence de l'écran (120 Hz s'il le
+  permet) : pas de `steps()` sur un mouvement, et `transform` ou `opacity`
+  plutôt que `left`/`top`. Les envahisseurs glissent ; seules leurs deux poses
+  alternent net. C'est le mouvement de la maison : un seul par page.
 - Un titre peut s'étirer au survol (`font-stretch`, 0,35 à 0,5 s, `--ease-out`).
 - Retour d'appui 80 ms ; panneaux 200 ms.
 - **Au défilement**, six gestes et pas un de plus : les titres sortent de leur

@@ -195,7 +195,7 @@ try {
   const box = await watcher.locator("#coinche-stage").boundingBox();
   const cardH = Math.max(84, Math.min(box.height * 0.26, 210, box.width < box.height * 0.9 ? box.width * 0.24 * 1.4 : 999));
   const r = Math.round(Math.max(20, Math.min(30, Math.min(box.width, box.height) * 0.035)));
-  const sideY = (10 + box.height - cardH * 0.72) / 2 - (box.width < box.height * 0.9 ? (box.height - cardH * 0.72 - 10) * 0.12 : 0);
+  const sideY = (10 + box.height - cardH * 0.72) / 2 - (box.width < box.height * 0.9 ? (box.height - cardH * 0.72 - 10) * 0.18 : 0);
   await (process.env.MOBILE ? watcher.touchscreen.tap : watcher.mouse.click).call(process.env.MOBILE ? watcher.touchscreen : watcher.mouse, box.x + box.width - 10 - r - 14, box.y + sideY);
   await until(async () => seen(watcher.lastG).join() === String(next), [alice], 20000, "autre main regardée");
 

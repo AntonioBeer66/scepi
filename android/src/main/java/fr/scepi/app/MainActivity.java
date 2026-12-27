@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Display;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -50,9 +51,31 @@ public class MainActivity extends Activity {
                     : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             getWindow().setAttributes(lp);
         }
+        frequenceMax();
         web.setBackgroundColor(0xff0c0914);
         setContentView(web);
         web.loadUrl(SITE);
+    }
+
+    // Sans demande de l'appli, beaucoup de téléphones brident une WebView à 60 Hz :
+    // on prend le mode le plus rapide (120 Hz…) à la même définition d'écran.
+    private void frequenceMax() {
+        Display ecran = getWindowManager().getDefaultDisplay();
+        Display.Mode mieux = ecran.getMode();
+        for (Display.Mode m : ecran.getSupportedModes()) {
+            if (m.getPhysicalWidth() == mieux.getPhysicalWidth()
+                    && m.getPhysicalHeight() == mieux.getPhysicalHeight()
+                    && m.getRefreshRate() > mieux.getRefreshRate()) mieux = m;
+        }
+        WindowManager.LayoutParams lp = getWindow().getAttributes();
+        lp.preferredDisplayModeId = mieux.getModeId();
+        getWindow().setAttributes(lp);
+        // Android 15 : la fréquence se demande aussi vue par vue, et le système
+        // la baisse de lui-même quand peu de choses bougent (une seule carte).
+        if (Build.VERSION.SDK_INT >= 35) {
+            web.setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_HIGH);
+            getWindow().setFrameRatePowerSavingsBalanced(false);
+        }
     }
 
     // Barres système cachées ; un glissement depuis le bord les montre un instant.

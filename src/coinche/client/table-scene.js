@@ -27,11 +27,14 @@ import {
 } from "../engine.js";
 import { trickPause } from "../host.js";
 import { EMOTES } from "../../online/tables.js";
+import { fastClock } from "./horloge.js";
 import { t } from "./i18n.js";
 
 const CARD_PX = { w: 320, h: 491 }; // taille des images de cartes
 const CARD_RATIO = CARD_PX.h / CARD_PX.w;
 const POT = 512; // texture carrée puissance de deux : mipmaps possibles
+const BATCH_TEXTURES = 8; // textures par lot : tous les téléphones les ont
+const HALO_W = 1.4; // les liserés aussi (marge de 0,2 largeur de chaque côté)
 const SHADOW_K = 1.35; // l'ombre floue déborde de la carte
 const DRAG_MIN = 8; // px : en deçà, un clic ; au-delà, un glisser
 const COLLECT_MS = 300; // ramassage du pli, à la fin de trickPause (host.js)
@@ -44,8 +47,9 @@ const COLORS = {
   gold: 0xf6c62c,
   goldCss: "#f6c62c",
   danger: 0xb43c2e,
-  avatar: 0x351c63,
-  avatarMe: 0xb43c2e,
+  dangerCss: "#b43c2e",
+  avatar: "#351c63",
+  avatarMe: "#b43c2e",
 };
 const FONT = '"Atkinson Hyperlegible Next", system-ui, "Segoe UI", sans-serif';
 
@@ -143,6 +147,30 @@ function bakeTextures(scene) {
   roundRect(ctx, 64 - k / 2, 64 - k / 2, k, k, 10);
   ctx.fill();
   scene.textures.addCanvas("shadow", s);
+  // Liserés dorés, à l'échelle des images de cartes : jouable, soulevée (qui
+  // rayonne : contours de plus en plus larges et transparents), gagnante du pli.
+  // En images : un tracé Graphics est recalculé à chaque image affichée.
+  const u = w / 96; // un pixel CSS, pour une carte de taille courante
+  for (const [key, rings] of [
+    ["halo", [[2, 3, 0.8]]],
+    ["haloUp", [[12, 6, 0.08], [9, 5, 0.14], [6, 4, 0.24], [2, 4, 1]]],
+    ["haloWin", [[3, 3, 1]]],
+  ]) {
+    const c = document.createElement("canvas");
+    c.width = w * HALO_W;
+    c.height = h + w * (HALO_W - 1);
+    const g = c.getContext("2d");
+    g.strokeStyle = COLORS.goldCss;
+    for (const [pad, width, alpha] of rings) {
+      g.lineWidth = width * u;
+      g.globalAlpha = alpha;
+      const m = (w * (HALO_W - 1)) / 2 - pad * u;
+      g.beginPath();
+      roundRect(g, m, m, w + 2 * pad * u, h + 2 * pad * u, rad + pad * u);
+      g.stroke();
+    }
+    scene.textures.addCanvas(key, c);
+  }
   // Étincelle des particules : point lumineux dégradé.
   const p = document.createElement("canvas");
   p.width = p.height = 32;
@@ -185,12 +213,78 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
   const trick = new Map(); // id → carte posée au centre (conteneur)
   let sweeping = [];
   let seatObjs = [];
-  let seatSig = "";
+  let seatSigs = [];
   const lastBubble = [];
   let ring = null; // anneau-chrono, redessiné à chaque image
 
   const txt = (x, y, str, style) =>
     scene.add.text(x, y, str, { fontFamily: FONT, resolution: dpr, ...style });
+
+  // Textes et dessins des sièges : préparés une fois, puis posés comme de
+  // simples images. Les recréer à chaque coup faisait sauter des images.
+  const labels = new Map(); // texte + style → Text hors de la scène
+  const metrics = new Map(); // police mesurée une fois par taille (lent sur téléphone)
+  const label = (x, y, str, style) => {
+    const key = str + JSON.stringify(style);
+    let src = labels.get(key);
+    if (!src) {
+      const font = `${style.fontStyle} ${style.fontSize}`;
+      src = scene.make.text(
+        { text: str, style: { fontFamily: FONT, resolution: dpr, metrics: metrics.get(font), ...style } },
+        false,
+      );
+      metrics.set(font, src.getTextMetrics());
+      src.frame.source.resolution = 1; // sinon l'image est réduite deux fois
+      labels.set(key, src);
+    }
+    return scene.add.image(x, y, src.texture.key).setDisplaySize(src.width, src.height);
+  };
+  const drawing = (key, w, h, paint) => {
+    if (!scene.textures.exists(key)) {
+      const c = document.createElement("canvas");
+      c.width = Math.ceil(w * dpr);
+      c.height = Math.ceil(h * dpr);
+      const g = c.getContext("2d");
+      g.scale(c.width / w, c.height / h);
+      g.translate(w / 2, h / 2);
+      paint(g);
+      scene.textures.addCanvas(key, c);
+    }
+    return scene.add.image(0, 0, key).setDisplaySize(w, h);
+  };
+  const circle = (g, y, r) => {
+    g.beginPath();
+    g.arc(0, y, r, 0, Math.PI * 2);
+  };
+  const avatar = (mine, active) =>
+    drawing(`avatar${L.r}${mine}${active}`, L.r * 2 + 10, L.r * 2 + 10, (g) => {
+      g.fillStyle = "#00000059";
+      circle(g, 3, L.r + 1);
+      g.fill();
+      g.fillStyle = mine ? COLORS.avatarMe : COLORS.avatar;
+      circle(g, 0, L.r);
+      g.fill();
+      g.lineWidth = 2;
+      g.strokeStyle = active ? COLORS.goldCss : "#ffffff2e";
+      g.stroke();
+    });
+  const chipDisc = () =>
+    drawing("chip", 22, 22, (g) => {
+      g.fillStyle = COLORS.goldCss;
+      circle(g, 0, 10);
+      g.fill();
+    });
+  const pill = (w, h, { alert, lead }) =>
+    drawing(`pill${w}x${h}${!!alert}${!!lead}`, w + 4, h + 4, (g) => {
+      g.fillStyle = alert ? COLORS.dangerCss : "#180a2e";
+      g.beginPath();
+      roundRect(g, -w / 2, -h / 2, w, h, h / 2);
+      g.fill();
+      if (alert) return;
+      g.lineWidth = lead ? 1.5 : 1;
+      g.strokeStyle = lead ? COLORS.goldCss : "#ffffff29";
+      g.stroke();
+    });
 
   // ---- Mise en page (pixels CSS) ------------------------------------------
 
@@ -307,6 +401,8 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
 
   // ---- Cartes : ombre douce + image (tailles en pixels CSS) -----------------
 
+  const sizeHalo = (halo, w, h) => halo.setDisplaySize(w * HALO_W, h + w * (HALO_W - 1));
+
   function sizeCard(box, w, h) {
     box.img.setDisplaySize(w, h);
     box.shadow.setDisplaySize(w * SHADOW_K, h * SHADOW_K).setPosition(0, h * 0.045);
@@ -351,26 +447,18 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
     return e.montant ? { t: bidLabel(e.montant, e.atout), suit: e.atout } : { t: t("Passe", "Pass") };
   }
 
-  // Redessinés seulement si ce qu'ils montrent a changé : pas de textes
-  // recréés (et renvoyés au GPU) pendant les animations.
+  // Un siège n'est redessiné que si ce qu'il montre a changé.
   function drawSeats(force) {
-    const sig = JSON.stringify([
-      G.phase,
-      G.joueurActif,
-      G.donneur,
-      G.seats,
-      G.hands.map((h) => h.length),
-      [0, 1, 2, 3].map(bubbleText),
-    ]);
-    if (!force && sig === seatSig) return;
-    seatSig = sig;
-    seatObjs.forEach((o) => o.destroy());
-    seatObjs = [];
     for (let seat = 0; seat < 4; seat++) {
       const pos = posOf(seat);
       const { x, y } = L.seat[pos];
       const active =
         (G.phase === "ENCHERES" || G.phase === "JEU") && G.joueurActif === seat;
+      const b = bubbleText(seat);
+      const sig = JSON.stringify([active, G.donneur === seat, G.seats[seat], G.hands[seat].length, b]);
+      if (!force && sig === seatSigs[seat]) continue;
+      seatSigs[seat] = sig;
+      seatObjs[seat]?.destroy();
       const bot = G.seats[seat].type === "bot";
       // Bot d'origine : « Bot Nord » ; bot qui remplace un joueur parti :
       // son pseudo marqué « (bot) » (voir devenirBot dans game.js).
@@ -405,15 +493,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         box.add(fan);
       }
 
-      const disc = scene.add.graphics();
-      disc
-        .fillStyle(0x000000, 0.35)
-        .fillCircle(0, 3, L.r + 1)
-        .fillStyle(seat === me ? COLORS.avatarMe : COLORS.avatar, 1)
-        .fillCircle(0, 0, L.r)
-        .lineStyle(2, active ? COLORS.gold : 0xffffff, active ? 1 : 0.18)
-        .strokeCircle(0, 0, L.r);
-      box.add(disc);
+      box.add(avatar(seat === me, active));
       // Spectateur : toucher l'avatar montre la main de ce joueur.
       if (onPeek && seat !== view) {
         const hit = scene.add.zone(0, 0, L.r * 2.4, L.r * 2.4);
@@ -421,7 +501,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         box.add(hit);
       }
       box.add(
-        txt(0, 0, seat === me ? t("Toi", "You") : bot ? t("IA", "AI") : initials(name), {
+        label(0, 0, seat === me ? t("Toi", "You") : bot ? t("IA", "AI") : initials(name), {
           // Pas sous 12 px : « Toi » tombait à 10 px au téléphone (r = 20).
           fontSize: `${Math.max(12, Math.round(L.r * (seat === me ? 0.5 : 0.62)))}px`,
           fontStyle: "bold",
@@ -432,7 +512,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         // Nord : nom à gauche de l'avatar, sinon ses cartes ou le pli le recouvrent.
         const aside = pos === 2;
         box.add(
-          txt(aside ? -(L.r + 8) : 0, aside ? 0 : L.r + 4, name, {
+          label(aside ? -(L.r + 8) : 0, aside ? 0 : L.r + 4, name, {
             fontSize: "12px",
             fontStyle: "bold",
             color: active ? COLORS.goldCss : COLORS.text,
@@ -443,13 +523,11 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       }
 
       if (G.donneur === seat) {
-        const chip = scene.add.graphics();
         const px = L.r * 0.75;
         const py = -L.r * 0.75;
-        chip.fillStyle(COLORS.gold, 1).fillCircle(px, py, 10);
-        box.add(chip);
+        box.add(chipDisc().setPosition(px, py));
         box.add(
-          txt(px, py, "D", {
+          label(px, py, "D", {
             fontSize: "12px",
             fontStyle: "bold",
             color: COLORS.ink,
@@ -457,7 +535,6 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         );
       }
 
-      const b = bubbleText(seat);
       if (b) {
         const style = {
           fontSize: "13px",
@@ -468,18 +545,18 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         // grand, prend sa couleur, entre le montant et l'éventuel « ×2 ».
         const parts = b.suit ? b.t.split(SUIT_SYMBOL[b.suit]) : [b.t];
         const pieces = parts.flatMap((p, i) => [
-          ...(i ? [txt(0, 0, SUIT_SYMBOL[b.suit], { ...style, fontSize: "17px", color: BUBBLE_SUIT_COLOR[b.suit] })] : []),
-          ...(p ? [txt(0, 0, p, style)] : []),
+          ...(i ? [label(0, 0, SUIT_SYMBOL[b.suit], { ...style, fontSize: "17px", color: BUBBLE_SUIT_COLOR[b.suit] })] : []),
+          ...(p ? [label(0, 0, p, style)] : []),
         ]);
-        const lw = pieces.reduce((w, p) => w + p.width, 0);
+        const lw = pieces.reduce((w, p) => w + p.displayWidth, 0);
         let px = -lw / 2;
         for (const p of pieces) {
           p.setOrigin(0, 0.5).setX(px);
-          px += p.width;
+          px += p.displayWidth;
         }
-        const label = scene.add.container(0, 0, pieces);
-        const bw = lw + 22;
-        const bh = Math.max(...pieces.map((p) => p.height)) + 8;
+        const words = scene.add.container(0, 0, pieces);
+        const bw = Math.round(lw) + 22;
+        const bh = Math.round(Math.max(...pieces.map((p) => p.displayHeight))) + 8;
         // À côté de l'avatar, du côté du centre de la table.
         // Est et Ouest : au-dessus de l'avatar, sinon la bulle couvre leurs
         // cartes, et le panneau d'enchères la bulle ; elle reste dans l'écran.
@@ -489,28 +566,23 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
           ? Math.min(Math.max(0, L.left + bw / 2 - x), L.right - bw / 2 - x)
           : side * (L.r + 10 + bw / 2);
         const by = above ? -(L.r + bh / 2 + 6) : pos === 2 ? 0 : -L.r * 0.2;
-        const bg = scene.add.graphics();
-        bg.fillStyle(b.alert ? COLORS.danger : 0x180a2e, 1)
-          .fillRoundedRect(bx - bw / 2, by - bh / 2, bw, bh, bh / 2);
-        if (!b.alert)
-          bg.lineStyle(b.lead ? 1.5 : 1, b.lead ? COLORS.gold : 0xffffff, b.lead ? 1 : 0.16)
-            .strokeRoundedRect(bx - bw / 2, by - bh / 2, bw, bh, bh / 2);
-        label.setPosition(bx, by);
-        box.add([bg, label]);
+        const bg = pill(bw, bh, b).setPosition(bx, by);
+        words.setPosition(bx, by);
+        box.add([bg, words]);
         // Nouvelle bulle : petite apparition.
         if (!reduced && lastBubble[seat] !== b.t) {
           bg.setAlpha(0);
-          label.setAlpha(0);
-          scene.tweens.add({ targets: [bg, label], alpha: 1, duration: 180 });
+          words.setAlpha(0);
+          scene.tweens.add({ targets: [bg, words], alpha: 1, duration: 180 });
         }
       }
       lastBubble[seat] = b?.t;
-      seatObjs.push(box);
+      seatObjs[seat] = box;
     }
   }
 
   // Anneau-chrono autour de l'avatar actif : vérifié à chaque image, retracé
-  // seulement quand il a bougé d'un degré (une dizaine de fois par seconde).
+  // dès qu'il a bougé d'un dixième de degré : il se vide sans à-coups.
   let ringKey = "";
   function drawRing() {
     let frac = 0;
@@ -520,7 +592,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         0,
         Math.min(1, (timer.start + timer.total - performance.now()) / timer.total),
       );
-      key = `${G.joueurActif}/${Math.round(frac * 360)}/${L.W}x${L.H}`;
+      key = `${G.joueurActif}/${Math.round(frac * 3600)}/${L.W}x${L.H}`;
     }
     if (key === ringKey) return;
     ringKey = key;
@@ -589,7 +661,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
   // (lâchée au-dessus de la main : jouée ; sinon elle reprend sa place).
   function handCard(id) {
     const box = cardBox(id, L.cardW, L.cardH);
-    const halo = scene.add.graphics();
+    const halo = scene.add.image(0, 0, "halo").setVisible(false);
     box.addAt(halo, 1);
     // Zone de survol fixe, à la place de la carte au repos (étendue vers le
     // haut pour couvrir la carte soulevée) : la carte bouge, pas sa zone.
@@ -712,24 +784,9 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       sizeCard(o.box, L.cardW, L.cardH);
       o.box.img.setTint(legal && !isLegal ? 0x8a8499 : 0xffffff);
       o.box.shadow.setAlpha(lifted ? 0.75 : 0.55);
-      o.halo.clear();
-      // Liseré doré des cartes jouables ; la carte survolée rayonne en plus
-      // (contours de plus en plus larges et transparents). Dessiné à la main :
-      // le filtre Glow de Phaser, sur un objet dans un conteneur, se plaçait
-      // ailleurs sur la table.
-      const ring = (pad, width, alpha) =>
-        o.halo
-          .lineStyle(width, COLORS.gold, alpha)
-          .strokeRoundedRect(
-            -L.cardW / 2 - pad,
-            -L.cardH / 2 - pad,
-            L.cardW + 2 * pad,
-            L.cardH + 2 * pad,
-            L.cardW * 0.07 + pad,
-          );
-      if (isLegal && lifted && !reduced)
-        [[12, 6, 0.08], [9, 5, 0.14], [6, 4, 0.24]].forEach((r) => ring(...r));
-      if (isLegal) ring(2, lifted ? 4 : 3, lifted ? 1 : 0.8);
+      // Liseré doré des cartes jouables ; la carte survolée rayonne en plus.
+      o.halo.setVisible(isLegal).setTexture(lifted && !reduced ? "haloUp" : "halo");
+      sizeHalo(o.halo, L.cardW, L.cardH);
       const s = fanSlot(i, n);
       const lift = (isLegal ? L.cardH * 0.14 : 0) + (lifted ? L.cardH * 0.1 : 0);
       const x = s.x + Math.sin(s.a) * lift;
@@ -834,7 +891,8 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
     const ids = lastTrick.cards.map((e) => e.carte.id);
     const boxes = ids.map((id) => trick.get(id)).filter(Boolean);
     ids.forEach((id) => trick.delete(id));
-    const halo = scene.add.graphics().setDepth(14);
+    const halo = scene.add.image(0, 0, "haloWin").setDepth(14).setVisible(false);
+    sizeHalo(halo, L.trickW, L.trickH);
     sweeping.push(...boxes, halo);
     const hold = trickPause(G) - COLLECT_MS; // gagnant en évidence
     blockedUntil = performance.now() + hold + dur(COLLECT_MS);
@@ -846,17 +904,11 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       halo
         .setPosition(top.x, top.y)
         .setRotation(top.rotation)
-        .lineStyle(3, COLORS.gold, 1)
-        .strokeRoundedRect(
-          -L.trickW / 2 - 3,
-          -L.trickH / 2 - 3,
-          L.trickW + 6,
-          L.trickH + 6,
-          L.trickW * 0.07 + 3,
-        );
+        .setVisible(true);
       scene.tweens.add({
         targets: [top, halo],
-        scale: 1.08,
+        scaleX: "*=1.08",
+        scaleY: "*=1.08",
         duration: dur(120),
         yoyo: true,
         ease: "Sine.easeInOut",
@@ -996,6 +1048,33 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
     }
   }
 
+  // Émoticône et son texte (voir showEmote).
+  const emoteParts = (emote) => [
+    label(0, 0, emote, { fontSize: `${Math.round(L.r * 1.5)}px` }).setOrigin(0.5, 1),
+    label(0, 2, (EMOTES.get(emote) || "").toUpperCase(), {
+      fontSize: `${Math.max(12, Math.round(L.r * 0.6))}px`, // lisible au téléphone (r = 20)
+      fontStyle: "900 italic",
+      color: COLORS.goldCss,
+      stroke: COLORS.ink,
+      strokeThickness: 4,
+    }).setOrigin(0.5, 0),
+  ];
+
+  // Tout ce qui serait préparé en pleine partie, et y ferait sauter des
+  // images, l'est pendant le chargement : émoticônes, et shaders de Phaser
+  // (un par nombre de textures dans un lot, compilé à la première utilisation).
+  function warmUp() {
+    for (const emote of EMOTES.keys()) emoteParts(emote).forEach((o) => o.destroy());
+    const nodes = scene.renderer.renderNodes; // absent sans WebGL
+    if (!nodes) return;
+    nodes.setMaxParallelTextureUnits(BATCH_TEXTURES);
+    const quads = nodes.getNode("BatchHandlerQuad");
+    for (let n = 1; n <= BATCH_TEXTURES; n++) {
+      quads.finalizeTextureCount(n);
+      quads.programManager.getCurrentProgramSuite();
+    }
+  }
+
   // Cartes chargées et table dessinée : la partie peut commencer (session.js).
   let markReady;
   const ready = new Promise((resolve) => (markReady = resolve));
@@ -1023,6 +1102,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       });
       ring = this.add.graphics().setDepth(7);
       relayout();
+      warmUp();
       if (queued) apply(queued);
       queued = null;
       markReady();
@@ -1034,6 +1114,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
 
   const game = new Phaser.Game({
     type: Phaser.AUTO,
+    ...fastClock({ powerPreference: "high-performance" }),
     parent,
     transparent: true,
     banner: false,
@@ -1042,6 +1123,9 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
     height: (parent.clientHeight || 500) * dpr,
     scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr },
     render: {
+      // Phaser limite les téléphones à une texture par lot : ici, une carte =
+      // une texture, et chaque image coûtait deux fois plus cher.
+      autoMobileTextures: false,
       mipmapFilter: "LINEAR_MIPMAP_LINEAR",
       powerPreference: "high-performance",
     },
@@ -1067,25 +1151,18 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       if (!scene || !L) return;
       const { x, y } = L.seat[posOf(seat)];
       const r = L.r;
-      const face = txt(0, 0, emote, { fontSize: `${Math.round(r * 1.5)}px` }).setOrigin(0.5, 1);
-      const taunt = txt(0, 2, (EMOTES.get(emote) || "").toUpperCase(), {
-        fontSize: `${Math.max(12, Math.round(r * 0.6))}px`, // lisible au téléphone (r = 20)
-        fontStyle: "900 italic",
-        color: COLORS.goldCss,
-        stroke: COLORS.ink,
-        strokeThickness: 4,
-      }).setOrigin(0.5, 0);
-      const w = Math.max(face.width, taunt.width) + 20;
-      const h = face.height + taunt.height + 8;
+      const [face, taunt] = emoteParts(emote);
+      const w = Math.max(face.displayWidth, taunt.displayWidth) + 20;
+      const h = face.displayHeight + taunt.displayHeight + 8;
       const bg = scene.add.graphics();
       bg.fillStyle(0xb43c2e, 1).lineStyle(3, COLORS.gold, 1);
-      bg.fillRoundedRect(-w / 2, -face.height - 4, w, h, 12).strokeRoundedRect(-w / 2, -face.height - 4, w, h, 12);
+      bg.fillRoundedRect(-w / 2, -face.displayHeight - 4, w, h, 12).strokeRoundedRect(-w / 2, -face.displayHeight - 4, w, h, 12);
       // Sous l’avatar pour les sièges du haut ; au-dessus sinon, pointe vers lui.
       const below = y < L.cy;
-      const foot = h - face.height - 5;
+      const foot = h - face.displayHeight - 5;
       if (!below) bg.fillTriangle(-8, foot, 8, foot, 0, foot + 12);
       const bx = Phaser.Math.Clamp(x, w / 2 + 8, parent.clientWidth - w / 2 - 8);
-      const by = below ? y + r + face.height + 10 : y - r - taunt.height - 16;
+      const by = below ? y + r + face.displayHeight + 10 : y - r - taunt.displayHeight - 16;
       const box = scene.add
         .container(bx, by, [bg, face, taunt])
         .setDepth(85)

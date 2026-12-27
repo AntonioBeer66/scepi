@@ -99,14 +99,14 @@
   right: 0;
   bottom: 0;
   width: calc(11 * var(--u));
-  animation: rejoindre 1.6s steps(8) backwards;
+  animation: rejoindre 1.6s var(--ease-out) backwards;
 }
 .ct-porte.is-pro .inv {
   --depart: 50vw;
   right: auto;
   left: 0;
 }
-/* Partis des deux bords de l'écran, ils avancent par crans et se touchent. */
+/* Partis des deux bords de l'écran, ils avancent et se touchent. */
 @keyframes rejoindre {
   from {
     transform: translateX(var(--depart, -50vw));
