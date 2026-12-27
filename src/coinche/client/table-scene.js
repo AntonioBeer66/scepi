@@ -29,6 +29,7 @@ import { trickPause } from "../host.js";
 import { EMOTES } from "../../online/tables.js";
 import { fastClock } from "./horloge.js";
 import { t } from "./i18n.js";
+import { createMotion } from "./mouvement.js";
 
 const CARD_PX = { w: 320, h: 491 }; // taille des images de cartes
 const CARD_RATIO = CARD_PX.h / CARD_PX.w;
@@ -37,6 +38,12 @@ const BATCH_TEXTURES = 8; // textures par lot : tous les téléphones les ont
 const HALO_W = 1.4; // les liserés aussi (marge de 0,2 largeur de chaque côté)
 const SHADOW_K = 1.35; // l'ombre floue déborde de la carte
 const DRAG_MIN = 8; // px : en deçà, un clic ; au-delà, un glisser
+const FRAME_MAX = 34; // ms : après un blocage, le mouvement reprend au lieu de sauter
+// Vivacité des ressorts (voir mouvement.js).
+const LIFT = 28; // carte survolée ou touchée
+const FLY = 16; // carte jouée, main retriée
+const DEAL = 13; // distribution
+const SWEEP = 18; // pli ramassé
 const COLLECT_MS = 300; // ramassage du pli, à la fin de trickPause (host.js)
 const CARD_IDS = SUITS.flatMap((s) => RANKS.map((r) => r + s));
 const FAN_STEP = Phaser.Math.DegToRad(6.5);
@@ -189,6 +196,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
   // Moins d'animations : les mouvements deviennent instantanés, mais les
   // temps de lecture (pli posé, bulle) restent ceux de tout le monde.
   const dur = (ms) => (reduced ? 0 : ms);
+  const motion = createMotion(reduced);
   // 2× au plus : au-delà, plus de deux fois plus de pixels à peindre pour
   // un gain invisible à distance d'écran.
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -214,6 +222,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
   let sweeping = [];
   let seatObjs = [];
   let seatSigs = [];
+  const fans = []; // dos des cartes de chaque siège : { box, imgs }
   const lastBubble = [];
   let ring = null; // anneau-chrono, redessiné à chaque image
 
@@ -447,15 +456,61 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
     return e.montant ? { t: bidLabel(e.montant, e.atout), suit: e.atout } : { t: t("Passe", "Pass") };
   }
 
+  // Où un siège tient ses cartes : entre son avatar et le centre de la table,
+  // le haut des cartes vers le joueur.
+  function heldAt(pos) {
+    const w = L.r * 1.1;
+    const dir = [[0, -1], [-1, 0], [0, 1], [1, 0]][pos];
+    const off = L.r + w * 1.1;
+    return {
+      x: L.seat[pos].x + dir[0] * off,
+      y: L.seat[pos].y + dir[1] * off,
+      rotation: [Math.PI, Math.PI / 2, 0, -Math.PI / 2][pos],
+      w,
+    };
+  }
+
+  // Dos des cartes restantes, en petit éventail qui s'ouvre à la donne et se
+  // resserre à chaque carte jouée. force : mise en page changée, sans animer.
+  function drawFan(seat, force, deal) {
+    if (force) {
+      fans[seat]?.box.destroy();
+      fans[seat] = null;
+    }
+    if (seat === view) return;
+    const { x, y, rotation, w } = heldAt(posOf(seat));
+    const fan = (fans[seat] ||= {
+      box: scene.add.container(x, y).setRotation(rotation).setDepth(7.5),
+      imgs: [],
+    });
+    const n = G.hands[seat].length;
+    if (deal) while (fan.imgs.length) fan.imgs.pop().destroy();
+    if (fan.imgs.length === n) return;
+    while (fan.imgs.length > n) fan.imgs.pop().destroy();
+    while (fan.imgs.length < n) {
+      const img = scene.add.image(0, 0, "c:back", "f").setDisplaySize(w, w * CARD_RATIO);
+      if (deal && !reduced) img.setAlpha(0);
+      fan.box.add(img);
+      fan.imgs.push(img);
+    }
+    fan.imgs.forEach((img, i) => {
+      const a = (i - (n - 1) / 2) * 0.13;
+      const to = { x: Math.sin(a) * w * 2.2, y: (1 - Math.cos(a)) * w * 2.2, rotation: a, alpha: 1 };
+      if (force) Object.assign(img, to);
+      else motion.glide(img, to, DEAL, deal ? i * 40 : 0);
+    });
+  }
+
   // Un siège n'est redessiné que si ce qu'il montre a changé.
-  function drawSeats(force) {
+  function drawSeats(force, deal) {
     for (let seat = 0; seat < 4; seat++) {
+      drawFan(seat, force, deal);
       const pos = posOf(seat);
       const { x, y } = L.seat[pos];
       const active =
         (G.phase === "ENCHERES" || G.phase === "JEU") && G.joueurActif === seat;
       const b = bubbleText(seat);
-      const sig = JSON.stringify([active, G.donneur === seat, G.seats[seat], G.hands[seat].length, b]);
+      const sig = JSON.stringify([active, G.donneur === seat, G.seats[seat], b]);
       if (!force && sig === seatSigs[seat]) continue;
       seatSigs[seat] = sig;
       seatObjs[seat]?.destroy();
@@ -469,29 +524,6 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
             ? `Bot ${compassOf(seat)}`
             : G.seats[seat].name;
       const box = scene.add.container(x, y).setDepth(8);
-
-      // Dos des cartes restantes, en petit éventail tourné vers le centre.
-      if (seat !== view) {
-        const n = G.hands[seat].length;
-        // Décalé vers le centre de la table, le haut des cartes vers le joueur.
-        const bw = L.r * 1.1;
-        const dir = [[0, -1], [-1, 0], [0, 1], [1, 0]][pos];
-        const off = L.r + bw * 1.1;
-        const fan = scene.add
-          .container(dir[0] * off, dir[1] * off)
-          .setRotation([Math.PI, Math.PI / 2, 0, -Math.PI / 2][pos]);
-        const bh = bw * CARD_RATIO;
-        for (let i = 0; i < n; i++) {
-          const a = (i - (n - 1) / 2) * 0.13;
-          fan.add(
-            scene.add
-              .image(Math.sin(a) * bw * 2.2, (1 - Math.cos(a)) * bw * 2.2, "c:back", "f")
-              .setDisplaySize(bw, bh)
-              .setRotation(a),
-          );
-        }
-        box.add(fan);
-      }
 
       box.add(avatar(seat === me, active));
       // Spectateur : toucher l'avatar montre la main de ce joueur.
@@ -566,14 +598,12 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
           ? Math.min(Math.max(0, L.left + bw / 2 - x), L.right - bw / 2 - x)
           : side * (L.r + 10 + bw / 2);
         const by = above ? -(L.r + bh / 2 + 6) : pos === 2 ? 0 : -L.r * 0.2;
-        const bg = pill(bw, bh, b).setPosition(bx, by);
-        words.setPosition(bx, by);
-        box.add([bg, words]);
+        const bubble = scene.add.container(bx, by, [pill(bw, bh, b), words]);
+        box.add(bubble);
         // Nouvelle bulle : petite apparition.
         if (!reduced && lastBubble[seat] !== b.t) {
-          bg.setAlpha(0);
-          words.setAlpha(0);
-          scene.tweens.add({ targets: [bg, words], alpha: 1, duration: 180 });
+          bubble.setAlpha(0).setScale(0.85);
+          motion.glide(bubble, { alpha: 1, scale: 1 }, 24);
         }
       }
       lastBubble[seat] = b?.t;
@@ -661,14 +691,41 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
   // (lâchée au-dessus de la main : jouée ; sinon elle reprend sa place).
   function handCard(id) {
     const box = cardBox(id, L.cardW, L.cardH);
-    const halo = scene.add.image(0, 0, "halo").setVisible(false);
-    box.addAt(halo, 1);
+    // Liserés : jouable, et rayonnement de la carte soulevée, en fondu.
+    const halo = scene.add.image(0, 0, "halo").setAlpha(0);
+    const glow = scene.add.image(0, 0, "haloUp").setAlpha(0);
+    box.addAt([halo, glow], 1);
+    // Carte injouable assombrie (0x8a8499), de 0 à 1.
+    let dim = 0;
+    Object.defineProperty(box, "dim", {
+      get: () => dim,
+      set: (v) => {
+        dim = v;
+        const c = (k) => Math.round(255 - k * Phaser.Math.Clamp(v, 0, 1));
+        box.img.setTint((c(117) << 16) | (c(123) << 8) | c(102));
+      },
+    });
     // Zone de survol fixe, à la place de la carte au repos (étendue vers le
     // haut pour couvrir la carte soulevée) : la carte bouge, pas sa zone.
     // Sinon, soulevée, elle glisserait sous le curseur au profit de sa
     // voisine, qui se soulèverait à son tour, et ainsi de suite.
     const zone = scene.add.zone(0, 0, 1, 1);
-    const o = { box, halo, zone, index: -1, key: null };
+    const o = { box, halo, glow, zone, index: -1, key: null };
+    // La carte part vers le tapis sans attendre la réponse du serveur.
+    const send = () => {
+      o.key = null;
+      o.sent = true;
+      motion.glide(box, { ...L.slot[posOf(me)], rotation: tilt(id), scale: L.trickW / L.cardW }, FLY);
+      motion.glide(halo, { alpha: 0 }, LIFT);
+      motion.glide(glow, { alpha: 0 }, LIFT);
+      onPlay(id);
+      // Coup refusé (réseau, délai) : la carte reprend sa place.
+      scene.time.delayedCall(800, () => {
+        o.sent = false;
+        if (hand.get(id) === o) placeHand(false);
+      });
+    };
+    o.send = send;
     zone.setInteractive({ useHandCursor: me >= 0, draggable: me >= 0 }); // spectateur : main à regarder seulement
     zone.on("pointerover", () => {
       hoverId = id;
@@ -693,7 +750,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         isPlayable(touchSel) &&
         scene.input.hitTestPointer(pointer).includes(sel.zone)
       ) {
-        onPlay(touchSel);
+        sel.send();
         return;
       }
       if (!isPlayable(id)) return refuse(id);
@@ -704,52 +761,69 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         placeHand(false);
         return;
       }
-      onPlay(id);
+      send();
     });
     zone.on("dragstart", (pointer) => {
       if (!isPlayable(id)) return;
-      scene.tweens.killTweensOf(box);
+      motion.stop(box);
       o.key = null; // déplacée à la main : à replacer ensuite
       o.drag = { dx: box.x - pointer.worldX, dy: box.y - pointer.worldY };
       box.setDepth(90);
-      scene.tweens.add({
-        targets: box,
-        rotation: 0,
-        scale: 1.06,
-        duration: dur(120),
-      });
+      // La distribution a pu être coupée en route : tout revient à l'endroit.
+      motion.glide(box, { rotation: 0, scale: 1.06, alpha: 1, dim: 0 }, LIFT);
     });
     zone.on("drag", (pointer) => {
       if (!o.drag) return;
       if (!o.drag.raw) box.setPosition(pointer.worldX + o.drag.dx, pointer.worldY + o.drag.dy);
-      // Vitesse verticale lissée (px/ms) : un geste vif vers le tapis joue
+      // Vitesse lissée (px/ms) : un geste vif vers le tapis joue
       // la carte même lâchée tôt, comme une carte qu'on lance.
       const now = performance.now();
-      const { y = box.y, t = now - 16 } = o.drag;
-      o.drag.vy = 0.6 * ((box.y - y) / Math.max(now - t, 1)) + 0.4 * (o.drag.vy || 0);
-      Object.assign(o.drag, { y: box.y, t: now });
+      const { x = box.x, y = box.y, t = now - 16 } = o.drag;
+      const ms = Math.max(now - t, 1);
+      o.drag.vx = 0.6 * ((box.x - x) / ms) + 0.4 * (o.drag.vx || 0);
+      o.drag.vy = 0.6 * ((box.y - y) / ms) + 0.4 * (o.drag.vy || 0);
+      Object.assign(o.drag, { x: box.x, y: box.y, t: now });
     });
     zone.on("dragend", () => {
       if (!o.drag) return refuse(id);
       // Doigt immobile avant de lâcher : plus d'élan.
+      const live = performance.now() - o.drag.t < 80;
       const flick =
         o.drag.vy < -0.8 &&
-        performance.now() - o.drag.t < 80 &&
+        live &&
         box.y < L.handY - L.cardH * 0.2;
+      // Lâchée en mouvement, la carte continue sur l'élan du doigt.
+      if (live) motion.push(box, { x: o.drag.vx * 1000, y: o.drag.vy * 1000 });
       o.drag = null;
       if ((flick || box.y < L.handY - L.cardH * 0.75) && isPlayable(id)) {
-        onPlay(id);
-        // Coup refusé (réseau, délai) : la carte reprend sa place.
-        scene.time.delayedCall(800, () => hand.has(id) && placeHand(false));
+        send();
       } else placeHand(false);
     });
     return o;
   }
 
-  // Carte retirée de la main : ses animations d'abord (distribution en
-  // cours), sinon la suite retournerait une carte détruite.
+  // Carte distribuée face cachée, retournée en chemin.
+  function flip(box, id, delay) {
+    const turn = (tween) => {
+      if (!box.active) return; // jouée ou main changée entre-temps
+      const f = tween.getValue(); // de -1 (dos) à 1 (face)
+      box.img.setTexture(f < 0 ? "c:back" : `c:${id}`, "f");
+      sizeCard(box, L.cardW * Math.abs(f), L.cardH);
+    };
+    box.img.setTexture("c:back", "f");
+    scene.tweens.addCounter({
+      from: -1,
+      to: 1,
+      delay,
+      duration: 300,
+      ease: "Sine.easeInOut",
+      onUpdate: turn,
+      onComplete: turn,
+    });
+  }
+
   function dropCard(o) {
-    scene.tweens.killTweensOf(o.box);
+    motion.stop(o.box);
     o.box.destroy();
     o.zone.destroy();
   }
@@ -771,7 +845,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         o = handCard(c.id);
         hand.set(c.id, o);
       }
-      if (o.drag) return;
+      if (o.drag || o.sent) return;
       const moved = !fresh && o.index !== i; // main retriée (atout connu)
       o.index = i;
       const isLegal = legal ? legal.has(c.id) : false;
@@ -782,11 +856,12 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       if (o.key === key) return;
       o.key = key;
       sizeCard(o.box, L.cardW, L.cardH);
-      o.box.img.setTint(legal && !isLegal ? 0x8a8499 : 0xffffff);
-      o.box.shadow.setAlpha(lifted ? 0.75 : 0.55);
       // Liseré doré des cartes jouables ; la carte survolée rayonne en plus.
-      o.halo.setVisible(isLegal).setTexture(lifted && !reduced ? "haloUp" : "halo");
       sizeHalo(o.halo, L.cardW, L.cardH);
+      sizeHalo(o.glow, L.cardW, L.cardH);
+      motion.glide(o.halo, { alpha: isLegal ? 1 : 0 }, LIFT);
+      motion.glide(o.glow, { alpha: lifted && !reduced ? 1 : 0 }, LIFT);
+      motion.glide(o.box.shadow, { alpha: lifted ? 0.75 : 0.55 }, LIFT);
       const s = fanSlot(i, n);
       const lift = (isLegal ? L.cardH * 0.14 : 0) + (lifted ? L.cardH * 0.1 : 0);
       const x = s.x + Math.sin(s.a) * lift;
@@ -801,88 +876,33 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         .setPosition(s.x + Math.sin(s.a) * up, s.y - Math.cos(s.a) * up)
         .setRotation(s.a)
         .setDepth(30 + i);
-      if (o.dealing) return; // la distribution la posera
+      const goal = { x, y, rotation: s.a, scale: lifted ? 1.04 : 1, alpha: 1, dim: legal && !isLegal ? 1 : 0 };
       if (fresh && animateDeal && !reduced) {
-        // Distribuée face cachée depuis le donneur, puis retournée.
-        o.dealing = true;
-        o.box.img.setTexture("c:back", "f");
-        sizeCard(o.box, L.cardW, L.cardH);
-        o.box.setPosition(dealer.x, dealer.y).setScale(0.3).setAlpha(0).setRotation(0);
-        scene.tweens.chain({
-          targets: o.box,
-          tweens: [
-            {
-              x,
-              y,
-              rotation: s.a,
-              scale: 1,
-              alpha: 1,
-              delay: i * 40,
-              duration: 260,
-              ease: "Cubic.easeOut",
-            },
-            { scaleX: 0, duration: 80, ease: "Sine.easeIn" },
-            {
-              scaleX: 1,
-              duration: 90,
-              ease: "Sine.easeOut",
-              onStart: () => {
-                o.box.img.setTexture(`c:${c.id}`, "f");
-                sizeCard(o.box, L.cardW, L.cardH);
-              },
-            },
-          ],
-          onComplete: () => {
-            o.dealing = false;
-            o.key = null; // posée par la distribution : à recaler
-            if (G) placeHand(false);
-          },
-        });
-      } else if (fresh) {
-        o.box.setPosition(x, y).setRotation(s.a);
-      } else {
-        scene.tweens.killTweensOf(o.box);
-        scene.tweens.add({
-          targets: o.box,
-          x,
-          y,
-          rotation: s.a,
-          scale: lifted ? 1.04 : 1,
-          alpha: 1,
-          duration: dur(moved ? 340 : 140),
-          ease: moved ? "Cubic.easeInOut" : "Cubic.easeOut",
-        });
-      }
+        o.box.setPosition(dealer.x, dealer.y).setScale(0.3).setAlpha(0);
+        motion.glide(o.box, goal, DEAL, i * 40);
+        flip(o.box, c.id, i * 40 + 120);
+      } else if (fresh) Object.assign(o.box, goal);
+      else motion.glide(o.box, goal, moved ? FLY : LIFT);
     });
   }
 
 
   // ---- Pli ------------------------------------------------------------------------
 
-  // Carte jouée : glisse depuis votre main (ou le siège) en pivotant un peu,
-  // et se pose de biais à sa place.
+  // Carte jouée : glisse depuis votre main (en gardant son élan) ou depuis les
+  // cartes du siège, et se pose de biais à sa place.
   function flyIn(entry) {
     const { siege, carte } = entry;
     const pos = posOf(siege);
     const from = hand.get(carte.id)?.box;
-    const start = from ?? L.seat[pos];
-    const to = L.slot[pos];
-    const end = tilt(carte.id);
-    const turn = reduced ? 0 : (carte.id.charCodeAt(0) % 2 ? 1 : -1) * 0.5;
+    const start = from ?? heldAt(pos);
     const box = cardBox(carte.id, L.trickW, L.trickH)
       .setPosition(start.x, start.y)
       .setDepth(10 + trick.size)
-      .setRotation(from ? from.rotation : end - turn)
-      .setScale(from ? L.cardW / L.trickW : 0.45);
-    scene.tweens.add({
-      targets: box,
-      x: to.x,
-      y: to.y,
-      rotation: end,
-      scale: 1,
-      duration: dur(280),
-      ease: "Quart.easeOut",
-    });
+      .setRotation(start.rotation)
+      .setScale(from ? (L.cardW * from.scale) / L.trickW : start.w / L.trickW);
+    if (from) motion.push(box, { x: motion.speed(from, "x"), y: motion.speed(from, "y") });
+    motion.glide(box, { ...L.slot[pos], rotation: tilt(carte.id), scale: 1 }, FLY);
     trick.set(carte.id, box);
   }
 
@@ -891,45 +911,27 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
     const ids = lastTrick.cards.map((e) => e.carte.id);
     const boxes = ids.map((id) => trick.get(id)).filter(Boolean);
     ids.forEach((id) => trick.delete(id));
-    const halo = scene.add.image(0, 0, "haloWin").setDepth(14).setVisible(false);
-    sizeHalo(halo, L.trickW, L.trickH);
-    sweeping.push(...boxes, halo);
+    sweeping.push(...boxes);
     const hold = trickPause(G) - COLLECT_MS; // gagnant en évidence
     blockedUntil = performance.now() + hold + dur(COLLECT_MS);
     const winner = lastTrick.cards.find((e) => e.siege === lastTrick.winnerSeat);
     const top = boxes.find((b) => b.id === winner?.carte.id);
-    scene.time.delayedCall(250, () => {
+    scene.time.delayedCall(300, () => {
       if (!top?.active) return;
       top.setDepth(15);
-      halo
-        .setPosition(top.x, top.y)
-        .setRotation(top.rotation)
-        .setVisible(true);
-      scene.tweens.add({
-        targets: [top, halo],
-        scaleX: "*=1.08",
-        scaleY: "*=1.08",
-        duration: dur(120),
-        yoyo: true,
-        ease: "Sine.easeInOut",
-      });
+      const halo = scene.add.image(0, 0, "haloWin").setAlpha(0);
+      top.addAt(halo, 1);
+      sizeHalo(halo, L.trickW, L.trickH);
+      motion.glide(halo, { alpha: 1 }, LIFT);
+      motion.push(top, { scale: 3.5 }); // gonfle de 8 % puis se repose
       if (teamOf(lastTrick.winnerSeat) === teamOf(me)) burst(top.x, top.y, 16);
     });
     scene.time.delayedCall(hold, () => {
-      halo.destroy();
-      const to = L.seat[posOf(lastTrick.winnerSeat)];
-      scene.tweens.add({
-        targets: boxes,
-        x: to.x,
-        y: to.y,
-        scale: 0.3,
-        alpha: 0,
-        duration: dur(COLLECT_MS),
-        ease: "Cubic.easeInOut",
-        onComplete: () => {
-          boxes.forEach((b) => b.destroy());
-          sweeping = sweeping.filter((o) => !boxes.includes(o) && o !== halo);
-        },
+      const { x, y } = L.seat[posOf(lastTrick.winnerSeat)];
+      for (const b of boxes) if (b.active) motion.glide(b, { x, y, scale: 0.3, alpha: 0 }, SWEEP);
+      scene.time.delayedCall(dur(COLLECT_MS + 100), () => {
+        boxes.forEach((b) => b.destroy());
+        sweeping = sweeping.filter((o) => !boxes.includes(o));
       });
     });
   }
@@ -972,7 +974,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       if (trickDone) collect(G.lastTrick);
     }
     placeHand(newDonne);
-    drawSeats(false);
+    drawSeats(false, newDonne);
     if (!prev || reduced) return;
     // Coinche, surcoinche : la table tremble.
     const c = G.contract;
@@ -1044,7 +1046,8 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       const e = G.pliCourant.find((x) => x.carte.id === id);
       if (!e) continue;
       const to = L.slot[posOf(e.siege)];
-      sizeCard(box.setPosition(to.x, to.y), L.trickW, L.trickH);
+      motion.stop(box);
+      sizeCard(box.setPosition(to.x, to.y).setRotation(tilt(id)).setScale(1), L.trickW, L.trickH);
     }
   }
 
@@ -1065,6 +1068,16 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
   // (un par nombre de textures dans un lot, compilé à la première utilisation).
   function warmUp() {
     for (const emote of EMOTES.keys()) emoteParts(emote).forEach((o) => o.destroy());
+    // Les bulles d'enchère courantes (mêmes styles que drawSeats).
+    const bubble = { fontSize: "13px", fontStyle: "bold" };
+    const warm = (str, style) => label(0, 0, str, style).destroy();
+    for (const color of [COLORS.text, COLORS.goldCss]) {
+      for (let m = 80; m <= 160; m += 10) warm(`${m} `, { ...bubble, color });
+      for (const s in BUBBLE_SUIT_COLOR)
+        warm(SUIT_SYMBOL[s], { ...bubble, color: BUBBLE_SUIT_COLOR[s], fontSize: "17px" });
+    }
+    warm(t("Passe", "Pass"), { ...bubble, color: "#cabde3" });
+    for (const s of ["Coinche", "Surcoinche"]) warm(s, { ...bubble, color: "#ffffff" });
     const nodes = scene.renderer.renderNodes; // absent sans WebGL
     if (!nodes) return;
     nodes.setMaxParallelTextureUnits(BATCH_TEXTURES);
@@ -1079,6 +1092,8 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
   let markReady;
   const ready = new Promise((resolve) => (markReady = resolve));
 
+  const frameMs = () => Math.min(game.loop.rawDelta, FRAME_MAX);
+
   class TableScene extends Phaser.Scene {
     preload() {
       for (const id of CARD_IDS)
@@ -1090,6 +1105,10 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
     }
     create() {
       scene = this;
+      // Phaser fait avancer ses tweens avec Date.now() (ms entières, à l'instant
+      // où le code tourne) : à 120 images/s les pas étaient inégaux et tout
+      // tremblait. Ici, le temps exact de l'image affichée.
+      this.tweens.getDelta = frameMs;
       bakeTextures(this);
       this.cameras.main.setOrigin(0, 0).setZoom(dpr);
       this.input.dragDistanceThreshold = DRAG_MIN;
@@ -1108,6 +1127,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       markReady();
     }
     update() {
+      motion.step(frameMs());
       drawRing();
     }
   }
@@ -1183,8 +1203,8 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         targets: box,
         tweens: [
           { scale: 1, duration: dur(260), ease: "Back.easeOut" },
-          { angle: box.angle > 0 ? -6 : 6, duration: dur(70), yoyo: true, repeat: 3 },
-          { y: box.y - r, alpha: 0, delay: 1100, duration: dur(450), ease: "Quad.easeIn" },
+          { angle: box.angle > 0 ? -6 : 6, duration: dur(70), yoyo: true, repeat: 3, ease: "Sine.easeInOut" },
+          { y: box.y - r, alpha: 0, delay: 1100, duration: dur(450), ease: "Sine.easeInOut" },
         ],
         onComplete: () => box.destroy(),
       });

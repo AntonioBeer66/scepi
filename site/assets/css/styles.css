@@ -1912,7 +1912,15 @@ body.is-playing .header {
   height: 100%;
   background: var(--gold);
   transform-origin: left;
-  transition: transform 0.2s linear;
+  animation: cg-vider linear;
+}
+@keyframes cg-vider {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 .cg-count b {
   min-width: 3ch;
@@ -1929,7 +1937,7 @@ body.is-playing .header {
 }
 @media (prefers-reduced-motion: reduce) {
   .cg-count-bar i {
-    transition: none;
+    animation: none;
   }
 }
 .cg-hint {

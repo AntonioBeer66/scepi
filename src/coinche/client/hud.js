@@ -576,11 +576,12 @@ export function createHud(view, { me, onAction, onRelaunch, onQuit, onFocusCard,
   function countHtml() {
     const total = DURATION_MS[G.phase];
     const left = Math.max(0, total - (Date.now() - ui.countAt));
-    return `<div class="cg-count${left < 3000 ? " is-low" : ""}" aria-hidden="true"><span class="cg-count-bar"><i style="transform:scaleX(${left / total})"></i></span><b>${Math.ceil(left / 1000)} s</b></div>`;
+    return `<div class="cg-count${left < 3000 ? " is-low" : ""}" aria-hidden="true"><span class="cg-count-bar"><i style="transform:scaleX(${left / total});animation-duration:${total}ms;animation-delay:${left - total}ms"></i></span><b>${Math.ceil(left / 1000)} s</b></div>`;
   }
 
-  // Décompte (surcoinche, ou ton tour d'enchère) : texte et jauge retouchés en
-  // place (cinq fois par seconde), sans redessiner la barre.
+  // Décompte (surcoinche, ou ton tour d'enchère) : texte retouché en place
+  // (cinq fois par seconde), sans redessiner la barre. La jauge se vide par une
+  // animation CSS ; transform ne sert qu'en mouvement réduit.
   function tickCount() {
     const total = DURATION_MS[G?.phase];
     const el = total && root.querySelector(".cg-count");

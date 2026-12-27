@@ -172,7 +172,7 @@ Le jeu est écrit dans `src/coinche/` et compilé par Vite dans `site/assets/js/
 | `src/coinche/fiche.js` | Ce que le serveur de tables doit savoir de la coinche : 4 places, début et fin de partie, reprise d'une place tenue par un bot, main montrée au spectateur, ligne d'historique. Un nouveau jeu en ligne écrit la sienne. |
 | `worker/tables.js` | Serveur de jeu : un Durable Object (API `/api/tables` du salon, WebSocket des parties, parties enregistrées dans son stockage). |
 | `worker/index.js` | Point d'entrée : mot de passe du site, puis API de jeu ou fichiers de `site/`. |
-| `src/coinche/client/` | Salons (HTML), commandes (HTML accessible) et table [Phaser](https://phaser.io) (WebGL, animations, particules). Phaser n'est chargé qu'au lancement d'une partie. Cartes jouées au clic, au clavier ou par glisser-déposer. En ligne : `online-client.js` (WebSocket) ; en solo : boardgame.io et son serveur local dans l'onglet. |
+| `src/coinche/client/` | Salons (HTML), commandes (HTML accessible) et table [Phaser](https://phaser.io) (WebGL, animations, particules ; cartes en ressorts amortis au temps exact de l’image, `mouvement.js`). Phaser n'est chargé qu'au lancement d'une partie. Cartes jouées au clic, au clavier ou par glisser-déposer. En ligne : `online-client.js` (WebSocket) ; en solo : boardgame.io et son serveur local dans l'onglet. |
 
 - Solo contre trois bots : la partie tourne entièrement dans l'onglet, sans serveur ; elle est gardée dans le navigateur (reprise après rechargement) et effacée en quittant.
 - Spectateurs : une partie en cours peut être regardée depuis le salon ; le spectateur suit la main d'un joueur tiré au hasard et en change en touchant un autre avatar (jamais plus d'une main visible).
