@@ -1,8 +1,9 @@
-// Mouvements en ressort sans rebond (amortissement critique) : départ en
-// douceur, arrivée en douceur, et une cible changée en route garde l'élan au
+// Mouvements en ressort sans rebond (amortissement critique) : départ franc
+// (partir de l'arrêt paraît mou), arrivée en douceur, et une cible changée en route garde l'élan au
 // lieu de repartir de zéro. Solution exacte de l'équation du ressort : même
 // trajet à 60 ou 120 images par seconde, sans jamais s'emballer.
-// w : vivacité ; 95 % du trajet en 4,7 / w secondes (16 → 0,3 s).
+// w : vivacité ; 95 % du trajet en 4,3 / w secondes (24 → 0,18 s).
+const KICK = 0.35; // élan de départ : 0 part de l'arrêt, 1 à pleine vitesse
 const PRES = 0.001; // px, radian ou échelle : arrivé
 
 export function createMotion(instant = false) {
@@ -10,13 +11,14 @@ export function createMotion(instant = false) {
 
   return {
     // wait : attente avant de partir ; gardée si la cible change entre-temps.
-    glide(obj, goals, w = 16, wait = 0) {
+    glide(obj, goals, w = 24, wait = 0) {
       if (instant) return void Object.assign(obj, goals);
       const props = moving.get(obj) || {};
       moving.set(obj, props);
       for (const k in goals) {
         const old = props[k];
-        props[k] = { to: goals[k], v: old ? old.v : 0, w, wait: Math.max(wait, old ? old.wait : 0) };
+        const v = old && !old.wait ? old.v : KICK * w * (goals[k] - obj[k]);
+        props[k] = { to: goals[k], v, w, wait: Math.max(wait, old ? old.wait : 0) };
       }
     },
     // Élan (par seconde) ajouté : impulsion, ou vitesse du doigt qui lâche.
@@ -25,6 +27,7 @@ export function createMotion(instant = false) {
       const props = moving.get(obj) || {};
       moving.set(obj, props);
       for (const k in speeds) {
+        if (!speeds[k]) continue; // à l'arrêt : glide donnera l'élan de départ
         props[k] = props[k] || { to: obj[k], v: 0, w: 16, wait: 0 };
         props[k].v += speeds[k];
       }

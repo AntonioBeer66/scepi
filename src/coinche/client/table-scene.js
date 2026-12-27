@@ -40,10 +40,11 @@ const SHADOW_K = 1.35; // l'ombre floue déborde de la carte
 const DRAG_MIN = 8; // px : en deçà, un clic ; au-delà, un glisser
 const FRAME_MAX = 34; // ms : après un blocage, le mouvement reprend au lieu de sauter
 // Vivacité des ressorts (voir mouvement.js).
-const LIFT = 28; // carte survolée ou touchée
-const FLY = 16; // carte jouée, main retriée
-const DEAL = 13; // distribution
-const SWEEP = 18; // pli ramassé
+const LIFT = 36; // carte survolée ou touchée
+const FLY = 24; // carte jouée, main retriée
+const DEAL = 22; // distribution
+const DEAL_GAP = 28; // ms entre deux cartes distribuées
+const SWEEP = 24; // pli ramassé
 const COLLECT_MS = 300; // ramassage du pli, à la fin de trickPause (host.js)
 const CARD_IDS = SUITS.flatMap((s) => RANKS.map((r) => r + s));
 const FAN_STEP = Phaser.Math.DegToRad(6.5);
@@ -497,7 +498,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       const a = (i - (n - 1) / 2) * 0.13;
       const to = { x: Math.sin(a) * w * 2.2, y: (1 - Math.cos(a)) * w * 2.2, rotation: a, alpha: 1 };
       if (force) Object.assign(img, to);
-      else motion.glide(img, to, DEAL, deal ? i * 40 : 0);
+      else motion.glide(img, to, DEAL, deal ? i * DEAL_GAP : 0);
     });
   }
 
@@ -603,7 +604,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         // Nouvelle bulle : petite apparition.
         if (!reduced && lastBubble[seat] !== b.t) {
           bubble.setAlpha(0).setScale(0.85);
-          motion.glide(bubble, { alpha: 1, scale: 1 }, 24);
+          motion.glide(bubble, { alpha: 1, scale: 1 }, LIFT);
         }
       }
       lastBubble[seat] = b?.t;
@@ -815,7 +816,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       from: -1,
       to: 1,
       delay,
-      duration: 300,
+      duration: 180,
       ease: "Sine.easeInOut",
       onUpdate: turn,
       onComplete: turn,
@@ -878,9 +879,9 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
         .setDepth(30 + i);
       const goal = { x, y, rotation: s.a, scale: lifted ? 1.04 : 1, alpha: 1, dim: legal && !isLegal ? 1 : 0 };
       if (fresh && animateDeal && !reduced) {
-        o.box.setPosition(dealer.x, dealer.y).setScale(0.3).setAlpha(0);
-        motion.glide(o.box, goal, DEAL, i * 40);
-        flip(o.box, c.id, i * 40 + 120);
+        o.box.setPosition(dealer.x, dealer.y).setScale(0.3); // petit paquet chez le donneur
+        motion.glide(o.box, goal, DEAL, i * DEAL_GAP);
+        flip(o.box, c.id, i * DEAL_GAP + 40);
       } else if (fresh) Object.assign(o.box, goal);
       else motion.glide(o.box, goal, moved ? FLY : LIFT);
     });
@@ -896,13 +897,15 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
     const pos = posOf(siege);
     const from = hand.get(carte.id)?.box;
     const start = from ?? heldAt(pos);
+    const end = tilt(carte.id);
     const box = cardBox(carte.id, L.trickW, L.trickH)
       .setPosition(start.x, start.y)
       .setDepth(10 + trick.size)
-      .setRotation(start.rotation)
-      .setScale(from ? (L.cardW * from.scale) / L.trickW : start.w / L.trickW);
+      // D'un siège : un léger pivot suffit, un quart de tour en vol se voyait trop.
+      .setRotation(from ? from.rotation : end + Math.sin(start.rotation) * 0.35)
+      .setScale(from ? (L.cardW * from.scale) / L.trickW : 0.6);
     if (from) motion.push(box, { x: motion.speed(from, "x"), y: motion.speed(from, "y") });
-    motion.glide(box, { ...L.slot[pos], rotation: tilt(carte.id), scale: 1 }, FLY);
+    motion.glide(box, { ...L.slot[pos], rotation: end, scale: 1 }, FLY);
     trick.set(carte.id, box);
   }
 
@@ -916,7 +919,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
     blockedUntil = performance.now() + hold + dur(COLLECT_MS);
     const winner = lastTrick.cards.find((e) => e.siege === lastTrick.winnerSeat);
     const top = boxes.find((b) => b.id === winner?.carte.id);
-    scene.time.delayedCall(300, () => {
+    scene.time.delayedCall(220, () => {
       if (!top?.active) return;
       top.setDepth(15);
       const halo = scene.add.image(0, 0, "haloWin").setAlpha(0);
