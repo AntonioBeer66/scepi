@@ -7,7 +7,9 @@ import { WEBGL } from "phaser";
 
 const limited = () => {
   const ua = navigator.userAgent;
-  return /Android/.test(ua) && /Chrome\//.test(ua) && !ua.includes("; wv)");
+  // Les tablettes se disent « X11; Linux » : l'écran tactile les trahit.
+  const android = /Android/.test(ua) || (/X11; Linux/.test(ua) && navigator.maxTouchPoints > 0);
+  return android && /Chrome\//.test(ua) && !ua.includes("; wv)");
 };
 
 const TICK = "onmessage = () => requestAnimationFrame((t) => postMessage(performance.timeOrigin + t));";

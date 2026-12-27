@@ -721,7 +721,7 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
     });
     zone.on("drag", (pointer) => {
       if (!o.drag) return;
-      box.setPosition(pointer.worldX + o.drag.dx, pointer.worldY + o.drag.dy);
+      if (!o.drag.raw) box.setPosition(pointer.worldX + o.drag.dx, pointer.worldY + o.drag.dy);
       // Vitesse verticale lissée (px/ms) : un geste vif vers le tapis joue
       // la carte même lâchée tôt, comme une carte qu'on lance.
       const now = performance.now();
@@ -1130,6 +1130,17 @@ export function createTable(parent, { me, peek = null, onPlay, onPeek, onRefuse 
       powerPreference: "high-performance",
     },
     scene: TableScene,
+  });
+  // La page ne reçoit les gestes qu'à son rythme (60/s sur Chrome Android) ;
+  // pointerrawupdate suit celui du doigt : la carte glissée colle à lui.
+  parent.addEventListener("pointerrawupdate", (e) => {
+    if (e.pointerType !== "touch" || !e.isPrimary || e.target !== game.canvas) return;
+    for (const { box, drag } of hand.values()) {
+      if (!drag) continue;
+      const r = game.canvas.getBoundingClientRect();
+      drag.raw = true;
+      box.setPosition(e.clientX - r.left + drag.dx, e.clientY - r.top + drag.dy);
+    }
   });
   const resizer = new ResizeObserver(() => relayout());
   resizer.observe(parent);

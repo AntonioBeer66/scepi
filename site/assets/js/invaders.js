@@ -528,6 +528,53 @@
     }
   }
 
+  // Chrome Android limite la page à 60 images/s, pas les workers : comme pour la
+  // coinche (src/coinche/client/horloge.js), un worker donne le rythme et on
+  // dessine dans un canevas détaché. Ailleurs : requestAnimationFrame.
+  function pacer(canvas) {
+    var pace = {
+      surface: canvas,
+      ask: function (callback) { root.requestAnimationFrame(callback); },
+    };
+    var ua = navigator.userAgent;
+    // Les tablettes se disent « X11; Linux » : l'écran tactile les trahit.
+    var limited =
+      /Chrome\//.test(ua) && ua.indexOf("; wv)") < 0 &&
+      (/Android/.test(ua) || (/X11; Linux/.test(ua) && navigator.maxTouchPoints > 0));
+    if (!limited || !root.Worker || !canvas.transferControlToOffscreen) return pace;
+    var worker;
+    try {
+      if (!new OffscreenCanvas(1, 1).getContext("2d")) return pace;
+      var code = "onmessage = function () { requestAnimationFrame(function (t) { postMessage(performance.timeOrigin + t); }); };";
+      var url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+      worker = new Worker(url);
+      URL.revokeObjectURL(url);
+      pace.surface = canvas.transferControlToOffscreen();
+    } catch (e) {
+      if (worker) worker.terminate();
+      return pace;
+    }
+    var next = null; // une seule image demandée à la fois
+    var page = pace.ask;
+    pace.ask = function (callback) {
+      if (!next) worker.postMessage(0);
+      next = callback;
+    };
+    worker.onmessage = function (e) {
+      var callback = next;
+      next = null;
+      if (callback) callback(e.data - performance.timeOrigin);
+    };
+    // Worker refusé ou en panne : le rythme de la page.
+    worker.onerror = function () {
+      worker.onmessage = null;
+      pace.ask = page;
+      if (next) page(next);
+      next = null;
+    };
+    return pace;
+  }
+
   function mount(host) {
     host.innerHTML =
       '<div class="inv-hud">' +
@@ -551,7 +598,9 @@
       ui[el.getAttribute("data-inv")] = el;
     });
     var canvas = host.querySelector("canvas");
-    var ctx = canvas.getContext && canvas.getContext("2d");
+    var pace = canvas.getContext && pacer(canvas);
+    var surface = pace && pace.surface;
+    var ctx = surface && surface.getContext("2d");
     if (!ctx) {
       host.textContent = t("Ton navigateur ne peut pas afficher le jeu.", "Your browser cannot display the game.");
       return;
@@ -580,7 +629,7 @@
     var fingerId = null; // le doigt suivi ; les autres sont ignorés
     var scale = 1;
     var last = 0;
-    var frameId = 0;
+    var running = false; // une image est déjà demandée
     var slide = { x: 0, y: 0 }; // reste du dernier pas de la troupe, à l'écran seulement
     var clock = 0;
     var bits = []; // éclats
@@ -709,7 +758,7 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = DARK;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, surface.width, surface.height);
 
       if (shake > 0 && !calm)
         ctx.translate((Math.random() - 0.5) * shake * 14 * scale, (Math.random() - 0.5) * shake * 14 * scale);
@@ -876,6 +925,7 @@
     }
 
     function tick(now) {
+      running = false;
       if (mode !== "play" && !(mode === "over" && bits.length)) return draw();
       var dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
       last = now;
@@ -896,15 +946,21 @@
       chip = Math.max(0, chip - dt);
       hud();
       draw();
-      frameId = requestAnimationFrame(tick);
+      ask();
+    }
+
+    function ask() {
+      if (running) return;
+      running = true;
+      pace.ask(tick);
     }
 
     function resize() {
       var ratio = Math.min(2, root.devicePixelRatio || 1);
       var w = Math.round(canvas.clientWidth * ratio);
       if (!w) return;
-      canvas.width = w;
-      canvas.height = Math.round((w * H) / W);
+      surface.width = w;
+      surface.height = Math.round((w * H) / W);
       scale = w / W;
       draw();
     }
@@ -933,8 +989,7 @@
       release();
       last = performance.now();
       canvas.focus({ preventScroll: true });
-      cancelAnimationFrame(frameId);
-      frameId = requestAnimationFrame(tick);
+      ask();
     }
 
     // Amène score, aire de jeu et boutons à l'écran, sous l'en-tête s'il est collant.
@@ -1072,7 +1127,8 @@
         if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
         follow(e.clientX);
       });
-      canvas.addEventListener("pointermove", function (e) {
+      // pointermove suit le rythme de la page (60/s) ; la version brute, celui du doigt.
+      canvas.addEventListener("onpointerrawupdate" in canvas ? "pointerrawupdate" : "pointermove", function (e) {
         if (e.pointerId === fingerId) follow(e.clientX);
       });
       var onUp = function (e) {

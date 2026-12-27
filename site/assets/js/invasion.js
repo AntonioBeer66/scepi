@@ -9,6 +9,7 @@
   if (!mascot || !title) return;
 
   const STEAL_MS = 9800; // fin des vols, puis tout rentre en 1,5 s environ
+  const FALL_MS = 700;
   const root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   let stage = null; // calque de l'invasion en cours
@@ -222,6 +223,44 @@
     return ship;
   }
 
+  // Chrome Android limite la page à 60 images/s, pas les animations du
+  // navigateur : chaque trajet est calculé d'avance et lui est confié. tick()
+  // garde le compte des positions, et suffit seul sans element.animate.
+  function glide(item, t0, ms, pose) {
+    if (item.glide) item.glide.cancel();
+    item.glide = null;
+    if (!pose || !item.el.animate) return;
+    const steps = 32;
+    const frames = [];
+    for (let i = 0; i <= steps; i++) frames.push({ transform: css(pose(i / steps)) });
+    item.glide = item.el.animate(frames, { duration: ms, fill: "both" });
+    item.glide.startTime = t0;
+  }
+
+  const css = (p) => `translate(${p.x}px,${p.y}px) rotate(${p.turn}deg)`;
+
+  function shipPose(ship, t) {
+    const p = easeInOut(t);
+    const swing = Math.sin(t * Math.PI * 2);
+    return {
+      x: ship.fromX + (ship.toX - ship.fromX) * p,
+      y: ship.fromY + (ship.toY - ship.fromY) * p + (ship.phase === "parade" ? swing * 14 : 0),
+      turn:
+        ship.phase === "home"
+          ? ship.fromTurn + (ship.tilt - ship.fromTurn) * p
+          : ship.fromTurn * (1 - p) + swing * (ship.phase === "hit" ? 16 : 5),
+    };
+  }
+
+  // La lettre pend sous le vaisseau qui la tient.
+  const heldPose = (ship, l, p) => ({ x: p.x - l.x, y: p.y + ship.gap - l.y, turn: -p.turn * 1.6 });
+
+  const fallPose = (fall, t) => ({
+    x: fall.dx * (1 - easeInOut(t)),
+    y: fall.dy * (1 - bounce(t)),
+    turn: fall.turn * (1 - t),
+  });
+
   function fly(ship, phase, x, y, ms, now) {
     ship.phase = phase;
     ship.fromX = ship.x;
@@ -231,6 +270,9 @@
     ship.toY = y;
     ship.t0 = now;
     ship.ms = ms;
+    // Le retour vise une place qui bouge : lui seul reste au rythme de la page.
+    glide(ship, now, ms, phase === "home" ? null : (t) => shipPose(ship, t));
+    if (ship.holding) glide(ship.letter, now, ms, (t) => heldPose(ship, ship.letter, shipPose(ship, t)));
   }
 
   function aim(ship, now) {
@@ -279,7 +321,9 @@
   }
 
   function drop(letter, now) {
-    letter.fall = { t0: now, dx: letter.dx, dy: letter.dy, turn: letter.turn };
+    const fall = { t0: now, dx: letter.dx, dy: letter.dy, turn: letter.turn };
+    letter.fall = fall;
+    glide(letter, now, FALL_MS, (t) => fallPose(fall, t));
   }
 
   function retreat(now) {
@@ -316,49 +360,41 @@
         ship.toY = r.top + r.height / 2 - origin.top;
         if (t < 1) busy = true;
       }
-      const p = easeInOut(t);
-      const swing = Math.sin(t * Math.PI * 2);
-      ship.x = ship.fromX + (ship.toX - ship.fromX) * p;
-      ship.y = ship.fromY + (ship.toY - ship.fromY) * p;
-      ship.turn =
-        ship.phase === "home"
-          ? ship.fromTurn + (ship.tilt - ship.fromTurn) * p
-          : ship.fromTurn * (1 - p) + swing * (ship.phase === "hit" ? 16 : 5);
-      const y = ship.y + (ship.phase === "parade" ? swing * 14 : 0);
-      ship.el.style.transform = `translate(${ship.x}px,${y}px) rotate(${ship.turn}deg)`;
+      const pose = shipPose(ship, t);
+      ship.x = pose.x;
+      ship.y = pose.y;
+      ship.turn = pose.turn;
+      ship.el.style.transform = css(pose);
       ship.el.style.opacity = ship.phase === "hit" && t < 0.6 ? 0.45 : 1;
       if (ship.holding) {
         const l = ship.letter;
-        l.dx = ship.x - l.x;
-        l.dy = y + ship.gap - l.y;
-        l.turn = -ship.turn * 1.6;
-        place(l);
+        move(l, heldPose(ship, l, pose));
       }
       if (t === 1 && ship.phase !== "home") next(ship, now);
     }
 
     for (const l of letters) {
       if (!l.fall) continue;
-      const t = Math.min(1, Math.max(0, (now - l.fall.t0) / 700));
-      l.dx = l.fall.dx * (1 - easeInOut(t));
-      l.dy = l.fall.dy * (1 - bounce(t));
-      l.turn = l.fall.turn * (1 - t);
+      const t = Math.min(1, Math.max(0, (now - l.fall.t0) / FALL_MS));
+      move(l, fallPose(l.fall, t));
       if (t < 1) busy = true;
       else {
         l.fall = null;
-        l.dx = l.dy = l.turn = 0;
+        glide(l);
         l.free = true;
         l.el.classList.remove("is-flying");
       }
-      place(l);
     }
 
     if (busy) frame = requestAnimationFrame(tick);
     else finish();
   }
 
-  function place(l) {
-    l.el.style.transform = l.dx || l.dy ? `translate(${l.dx}px,${l.dy}px) rotate(${l.turn}deg)` : "";
+  function move(l, pose) {
+    l.dx = pose.x;
+    l.dy = pose.y;
+    l.turn = pose.turn;
+    l.el.style.transform = l.dx || l.dy ? css(pose) : "";
   }
 
   // Texte court : le message tient sur une ligne à 375 px.
